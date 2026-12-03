@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Calendar, Check } from 'lucide-react';
+import { Crown, Calendar, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { luxuryAudio } from '@/lib/audio';
 
@@ -366,7 +366,7 @@ export default function ScratchCardDate({
               transition={{ type: 'spring', damping: 14 }}
               className="px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] via-[#FFF2D1] to-[#D4AF37] text-[#2C1802] font-serif font-bold text-xs shadow-2xl border border-white/60 flex items-center gap-1.5 whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#8B6508]" />
+              <Crown className="w-3.5 h-3.5 text-[#8B6508]" />
               <span>🎉 Date Unlocked &amp; Revealed! 🎉</span>
             </motion.div>
           </div>
@@ -428,7 +428,7 @@ export default function ScratchCardDate({
                   : 'bg-[#C5A059]/15 text-[#5A4526] border border-[#C5A059]/30'
               }`}
             >
-              <Sparkles className="w-2.5 h-2.5 text-[#D4AF37]" />
+              <Crown className="w-2.5 h-2.5 text-[#D4AF37]" />
               <span>Mark Your Calendar</span>
             </span>
           </div>

@@ -26,7 +26,7 @@ import {
   Heart,
   Volume2,
   Upload,
-  Sparkles,
+  Crown,
 } from 'lucide-react';
 
 export default function InvitationEditorPage() {
@@ -662,7 +662,7 @@ export default function InvitationEditorPage() {
               <div className="p-4 rounded-2xl border-2 border-stone-200 bg-white space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#C5A059]" />
+                    <Crown className="w-4 h-4 text-[#C5A059]" />
                     <h4 className="font-serif font-medium text-sm text-stone-900">
                       Add Custom Couple Track
                     </h4>

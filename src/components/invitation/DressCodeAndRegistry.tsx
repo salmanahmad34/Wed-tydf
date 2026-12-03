@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Gift, Heart, Copy, Check, Hotel, Shirt } from 'lucide-react';
+import { Crown, Gift, Heart, Copy, Check, Hotel, Shirt } from 'lucide-react';
 
 interface DressCodeAndRegistryProps {
   accentColor?: string;

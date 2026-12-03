@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { WeddingNavbar, WeddingFooter } from '@/components/layout/WeddingSiteChrome';
 import { SITE_CONFIG } from '@/config/site';
-import { Mail, Clock, Check, Send, ShieldCheck, Sparkles, MapPin, Phone, UserCheck } from 'lucide-react';
+import { Mail, Clock, Check, Send, ShieldCheck, Crown, MapPin, Phone, UserCheck } from 'lucide-react';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -94,7 +94,7 @@ export default function ContactPage() {
                 {/* WhatsApp Support Badge */}
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-full bg-white border border-[#E2D7BD] flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4 text-[#C9A84C]" />
+                    <Crown className="w-4 h-4 text-[#C9A84C]" />
                   </div>
                   <div>
                     <span className="text-xs font-semibold text-[#291418] block">

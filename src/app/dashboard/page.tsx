@@ -36,7 +36,7 @@ import {
   RotateCcw,
   Smartphone,
   Trash,
-  Sparkles,
+  Crown,
   Calendar,
   Settings,
   CreditCard,
@@ -790,7 +790,7 @@ export default function DashboardPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6EEDB] border border-[#E2D7BD] text-[11px] font-medium text-[#8B7355] mb-2.5">
-                  <Sparkles className="w-3 h-3 text-[#C9A84C]" />
+                  <Crown className="w-3 h-3 text-[#C9A84C]" />
                   <span>Host Workspace &bull; Flat ₹99 / Card</span>
                 </span>
                 <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#291418] leading-tight">
@@ -830,7 +830,7 @@ export default function DashboardPage() {
 
               <div className="rounded-2xl bg-white border border-[#E2D7BD]/90 p-5 flex items-center gap-4 editorial-card-shadow">
                 <div className="w-11 h-11 rounded-xl bg-[#F6EEDB] text-[#C9A84C] flex items-center justify-center shrink-0">
-                  <Sparkles className="w-5 h-5" />
+                  <Crown className="w-5 h-5" />
                 </div>
                 <div>
                   <span className="text-2xl font-semibold text-[#291418] block leading-none">
@@ -883,7 +883,7 @@ export default function DashboardPage() {
             {!loading && invitations.length === 0 ? (
               <div className="rounded-2xl bg-white border border-dashed border-[#E2D7BD] p-10 sm:p-14 text-center space-y-4 editorial-card-shadow">
                 <div className="w-14 h-14 rounded-2xl bg-[#F6EEDB] text-[#C9A84C] flex items-center justify-center mx-auto">
-                  <Sparkles className="w-6 h-6" />
+                  <Crown className="w-6 h-6" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
                   <h3 className="font-serif text-2xl sm:text-3xl font-normal text-[#291418]">
@@ -993,7 +993,7 @@ export default function DashboardPage() {
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-[10px] font-medium">
                               {isFarmaan ? (
                                 <>
-                                  <Sparkles className="w-3 h-3 text-[#C9A84C]" />
+                                  <Crown className="w-3 h-3 text-[#C9A84C]" />
                                   <span>3D Palace Formation</span>
                                 </>
                               ) : isFrostedBlur ? (
@@ -1717,7 +1717,7 @@ export default function DashboardPage() {
                               : 'border-neutral-200 hover:border-neutral-300 bg-white'
                           }`}
                         >
-                          <Sparkles className="w-4 h-4 text-[#6E2E3A] shrink-0" />
+                          <Crown className="w-4 h-4 text-[#6E2E3A] shrink-0" />
                           <div>
                             <div className="text-xs font-semibold text-neutral-900">
                               3D Palace Formation

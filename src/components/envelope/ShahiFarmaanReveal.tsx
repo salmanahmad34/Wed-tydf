@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ThemeId } from '@/types/database';
 import FloatingParticles from './FloatingParticles';
-import { Sparkles } from 'lucide-react';
+import { Crown } from 'lucide-react';
 
 interface ShahiFarmaanRevealProps {
   themeId: ThemeId;
@@ -207,7 +207,7 @@ export default function ShahiFarmaanReveal({
         className="absolute top-6 inset-x-0 z-30 px-6 text-center pointer-events-none"
       >
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border border-[#E5C17B]/50 bg-[#1A1109]/80 backdrop-blur-md mb-1.5 shadow-md">
-          <Sparkles className="w-3 h-3 text-[#F5DC8B]" />
+          <Crown className="w-3 h-3 text-[#F5DC8B]" />
           <span className="text-[9px] uppercase tracking-[0.24em] text-[#F9E8B8] font-semibold">
             Nawabi Palace Formation
           </span>

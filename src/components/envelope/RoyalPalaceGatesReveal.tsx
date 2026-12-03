@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ThemeId } from '@/types/database';
-import { Sparkles, KeyRound } from 'lucide-react';
+import { Crown, KeyRound } from 'lucide-react';
 
 interface RoyalPalaceGatesRevealProps {
   themeId: ThemeId;
@@ -68,7 +68,7 @@ export default function RoyalPalaceGatesReveal({
 
         <div className="relative w-full max-w-[310px] rounded-3xl bg-[#FFFDF9] border-2 border-[#D4AF37] shadow-[0_25px_70px_rgba(94,43,56,0.35)] p-7 flex flex-col items-center">
           <div className="w-11 h-11 rounded-full bg-[#6E2E3A]/10 border border-[#D4AF37] flex items-center justify-center mb-3">
-            <Sparkles className="w-5 h-5 text-[#9C762B]" />
+            <Crown className="w-5 h-5 text-[#9C762B]" />
           </div>
           <span className="text-[9px] font-sans tracking-[0.28em] uppercase text-[#8C6D46] font-semibold">
             WELCOME TO THE ROYAL PALACE

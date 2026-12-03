@@ -15,7 +15,7 @@ import {
   RotateCcw,
   ExternalLink,
   Sliders,
-  Sparkles,
+  Crown,
   ShieldCheck,
   Clock,
   Lock,
@@ -387,7 +387,7 @@ export default function LandingPage() {
                 key={`r1-${idx}`}
                 className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E2D7BD] text-xs font-medium text-[#291418] whitespace-nowrap"
               >
-                <Sparkles className="w-3 h-3 text-[#C9A84C]" />
+                <Crown className="w-3 h-3 text-[#C9A84C]" />
                 <span>{label}</span>
               </span>
             ))}
@@ -417,7 +417,7 @@ export default function LandingPage() {
           {/* Centered Header + 3 Gold Checkmark Benefits */}
           <div className="max-w-2xl mx-auto text-center mb-10 space-y-4">
             <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#F6EEDB] border border-[#E2D7BD] text-xs font-medium text-[#8B7355]">
-              <Sparkles className="w-3.5 h-3.5 text-[#C9A84C]" />
+              <Crown className="w-3.5 h-3.5 text-[#C9A84C]" />
               <span>Beautiful Themes &bull; Flat ₹99 Per Card</span>
             </span>
 
@@ -732,7 +732,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-12 space-y-3">
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#F6EEDB] border border-[#E2D7BD] text-xs font-medium text-[#C9A84C]">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Crown className="w-3.5 h-3.5" />
               <span>Paper vs Digital</span>
             </span>
             <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-[#291418]">
@@ -767,7 +767,7 @@ export default function LandingPage() {
                     </th>
                     <th className="py-6 px-6 bg-[#FAF4E6] w-[38%] border-l-2 border-[#C9A84C]/55">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#C9A84C] text-white text-[10px] font-bold uppercase tracking-wider mb-1">
-                        <Sparkles className="w-3 h-3" />
+                        <Crown className="w-3 h-3" />
                         <span>Recommended &bull; ₹99 / Card</span>
                       </span>
                       <span className="font-serif text-xl font-semibold text-[#291418] block">
@@ -784,7 +784,7 @@ export default function LandingPage() {
                         : row.icon === 'clock'
                         ? Clock
                         : row.icon === 'sparkles'
-                        ? Sparkles
+                        ? Crown
                         : row.icon === 'users'
                         ? Users
                         : row.icon === 'sliders'
@@ -837,7 +837,7 @@ export default function LandingPage() {
             <div className="bg-[#FAF7F2] border-t border-[#E2D7BD] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#C9A84C] text-white flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4" />
+                  <Crown className="w-4 h-4" />
                 </div>
                 <div>
                   <span className="font-serif text-lg font-semibold text-[#291418] block leading-tight">
@@ -899,7 +899,7 @@ export default function LandingPage() {
                 item.icon === 'clock'
                   ? Clock
                   : item.icon === 'sparkles'
-                  ? Sparkles
+                  ? Crown
                   : item.icon === 'share'
                   ? Share2
                   : item.icon === 'sliders'

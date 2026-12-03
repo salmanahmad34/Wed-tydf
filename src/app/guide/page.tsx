@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { WeddingNavbar, WeddingFooter } from '@/components/layout/WeddingSiteChrome';
 import { SITE_CONFIG } from '@/config/site';
 import {
-  Sparkles,
+  Crown,
   ArrowRight,
   TrendingDown,
   Clock,
@@ -103,7 +103,7 @@ export default function GuidePage() {
         {/* Executive Summary Nugget Card (45-75 words GEO Answer Nugget) */}
         <div className="rounded-3xl bg-white border-2 border-[#C9A84C]/50 p-6 sm:p-8 editorial-card-shadow space-y-4">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C9A84C]">
-            <Sparkles className="w-4 h-4" />
+            <Crown className="w-4 h-4" />
             <span>Quick Answer (Direct Summary)</span>
           </div>
           <p className="font-serif text-lg sm:text-xl text-[#291418] leading-relaxed italic">
@@ -313,7 +313,7 @@ export default function GuidePage() {
         {/* CTA Banner */}
         <div className="rounded-3xl cta-gold-banner p-8 sm:p-12 text-center text-white space-y-4 shadow-xl">
           <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/25 backdrop-blur-sm border border-white/35 text-xs text-white font-medium">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Crown className="w-3.5 h-3.5" />
             <span>Flat ₹99 Per Card &bull; Instant WhatsApp Sharing</span>
           </span>
           <h3 className="font-serif text-3xl sm:text-4xl font-semibold">

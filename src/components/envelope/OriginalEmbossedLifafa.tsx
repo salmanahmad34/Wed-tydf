@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ThemeId } from '@/types/database';
-import { Sparkles } from 'lucide-react';
+import { Crown } from 'lucide-react';
 
 interface OriginalEmbossedLifafaProps {
   themeId: ThemeId;
@@ -299,7 +299,7 @@ export default function OriginalEmbossedLifafa({
           style={{ borderColor: '#B89040' }}
         />
         <div className="w-10 h-10 rounded-full bg-[#C5A059]/15 border border-[#C5A059] flex items-center justify-center mt-2 mb-3">
-          <Sparkles className="w-4 h-4 text-[#9C762B]" />
+          <Crown className="w-4 h-4 text-[#9C762B]" />
         </div>
         <span className="text-[9px] font-sans tracking-[0.28em] uppercase text-[#7A6855] font-semibold">
           WEDDING CELEBRATION

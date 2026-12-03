@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   Loader2,
-  Sparkles,
+  Crown,
   CreditCard,
   AlertCircle,
   Lock,
@@ -517,7 +517,7 @@ export default function RazorpayCheckoutModal({
         <div className="px-6 py-5 bg-white border-b border-[#E2D7BD]/80 flex items-start justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-              <Sparkles className="w-3.5 h-3.5" />
+              <Crown className="w-3.5 h-3.5" />
               {isCreateNew ? 'Pay to Publish Card • 30-Day Pass' : '30-Day Card Activation'}
             </span>
             <h3 className="font-serif text-2xl font-semibold text-[#291418] mt-1 leading-tight">
@@ -704,7 +704,7 @@ export default function RazorpayCheckoutModal({
                   </>
                 ) : isFree ? (
                   <>
-                    <Sparkles className="w-4 h-4" />
+                    <Crown className="w-4 h-4" />
                     <span>
                       {isCreateNew
                         ? `Publish Free with ${appliedCoupon?.code}`

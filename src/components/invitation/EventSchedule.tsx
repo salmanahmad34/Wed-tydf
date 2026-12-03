@@ -9,7 +9,7 @@ import {
   ExternalLink, 
   Calendar as CalendarIcon, 
   Clock, 
-  Sparkles, 
+  Crown, 
   Heart, 
   Utensils, 
   GlassWater, 
@@ -29,7 +29,7 @@ const iconMap: Record<string, React.ElementType> = {
   GlassWater,
   Heart,
   Utensils,
-  Sparkles,
+  Sparkles: Crown,
   Music,
   Clock,
   Compass,
@@ -75,7 +75,7 @@ export default function EventSchedule({
       {/* Timeline Items */}
       <div className="relative border-l border-stone-200/90 ml-4 sm:ml-8 pl-6 sm:pl-8 space-y-8">
         {timeline.map((item, index) => {
-          const IconComponent = (item.icon && iconMap[item.icon]) ? iconMap[item.icon] : Sparkles;
+          const IconComponent = (item.icon && iconMap[item.icon]) ? iconMap[item.icon] : Crown;
 
           return (
             <motion.div

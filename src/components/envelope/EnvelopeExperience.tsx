@@ -35,7 +35,7 @@ import {
   ChevronDown,
   Copy,
   Check,
-  Sparkles,
+  Crown,
   X,
 } from 'lucide-react';
 
@@ -1879,7 +1879,7 @@ export default function EnvelopeExperience({
                                 : 'bg-[#C5A059]/15 border-[#C5A059]'
                             }`}
                           >
-                            <Sparkles
+                            <Crown
                               className={`w-3.5 h-3.5 ${
                                 isDarkPalace ? 'text-[#E5C17B]' : 'text-[#9C762B]'
                               }`}

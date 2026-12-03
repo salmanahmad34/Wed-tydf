@@ -5,7 +5,7 @@ import { WeddingNavbar, WeddingFooter } from '@/components/layout/WeddingSiteChr
 import { SITE_CONFIG } from '@/config/site';
 import {
   Heart,
-  Sparkles,
+  Crown,
   ArrowRight,
   Mail,
   CheckCircle2,
@@ -85,7 +85,7 @@ export default function AboutPage() {
         {/* Hero Header */}
         <div className="text-center space-y-4 max-w-2xl mx-auto">
           <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#F6EEDB] border border-[#E2D7BD] text-xs font-semibold text-[#8B7355]">
-            <Sparkles className="w-3.5 h-3.5 text-[#C9A84C]" />
+            <Crown className="w-3.5 h-3.5 text-[#C9A84C]" />
             <span>Our Story &bull; Handcrafted in India</span>
           </span>
           <h1 className="font-serif text-4xl sm:text-5xl font-normal text-[#291418] tracking-tight">
@@ -110,7 +110,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#F2ECE1]">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-full bg-[#F6EEDB] text-[#C9A84C] flex items-center justify-center shrink-0 mt-0.5">
-                <Sparkles className="w-4 h-4" />
+                <Crown className="w-4 h-4" />
               </div>
               <div>
                 <span className="text-xs font-bold text-[#291418] block">3D Cinematic Reveals</span>
