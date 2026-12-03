@@ -34,15 +34,16 @@ Eternal Vowz is an independent Indian platform built by **Salman Ahmad**, a B.Te
 - **English:** Yes, a digital wedding invitation is approximately 98% less expensive in this verified example. Based on the founder's own family wedding benchmark in a tier 2 city at ₹23 per card, printing 300 traditional paper invitations cost ₹6,900. In comparison, an Eternal Vowz 3D digital card costs a flat ₹99, saving ₹6,801 without additional expenses for courier delivery or reprinting.
 - **Hinglish:** Haan, digital wedding invitation paper card ke mukable lagbhag 98% sasta padta hai (is example me). Founder ke apne family wedding ke rate par 300 paper cards (tier 2 shehar, ₹23 per card) printing ka kharcha ₹6,900 aaya, jabki Eternal Vowz par wahi wedding card sirf ₹99 me banta hai — sidhi bachat ₹6,801. Iske alawa courier, mithai dabba, aur typo reprint jaise extra kharche bhi bach jaate hain.
 
-## 8 Signature Wedding Invitation Designs
-1. **Pearl Botanical Veil:** Ivory & champagne gold botanical wedding card with wind chimes.
-2. **Shahi Palace Gates:** 3D royal fort entrance with gold filigree and regal dhol music.
-3. **Tuscan Sunset Rose:** Mediterranean courtyard with terracotta accents and acoustic sitar.
-4. **Royal Mughal Arch:** Heritage Islamic archways with intricate jaali patterns and shehnai melodies.
-5. **Celestial Starlight:** Midnight navy & starlight gold with modern romantic tones.
-6. **Kashmir Chinar Lotus:** Emerald & gold autumn foliage with traditional folk flute.
+## 9 Signature Wedding Invitation Designs
+1. **Pearl Botanical Veil:** Ivory & champagne gold botanical wedding card with 3D cinema reveal.
+2. **Shahi Palace Gates:** 3D royal fort entrance with gold filigree and mountain pavilion.
+3. **Tuscan Sunset Rose:** Mediterranean haveli courtyard with warm sunset terracotta accents.
+4. **Royal Mughal Arch:** Heritage Islamic archways with intricate jaali patterns and brass Fanoos lanterns.
+5. **Celestial Starlight:** Midnight navy & starlight gold constellation courtyard.
+6. **Kashmir Chinar Lotus:** Misty lavender veil with Dal Lake lotus blossoms and golden Chinar filigree.
 7. **Shahi Crimson & Zari:** 24K gold zari on deep royal crimson velvet aesthetic.
-8. **Jodhpur Sapphire Darbar:** Blue city palace courtyards with majestic imperial fanfare.
+8. **Jodhpur Sapphire Darbar:** Royal sapphire blue velvet with 24K gold Jharokha arch and marigold garlands.
+9. **Nawabi Ivory & Zardozi:** 3D unrolling Shahi Farmaan brass scroll revealing a candlelit Lucknowi white-marble Baradari with chikankari and champagne zardozi.
 
 ## Main Pages
 - [Homepage & Card Catalog](https://eternal-vowz.onrender.com)

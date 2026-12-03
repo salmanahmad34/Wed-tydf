@@ -6,7 +6,8 @@ export type ThemeId =
   | 'pearl-veil'
   | 'jodhpur-sapphire'
   | 'shahi-crimson'
-  | 'kashmir-lotus';
+  | 'kashmir-lotus'
+  | 'nawabi-zardozi';
 
 export type RsvpStatus = 'attending' | 'declined' | 'pending';
 
@@ -63,7 +64,7 @@ export interface DesignConfig {
   music_track?: string;
   custom_music_url?: string;
   wax_seal_initial?: string;
-  opening_style?: 'lifafa' | 'palace-gates' | 'frosted-blur';
+  opening_style?: 'lifafa' | 'palace-gates' | 'frosted-blur' | 'shahi-farmaan';
   accent_color?: string;
   font_style?: 'cormorant' | 'playfair' | 'classic';
   timeline: TimelineItem[];

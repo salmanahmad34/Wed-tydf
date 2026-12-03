@@ -44,7 +44,7 @@ description: Official privacy, security, crawler governance, design system, card
 - Never add a Dashboard link to `WeddingFooter`, never add "About This Suite" blocks to landing cards, and never add ring emojis to tab titles.
 
 ### 3.2 Card Functionality & Scroll Lock
-- Maintain the 8 signature suites (`pearl-veil`, `blush-floral`, `tuscan-sunset`, `royal-emerald`, `midnight-minimalist`, `kashmir-lotus`, `shahi-crimson`, `jodhpur-sapphire`) and their reveal engines (`CinemaVideoReveal`, `OriginalEmbossedLifafa`, `RoyalPalaceGatesReveal`, `FrostedBlurReveal`).
+- Maintain the 9 signature suites (`pearl-veil`, `blush-floral`, `tuscan-sunset`, `royal-emerald`, `midnight-minimalist`, `kashmir-lotus`, `shahi-crimson`, `jodhpur-sapphire`, `nawabi-zardozi`) and their reveal engines (`CinemaVideoReveal`, `OriginalEmbossedLifafa`, `RoyalPalaceGatesReveal`, `FrostedBlurReveal`, `ShahiFarmaanReveal`).
 - **Strict Viewport & Overscroll Lock:** Live cards and preview phone bezels MUST stay locked at `100dvh` / `h-full` with `overflow-hidden overscroll-none` when closed and zero white space below the card when opened or scrolled. Confetti `<canvas id="card-confetti-canvas">` stays outside the scroll container.
 - **Interactive Card Rules:** `'weds'` between names; clean gold-foil 3-box scratch countdown hiding hero date until all 3 boxes are scratched; smart conditional auto-hide sections; custom music only (`MUSIC_TRACKS = []`); zero share buttons inside the card; customizable RSVP form builder; 30-day automatic expiry gate.
 
@@ -90,6 +90,6 @@ Before EVERY Git commit and push, run:
 - **Current Canonical Facts:**
   - **Price:** Flat ₹99 INR (one-time fee per card).
   - **Hosting / Validity:** Card 30 Days tak active rahega with live RSVP tracking.
-  - **Signature Suites:** 8 designs (Pearl Botanical Veil, Shahi Palace Gates, Tuscan Sunset Rose, Royal Mughal Arch, Celestial Starlight, Kashmir Chinar Lotus, Shahi Crimson & Zari, Jodhpur Sapphire Darbar).
+  - **Signature Suites:** 9 designs (Pearl Botanical Veil, Shahi Palace Gates, Tuscan Sunset Rose, Royal Mughal Arch, Celestial Starlight, Kashmir Chinar Lotus, Shahi Crimson & Zari, Jodhpur Sapphire Darbar, Nawabi Ivory & Zardozi).
   - **Founder:** Salman Ahmad (B.Tech student from Azamgarh, Uttar Pradesh).
   - **Support Contact:** `mrsalman7307@gmail.com`.

@@ -9,6 +9,7 @@ export const ORDERED_THEME_IDS: ThemeId[] = [
   'kashmir-lotus',
   'shahi-crimson',
   'jodhpur-sapphire',
+  'nawabi-zardozi',
 ];
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
@@ -243,6 +244,35 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       bodyFont: 'font-sans',
     },
     waxSealInitialDefault: 'Z&A',
+  },
+  'nawabi-zardozi': {
+    id: 'nawabi-zardozi',
+    name: 'Nawabi Ivory & Zardozi',
+    subtitle: '3D Rolled Shahi Farmaan Scroll unties to reveal a candlelit Lucknowi white-marble Baradari, chikankari & brass Fanoos',
+    heroImg: '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
+    badge: '✨ 3D Shahi Farmaan',
+    previewColor: '#8B651B',
+    accentGold: '#C9A84C',
+    colors: {
+      envelopeExterior: '#F7F1E3',
+      envelopeFlap: '#EDE3CD',
+      envelopeInterior: '#DFD2B5',
+      envelopeLiningPattern: 'linear-gradient(135deg, #FBF8F1 0%, #EFE4CE 50%, #DFCFAF 100%)',
+      waxSealBackground: '#8B651B',
+      waxSealColor: '#FFFDF7',
+      cardBackground: '#FFFDF8',
+      cardBorder: '#C9A84C',
+      cardHeaderColor: '#3B260B',
+      cardTextColor: '#291418',
+      accentGlow: 'rgba(201, 168, 76, 0.42)',
+      badgeBg: '#FAF4E6',
+      badgeText: '#7A571C',
+    },
+    typography: {
+      headingFont: 'font-serif',
+      bodyFont: 'font-sans',
+    },
+    waxSealInitialDefault: 'R&M',
   },
 };
 

@@ -620,6 +620,80 @@ export const EIGHTH_DEMO_INVITATION: Invitation = {
   updated_at: new Date().toISOString(),
 };
 
+export const NINTH_DEMO_INVITATION: Invitation = {
+  id: 'c9d0e1f2-a3b4-4c5d-8e9f-0a1b2c3d4e5f',
+  slug: 'rayaan-meher-zardozi',
+  theme_id: 'nawabi-zardozi',
+  title: 'Nawabi Shahi Nikah of Rayaan & Meher',
+  event_date: '2028-02-18T18:00:00Z',
+  venue_details: {
+    venue_name: 'Qaisarbagh Baradari Palace',
+    hall_name: 'Safed Marble Darbar Courtyard',
+    address: 'Qaisarbagh Heritage Precinct, Lucknow 226001',
+    maps_url: 'https://maps.google.com/?q=Safed+Baradari+Lucknow',
+    city: 'Lucknow',
+    dress_code: 'Ivory Chikankari & Champagne Zardozi',
+  },
+  design_config: {
+    couple_names: {
+      partner1: 'RAYAAN',
+      partner2: 'MEHER',
+    },
+    subtitle: 'BISMILLAH • NAWABI BARADARI NIKAH & WALIMA',
+    story:
+      'Beneath scalloped ivory marble arches and the warm glow of antique brass Fanoos chandeliers, our families humbly invite your prayers and presence as we begin our blessed journey together.',
+    music_track: '',
+    wax_seal_initial: 'R&M',
+    opening_style: 'shahi-farmaan',
+    accent_color: '#C9A84C',
+    font_style: 'cormorant',
+    show_timeline: true,
+    timeline: [
+      {
+        id: '1',
+        time: '17:30',
+        title: 'ISTIQBAL & ITR WELCOME',
+        location: 'Charbagh Marble Fountain',
+        description: 'Traditional Lucknowi rose-water & Zafrani sharbat welcome',
+      },
+      {
+        id: '2',
+        time: '18:30',
+        title: 'AQD-E-NIKAH & DUA',
+        location: 'Safed Baradari Pavilion',
+        description: 'Sacred Nikah ceremony beneath mogra & champagne rose arches',
+      },
+      {
+        id: '3',
+        time: '20:30',
+        title: 'SHAHI AWADHI DASTARKHWAN',
+        location: 'Fanoos Chandelier Hall',
+        description: 'Authentic 100% Halal royal Lucknowi Dum Pukht feast',
+      },
+    ],
+    show_dress_code: true,
+    ladies_attire: 'Ivory Chikankari Loose Abaya / Champagne Zardozi Jilbab',
+    gents_attire: 'Pearl Ivory Lucknowi Sherwani / Achkan',
+    show_gifts: false,
+    show_menu: true,
+    menu_starter_title: 'Shahi Galouti Kebab & Ulte Tawe Ka Paratha',
+    menu_starter_desc: 'Melt-in-mouth saffron & cardamom spiced delicacy from royal kitchens',
+    menu_main_title: 'Awadhi Dum Pukht Biryani & Murgh Musallam',
+    menu_main_desc: 'Slow-cooked fragrant basmati rice sealed in copper handis with saffron',
+    menu_dessert_title: 'Shahi Tukda & Zafrani Malai Phirni',
+    menu_dessert_desc: 'Crisp ghee bread steeped in saffron rabri with silver warq & pistachios',
+    show_story: true,
+    show_couple_portrait: true,
+    show_accommodation: false,
+    show_faq: false,
+    show_rsvp: true,
+  },
+  is_published: true,
+  created_at: new Date().toISOString(),
+  expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
 // Initial demo guests
 const INITIAL_DEMO_GUESTS: GuestWithRsvp[] = [
   {
@@ -1186,12 +1260,21 @@ export const DataService = {
       SIXTH_DEMO_INVITATION,
       SEVENTH_DEMO_INVITATION,
       EIGHTH_DEMO_INVITATION,
+      NINTH_DEMO_INVITATION,
     ];
     const found = demoSamples.find((inv) => inv.slug === slug);
     if (found) return found;
 
     // Couple-name friendly aliases (e.g. mir-falak, mir-weds-falak -> mir-falak-lotus)
     const normalized = slug.toLowerCase().replace(/_|\s+/g, '-');
+    if (
+      normalized === 'rayaan-meher' ||
+      normalized === 'rayaan-weds-meher' ||
+      normalized === 'rayaan-meher-zardozi' ||
+      normalized === 'nawabi-zardozi'
+    ) {
+      return NINTH_DEMO_INVITATION;
+    }
     if (normalized === 'mir-falak' || normalized === 'mir-weds-falak' || normalized === 'mir-falak-lotus') {
       return EIGHTH_DEMO_INVITATION;
     }

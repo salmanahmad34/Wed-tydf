@@ -8,6 +8,7 @@ import { safeExternalUrl } from '@/lib/security';
 import OriginalEmbossedLifafa from './OriginalEmbossedLifafa';
 import RoyalPalaceGatesReveal from './RoyalPalaceGatesReveal';
 import FrostedBlurReveal from './FrostedBlurReveal';
+import ShahiFarmaanReveal from './ShahiFarmaanReveal';
 import CinemaVideoReveal from './CinemaVideoReveal';
 import FloatingParticles from './FloatingParticles';
 import ScratchCountdownBoxes from '../invitation/ScratchCountdownBoxes';
@@ -90,6 +91,7 @@ const THEME_DRESSCODE_ART: Record<string, string> = {
   'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'nawabi-zardozi': '/assets/nawabi-zardozi/dresscode-nawabi-zardozi.jpg',
 };
 
 const THEME_PORTRAIT_ART: Record<string, string> = {
@@ -101,6 +103,7 @@ const THEME_PORTRAIT_ART: Record<string, string> = {
   'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
   'shahi-crimson': '/assets/shahi-crimson/couple-shahi-crimson.jpg?v=3',
   'jodhpur-sapphire': '/assets/jodhpur-sapphire/portrait-jodhpur-sapphire.jpg?v=3',
+  'nawabi-zardozi': '/assets/nawabi-zardozi/portrait-nawabi-zardozi.jpg',
 };
 
 export default function EnvelopeExperience({
@@ -366,7 +369,8 @@ export default function EnvelopeExperience({
     invitation.theme_id === 'royal-emerald' ||
     invitation.theme_id === 'shahi-crimson' ||
     invitation.theme_id === 'jodhpur-sapphire' ||
-    invitation.theme_id === 'kashmir-lotus';
+    invitation.theme_id === 'kashmir-lotus' ||
+    invitation.theme_id === 'nawabi-zardozi';
 
   const heroImageSrc =
     invitation.theme_id === 'pearl-veil'
@@ -381,15 +385,23 @@ export default function EnvelopeExperience({
       ? '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg'
       : invitation.theme_id === 'shahi-crimson'
       ? '/assets/shahi-crimson/hero-shahi-crimson.jpg'
+      : invitation.theme_id === 'nawabi-zardozi'
+      ? '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg'
       : invitation.theme_id === 'kashmir-lotus'
       ? '/assets/kashmir-lotus/hero-kashmir-lotus.gif'
       : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg';
 
+  const isShahiFarmaan =
+    !isCinemaVideo &&
+    (cfg.opening_style === 'shahi-farmaan' ||
+      (invitation.theme_id === 'nawabi-zardozi' && !cfg.opening_style));
+
   const isFrostedBlur =
-    !isCinemaVideo && cfg.opening_style === 'frosted-blur';
+    !isCinemaVideo && !isShahiFarmaan && cfg.opening_style === 'frosted-blur';
 
   const isPalaceGates =
     !isCinemaVideo &&
+    !isShahiFarmaan &&
     !isFrostedBlur &&
     cfg.opening_style === 'palace-gates';
 
@@ -532,6 +544,8 @@ export default function EnvelopeExperience({
               <span>
                 {isCinemaVideo
                   ? 'Replay Scene'
+                  : isShahiFarmaan
+                  ? 'Replay Farmaan'
                   : isFrostedBlur
                   ? 'Replay Veil'
                   : isPalaceGates
@@ -612,7 +626,7 @@ export default function EnvelopeExperience({
               initial={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.45, ease: 'easeOut' } }}
               className={
-                isCinemaVideo || isFrostedBlur
+                isCinemaVideo || isFrostedBlur || isShahiFarmaan
                   ? 'absolute inset-0 z-40 h-full w-full overflow-hidden'
                   : 'relative z-40 h-full w-full overflow-hidden'
               }
@@ -630,6 +644,18 @@ export default function EnvelopeExperience({
                   isPreview={isPreview}
                   onStartPlay={handleCinemaStart}
                   onVideoComplete={handleCinemaComplete}
+                />
+              ) : isShahiFarmaan ? (
+                <ShahiFarmaanReveal
+                  themeId={invitation.theme_id}
+                  heroImageSrc={heroImageSrc}
+                  guestName={guest ? guest.guest_name : 'Honored Guest & Family'}
+                  waxSealInitial={waxSealSymbol}
+                  coupleNames={coupleNames}
+                  eventDateFormatted={isDateRevealed ? dotDate : ''}
+                  stage={stage}
+                  isPreview={isPreview}
+                  onOpen={handleOpenEnvelope}
                 />
               ) : isFrostedBlur ? (
                 <FrostedBlurReveal
@@ -674,10 +700,14 @@ export default function EnvelopeExperience({
             STAGE 3: OPENED INVITATION SUITE
             (Pre-mounted directly beneath cinema video so dissolve is 100% seamless — zero black screen!)
         ===================================================================== */}
-        {(stage === 'opened' || isCinemaVideo || isFrostedBlur) && (
+        {(stage === 'opened' || isCinemaVideo || isFrostedBlur || isShahiFarmaan) && (
           <motion.div
             key="opened-original-scroll"
-            initial={isCinemaVideo || isFrostedBlur ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            initial={
+              isCinemaVideo || isFrostedBlur || isShahiFarmaan
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 16 }
+            }
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: 'easeOut' }}
             className={`relative w-full ${
@@ -795,6 +825,26 @@ export default function EnvelopeExperience({
                   </>
                 )}
 
+                {invitation.theme_id === 'nawabi-zardozi' && (
+                  <>
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, rgba(28,18,8,0.22) 0%, rgba(28,18,8,0.12) 28%, rgba(32,20,10,0.52) 52%, rgba(24,14,6,0.82) 76%, rgba(18,10,4,0.95) 100%)',
+                      }}
+                    />
+                    {/* Soft antique-bronze vignette behind couple names for crystal-clear contrast */}
+                    <div
+                      className="absolute inset-x-0 top-[35%] h-96 pointer-events-none"
+                      style={{
+                        background:
+                          'radial-gradient(ellipse 78% 58% at 50% 50%, rgba(26,16,6,0.74) 0%, rgba(26,16,6,0.36) 62%, transparent 100%)',
+                      }}
+                    />
+                  </>
+                )}
+
                 {/* Animated Twinkling String Light Glow Overlay */}
                 <motion.div
                   animate={{ opacity: [0.15, 0.45, 0.15] }}
@@ -814,7 +864,8 @@ export default function EnvelopeExperience({
                         ? 'pt-[80px]'
                         : invitation.theme_id === 'kashmir-lotus' ||
                           invitation.theme_id === 'shahi-crimson' ||
-                          invitation.theme_id === 'jodhpur-sapphire'
+                          invitation.theme_id === 'jodhpur-sapphire' ||
+                          invitation.theme_id === 'nawabi-zardozi'
                         ? 'pt-[42vh]'
                         : isDarkRoyalTheme
                         ? 'pt-[52vh]'
@@ -1086,6 +1137,8 @@ export default function EnvelopeExperience({
                         src={
                           isKashmirLotus
                             ? '/assets/kashmir-lotus/venue-kashmir-lotus.jpg'
+                            : invitation.theme_id === 'nawabi-zardozi'
+                            ? '/assets/nawabi-zardozi/venue-nawabi-zardozi.jpg'
                             : isDarkPalace
                             ? '/assets/pearl-veil/venue-candlelit-palace.jpg'
                             : '/assets/invitecraft/venue-royal-palace.jpg'

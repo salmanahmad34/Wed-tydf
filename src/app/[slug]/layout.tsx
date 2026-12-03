@@ -40,6 +40,10 @@ const THEME_PREVIEW_MAP: Record<string, { name: string; heroImg: string }> = {
     name: 'Jodhpur Sapphire Darbar',
     heroImg: '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg',
   },
+  'nawabi-zardozi': {
+    name: 'Nawabi Ivory & Zardozi',
+    heroImg: '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
+  },
 };
 
 export async function generateMetadata({

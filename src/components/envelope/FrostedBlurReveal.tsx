@@ -44,6 +44,8 @@ export default function FrostedBlurReveal({
       ? '/assets/shahi-crimson/hero-shahi-crimson.jpg'
       : themeId === 'jodhpur-sapphire'
       ? '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg'
+      : themeId === 'nawabi-zardozi'
+      ? '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg'
       : themeId === 'kashmir-lotus'
       ? '/assets/kashmir-lotus/hero-kashmir-lotus.gif'
       : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg');

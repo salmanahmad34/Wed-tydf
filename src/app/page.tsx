@@ -158,6 +158,18 @@ const SIGNATURE_CARD_DESIGNS = [
     heroImg: '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg',
     shortDesc: 'Royal sapphire velvet envelope opening into a 24K gold Jharokha archway with marigold garlands.',
   },
+  {
+    id: 'nawabi-zardozi',
+    category: '3D Shahi Farmaan',
+    badge: '✨ 3D Shahi Farmaan',
+    name: 'Nawabi Ivory & Zardozi',
+    couple: 'Rayaan weds Meher',
+    slug: 'rayaan-weds-meher',
+    query: '',
+    price: '₹99',
+    heroImg: '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
+    shortDesc: 'Untie a 24K gold zardozi Shahi Farmaan scroll to unroll a candlelit Lucknowi marble Baradari.',
+  },
 ];
 
 const FILTER_CATEGORIES = [
@@ -167,6 +179,7 @@ const FILTER_CATEGORIES = [
   '3D Haveli Courtyard',
   '3D Silk Veil Reveal',
   '3D Wax Box Reveal',
+  '3D Shahi Farmaan',
   '3D Royal Darbar',
   '3D Crimson Velvet',
   '3D Frosted Mist',

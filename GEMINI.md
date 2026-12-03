@@ -8,7 +8,7 @@ Before modifying any UI, card theme, reveal component, studio builder, API route
 ## Non-Negotiable Rules (Always Active)
 
 1. **Never Alter Core Design, Tools, or Card Functionality Without Explicit User Request:**
-   - Preserve the Warm Ivory (`#FAF7F2`), Champagne Gold (`#C9A84C`), Deep Espresso (`#291418`) editorial design system and all 8 signature suites (`pearl-veil`, `blush-floral`, `tuscan-sunset`, `royal-emerald`, `midnight-minimalist`, `kashmir-lotus`, `shahi-crimson`, `jodhpur-sapphire`).
+   - Preserve the Warm Ivory (`#FAF7F2`), Champagne Gold (`#C9A84C`), Deep Espresso (`#291418`) editorial design system and all 9 signature suites (`pearl-veil`, `blush-floral`, `tuscan-sunset`, `royal-emerald`, `midnight-minimalist`, `kashmir-lotus`, `shahi-crimson`, `jodhpur-sapphire`, `nawabi-zardozi`).
    - Preserve the `100dvh` / `h-full` + `overflow-hidden overscroll-none` viewport lock so closed or opened cards NEVER show white gaps or unwanted outer page scroll.
    - Preserve `'weds'` couple separator, clean 3-box scratch-off countdown (zero text/logo on foil, date hidden until scratched), smart auto-hide optional sections, custom-music-only rule (`MUSIC_TRACKS = []`), zero share buttons inside cards, customizable RSVP form builder, and 30-day automatic expiry gate.
    - Never add a Dashboard link to `WeddingFooter`, never add ring emojis to tab titles, and never invent fake testimonials, ratings, or discounts (Flat ₹99/card, 30 days validity, Founder Salman Ahmad, `mrsalman7307@gmail.com`).

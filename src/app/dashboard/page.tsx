@@ -51,6 +51,7 @@ const LAST_THREE_OPENING_THEMES: ThemeId[] = [
   'kashmir-lotus',
   'shahi-crimson',
   'jodhpur-sapphire',
+  'nawabi-zardozi',
 ];
 
 export default function DashboardPage() {
@@ -241,7 +242,9 @@ export default function DashboardPage() {
         accent_color: '#D4AF37',
         font_style: 'cormorant',
         opening_style:
-          selectedTheme === 'pearl-veil' || selectedTheme === 'kashmir-lotus'
+          selectedTheme === 'nawabi-zardozi'
+            ? 'shahi-farmaan'
+            : selectedTheme === 'pearl-veil' || selectedTheme === 'kashmir-lotus'
             ? 'frosted-blur'
             : selectedTheme === 'blush-floral'
             ? 'palace-gates'
@@ -911,10 +914,15 @@ export default function DashboardPage() {
                     .filter((g) => g.rsvp?.status === 'attending')
                     .reduce((s, g) => s + (g.rsvp?.headcount || 0), 0);
                   const optionalCount = countActiveOptionalSections(card);
+                  const isFarmaan =
+                    card.design_config.opening_style === 'shahi-farmaan' ||
+                    (card.theme_id === 'nawabi-zardozi' && !card.design_config.opening_style);
                   const isFrostedBlur =
-                    card.design_config.opening_style === 'frosted-blur' ||
-                    (card.theme_id === 'pearl-veil' && !card.design_config.opening_style);
+                    !isFarmaan &&
+                    (card.design_config.opening_style === 'frosted-blur' ||
+                      (card.theme_id === 'pearl-veil' && !card.design_config.opening_style));
                   const isGates =
+                    !isFarmaan &&
                     !isFrostedBlur &&
                     (card.design_config.opening_style === 'palace-gates' ||
                       (card.theme_id === 'blush-floral' && card.design_config.opening_style !== 'lifafa'));
@@ -968,7 +976,12 @@ export default function DashboardPage() {
                               </span>
                             )}
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-[10px] font-medium">
-                              {isFrostedBlur ? (
+                              {isFarmaan ? (
+                                <>
+                                  <Sparkles className="w-3 h-3 text-[#C9A84C]" />
+                                  <span>3D Shahi Farmaan</span>
+                                </>
+                              ) : isFrostedBlur ? (
                                 <>
                                   <Eye className="w-3 h-3 text-[#C9A84C]" />
                                   <span>Frosted-Blur Veil</span>
@@ -1670,7 +1683,36 @@ export default function DashboardPage() {
                       <label className="block text-xs font-medium text-neutral-700 mb-2">
                         Opening Animation Style
                       </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraftCard({
+                              ...draftCard,
+                              design_config: {
+                                ...draftCard.design_config,
+                                opening_style: 'shahi-farmaan',
+                              },
+                            });
+                            setReplayTrigger((p) => p + 1);
+                          }}
+                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                            draftCard.design_config.opening_style === 'shahi-farmaan'
+                              ? 'border-[#6E2E3A] bg-[#FAF6F0] ring-1 ring-[#6E2E3A]'
+                              : 'border-neutral-200 hover:border-neutral-300 bg-white'
+                          }`}
+                        >
+                          <Sparkles className="w-4 h-4 text-[#6E2E3A] shrink-0" />
+                          <div>
+                            <div className="text-xs font-semibold text-neutral-900">
+                              3D Shahi Farmaan
+                            </div>
+                            <div className="text-[10px] text-neutral-500">
+                              Unrolling brass scroll
+                            </div>
+                          </div>
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => {
@@ -1685,7 +1727,8 @@ export default function DashboardPage() {
                           }}
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
                             draftCard.design_config.opening_style !== 'palace-gates' &&
-                            draftCard.design_config.opening_style !== 'frosted-blur'
+                            draftCard.design_config.opening_style !== 'frosted-blur' &&
+                            draftCard.design_config.opening_style !== 'shahi-farmaan'
                               ? 'border-[#6E2E3A] bg-[#FAF6F0] ring-1 ring-[#6E2E3A]'
                               : 'border-neutral-200 hover:border-neutral-300 bg-white'
                           }`}
@@ -1764,13 +1807,13 @@ export default function DashboardPage() {
 
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-xs font-semibold text-neutral-800">
-                      Card Color &amp; Hero Artwork Theme (8 Signature Designs)
+                      Card Color &amp; Hero Artwork Theme (9 Signature Designs)
                     </label>
                     <span className="text-[11px] text-[#8B7355]">
                       Matches Landing Page Samples
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {ORDERED_THEME_IDS.map((tKey) => {
                       const t = THEMES[tKey];
                       const active = draftCard.theme_id === tKey;
@@ -1785,11 +1828,13 @@ export default function DashboardPage() {
                               design_config: {
                                 ...draftCard.design_config,
                                 opening_style:
-                                  tKey === 'pearl-veil' || tKey === 'kashmir-lotus'
+                                  tKey === 'nawabi-zardozi'
+                                    ? 'shahi-farmaan'
+                                    : tKey === 'pearl-veil' || tKey === 'kashmir-lotus'
                                     ? 'frosted-blur'
                                     : tKey === 'blush-floral'
                                     ? 'palace-gates'
-                                    : draftCard.design_config.opening_style || 'lifafa',
+                                    : 'lifafa',
                               },
                             });
                             setReplayTrigger((p) => p + 1);
@@ -1834,7 +1879,9 @@ export default function DashboardPage() {
                               {t.name}
                             </div>
                             <div className="text-[9px] text-neutral-500 line-clamp-1">
-                              {tKey === 'shahi-crimson'
+                              {tKey === 'nawabi-zardozi'
+                                ? '3D Shahi Farmaan Scroll'
+                                : tKey === 'shahi-crimson'
                                 ? 'Crimson Velvet & 24K Gold'
                                 : tKey === 'jodhpur-sapphire'
                                 ? 'Royal Sapphire & Marigold'

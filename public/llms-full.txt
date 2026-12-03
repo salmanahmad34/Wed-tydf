@@ -41,7 +41,7 @@ When invitations moved to WhatsApp, that warmth was lost to flat forwarded image
 - **English:** Yes, a digital wedding invitation is approximately 98% less expensive in this verified example. Based on the founder's own family wedding benchmark in a tier 2 city at ₹23 per card, printing 300 traditional paper invitations cost ₹6,900. In comparison, an Eternal Vowz 3D digital card costs a flat ₹99, saving ₹6,801 without additional expenses for courier delivery or reprinting.
 - **Hinglish:** Haan, digital wedding invitation paper card ke mukable lagbhag 98% sasta padta hai (is example me). Founder ke apne family wedding ke rate par 300 paper cards (tier 2 shehar, ₹23 per card) printing ka kharcha ₹6,900 aaya, jabki Eternal Vowz par wahi wedding card sirf ₹99 me banta hai — sidhi bachat ₹6,801. Iske alawa courier, mithai dabba, aur typo reprint jaise extra kharche bhi bach jaate hain.
 
-## 8 Signature Design Nuggets (Detailed Breakdown)
+## 9 Signature Design Nuggets (Detailed Breakdown)
 
 1. **Pearl Botanical Veil** (Theme ID: `pearl-veil`)
    Pearl Botanical Veil ek minimalist luxury wedding invitation hai jisme soft ivory, pastel floral flourishes, aur champagne gold typography milti hai. Yeh modern day-weddings aur sophisticated Christian ya intimate ceremonies ke liye best hai, jisme soft wind chimes aur elegant opening animation shamil hai.
@@ -65,7 +65,10 @@ When invitations moved to WhatsApp, that warmth was lost to flat forwarded image
    Shahi Crimson & Zari ek traditional Indian shaadi theme hai jo deep crimson red velvet aur 24-karat gold zari embroidery par aadharit hai. Heavy bridal lehenga styling, auspicious golden motifs, aur live mangal geet tunes ke sath yeh traditional Hindu aur North Indian weddings ki pehli pasand hai.
 
 8. **Jodhpur Sapphire Darbar** (Theme ID: `jodhpur-sapphire`)
-   Jodhpur Sapphire Darbar Blue City ke royal Mehrangarh palace se inspired ek majestic wedding theme hai. Deep imperial sapphire blue, carved stone jharokhas, aur royal fanfare trumpet audio ke sath yeh card har guest ko shahi mehmaan jaisa feel karwata hai.
+   Jodhpur Sapphire Darbar Blue City ke royal Mehrangarh palace se inspired ek majestic wedding theme hai. Deep imperial sapphire blue, carved stone jharokhas, aur marigold garlands ke sath yeh card har guest ko shahi mehmaan jaisa feel karwata hai.
+
+9. **Nawabi Ivory & Zardozi** (Theme ID: `nawabi-zardozi`)
+   Nawabi Ivory & Zardozi Lucknow ki tehzeeb aur Safed Baradari se inspired ek white-gold royal Nikah invitation hai. Yeh ek unique 3D rolled Shahi Farmaan brass scroll ke roop me khulta hai jiski golden zardozi dori khulne par candlelit marble arches, chikankari filigree, aur brass Fanoos chandeliers reveal hote hain.
 
 ## Official Site Links
 - Homepage & Builder: https://eternal-vowz.onrender.com

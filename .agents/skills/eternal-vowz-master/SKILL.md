@@ -22,7 +22,7 @@ description: >-
 - **Canonical Facts (`src/config/site.ts`):**
   - **Pricing:** Flat **₹99 INR** one-time fee per wedding card.
   - **Validity:** Card stays active for **30 Days** from creation/activation, then expires automatically (`expires_at`).
-  - **Signature Suites:** Exactly **8** curated themes.
+  - **Signature Suites:** Exactly **9** curated themes.
   - **Paper vs Digital Benchmark:** Real family wedding benchmark of 300 cards × ₹23/card (tier-2 city rate) = ₹6,900 vs ₹99 digital (~98% savings / ₹6,801 saved).
   - **Contact:** `mrsalman7307@gmail.com` (Post-purchase Priority WhatsApp Support unlocks inside Host Dashboard).
 
@@ -51,7 +51,7 @@ description: >-
 
 ---
 
-## 3. All 8 Curated Suites & Opening Reveal Architecture
+## 3. All 9 Curated Suites & Opening Reveal Architecture
 
 | Theme ID | Suite Name | Sample Slug | Opening Reveal | Asset Folder |
 | :--- | :--- | :--- | :--- | :--- |
@@ -63,6 +63,7 @@ description: >-
 | `kashmir-lotus` | Kashmir Chinar Lotus | `mir-weds-falak` | Frosted-Blur Veil (`FrostedBlurReveal`) | `public/assets/kashmir-lotus/` |
 | `shahi-crimson` | Shahi Crimson & Zari | `kabir-weds-roshni` | 3D Embossed Lifafa (`OriginalEmbossedLifafa`) | `public/assets/shahi-crimson/` |
 | `jodhpur-sapphire` | Jodhpur Sapphire Darbar | `zayn-weds-anaya` | 3D Embossed Lifafa (`OriginalEmbossedLifafa`) | `public/assets/jodhpur-sapphire/` |
+| `nawabi-zardozi` | Nawabi Ivory & Zardozi | `rayaan-weds-meher` | 3D Shahi Farmaan Scroll (`ShahiFarmaanReveal`) | `public/assets/nawabi-zardozi/` |
 
 - Supported invitation routes: `/invite/[slug]`, `/[slug]` (direct couple URLs), and `/demo`.
 - Couple separator is always `'weds'` (never `&` or `and`). Browser tab titles must remain clean without ring emojis (`663af14`).
@@ -75,7 +76,7 @@ Every future edit MUST preserve these behaviors in `src/components/envelope/Enve
 
 1. **Zero White-Space & Zero Outer-Page Scroll Lock:**
    - Live invitation pages (`/invite/[slug]`, `/[slug]`, `/demo`) MUST lock outer `html`/`body` overflow (`overflow: hidden; overscroll-behavior: none`) and use a `fixed inset-0 h-[100dvh] overflow-hidden overscroll-none` outer shell.
-   - All 4 opening reveal components (`CinemaVideoReveal`, `OriginalEmbossedLifafa`, `RoyalPalaceGatesReveal`, `FrostedBlurReveal`) MUST use `h-full` when `isPreview` and `h-[100dvh]` when live (never `max-h-[860px]` or `min-h-[640px]` caps that leak white space).
+   - All 5 opening reveal components (`CinemaVideoReveal`, `OriginalEmbossedLifafa`, `RoyalPalaceGatesReveal`, `FrostedBlurReveal`, `ShahiFarmaanReveal`) MUST use `h-full` when `isPreview` and `h-[100dvh]` when live (never `max-h-[860px]` or `min-h-[640px]` caps that leak white space).
    - `[data-invitation-phone-frame="true"]` MUST remain `overflow-hidden overscroll-none` while `stage !== 'opened'` and switch to `overflow-y-auto overflow-x-hidden overscroll-none` only when `stage === 'opened'`.
    - Preview wrappers (`src/app/page.tsx`, `src/app/dashboard/page.tsx`, `src/app/editor/[id]/page.tsx`) MUST keep `overflow-hidden overscroll-none` on the phone screen bezel so the bezel never scrolls past the card bottom.
    - Confetti `<canvas id="card-confetti-canvas">` MUST stay outside the scrolling container (`position: fixed` live / `position: absolute` in preview) so fireworks never expand scroll height.
