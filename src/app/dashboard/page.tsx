@@ -979,7 +979,7 @@ export default function DashboardPage() {
                               {isFarmaan ? (
                                 <>
                                   <Sparkles className="w-3 h-3 text-[#C9A84C]" />
-                                  <span>3D Shahi Farmaan</span>
+                                  <span>3D Palace Formation</span>
                                 </>
                               ) : isFrostedBlur ? (
                                 <>
@@ -1705,10 +1705,10 @@ export default function DashboardPage() {
                           <Sparkles className="w-4 h-4 text-[#6E2E3A] shrink-0" />
                           <div>
                             <div className="text-xs font-semibold text-neutral-900">
-                              3D Shahi Farmaan
+                              3D Palace Formation
                             </div>
                             <div className="text-[10px] text-neutral-500">
-                              Unrolling brass scroll
+                              Gold blueprint builds palace
                             </div>
                           </div>
                         </button>
@@ -1880,7 +1880,7 @@ export default function DashboardPage() {
                             </div>
                             <div className="text-[9px] text-neutral-500 line-clamp-1">
                               {tKey === 'nawabi-zardozi'
-                                ? '3D Shahi Farmaan Scroll'
+                                ? '24K Gold Palace Formation'
                                 : tKey === 'shahi-crimson'
                                 ? 'Crimson Velvet & 24K Gold'
                                 : tKey === 'jodhpur-sapphire'

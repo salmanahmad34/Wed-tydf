@@ -91,7 +91,7 @@ const THEME_DRESSCODE_ART: Record<string, string> = {
   'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'nawabi-zardozi': '/assets/nawabi-zardozi/dresscode-nawabi-zardozi.jpg',
+  'nawabi-zardozi': '/assets/nawabi-zardozi/dresscode-nawabi-zardozi.jpg?v=2',
 };
 
 const THEME_PORTRAIT_ART: Record<string, string> = {
@@ -103,7 +103,7 @@ const THEME_PORTRAIT_ART: Record<string, string> = {
   'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
   'shahi-crimson': '/assets/shahi-crimson/couple-shahi-crimson.jpg?v=3',
   'jodhpur-sapphire': '/assets/jodhpur-sapphire/portrait-jodhpur-sapphire.jpg?v=3',
-  'nawabi-zardozi': '/assets/nawabi-zardozi/portrait-nawabi-zardozi.jpg',
+  'nawabi-zardozi': '/assets/nawabi-zardozi/portrait-nawabi-zardozi.jpg?v=2',
 };
 
 export default function EnvelopeExperience({
@@ -251,10 +251,15 @@ export default function EnvelopeExperience({
       luxuryAudio.stop();
     }
 
+    const usesPalaceFormation =
+      !CINEMA_VIDEO_THEMES[invitation.theme_id] &&
+      (invitation.design_config.opening_style === 'shahi-farmaan' ||
+        (invitation.theme_id === 'nawabi-zardozi' && !invitation.design_config.opening_style));
+
     setTimeout(() => {
       setStage('opened');
       if (onAnimationComplete) onAnimationComplete();
-    }, 1850);
+    }, usesPalaceFormation ? 2250 : 1850);
   };
 
   // Starts custom wedding music (if added) on tap across all cards:
@@ -361,7 +366,8 @@ export default function EnvelopeExperience({
   const isCinemaVideo = Boolean(cinemaConfig);
   const isPearlVeil = invitation.theme_id === 'pearl-veil';
   const isKashmirLotus = invitation.theme_id === 'kashmir-lotus';
-  const isDarkPalace = isPearlVeil || isKashmirLotus;
+  const isNawabiZardozi = invitation.theme_id === 'nawabi-zardozi';
+  const isDarkPalace = isPearlVeil || isKashmirLotus || isNawabiZardozi;
   const isDarkRoyalTheme =
     invitation.theme_id === 'midnight-minimalist' ||
     invitation.theme_id === 'pearl-veil' ||
@@ -545,7 +551,7 @@ export default function EnvelopeExperience({
                 {isCinemaVideo
                   ? 'Replay Scene'
                   : isShahiFarmaan
-                  ? 'Replay Farmaan'
+                  ? 'Replay Formation'
                   : isFrostedBlur
                   ? 'Replay Veil'
                   : isPalaceGates
@@ -1048,6 +1054,8 @@ export default function EnvelopeExperience({
                       style={{
                         backgroundImage: isKashmirLotus
                           ? "url('/assets/kashmir-lotus/bg-kashmir-scroll.jpg')"
+                          : isNawabiZardozi
+                          ? "url('/assets/nawabi-zardozi/bg-nawabi-scroll.jpg')"
                           : "url('/assets/pearl-veil/bg-corridor-scroll.jpg')",
                       }}
                     />
@@ -1939,6 +1947,8 @@ export default function EnvelopeExperience({
                           src={
                             isKashmirLotus
                               ? '/assets/kashmir-lotus/venue-kashmir-lotus.jpg'
+                              : isNawabiZardozi
+                              ? '/assets/nawabi-zardozi/venue-nawabi-zardozi.jpg'
                               : isDarkPalace
                               ? '/assets/pearl-veil/venue-candlelit-palace.jpg'
                               : '/assets/invitecraft/accommodation-palace-hotel.jpg'

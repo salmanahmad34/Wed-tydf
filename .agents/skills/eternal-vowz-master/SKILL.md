@@ -63,7 +63,7 @@ description: >-
 | `kashmir-lotus` | Kashmir Chinar Lotus | `mir-weds-falak` | Frosted-Blur Veil (`FrostedBlurReveal`) | `public/assets/kashmir-lotus/` |
 | `shahi-crimson` | Shahi Crimson & Zari | `kabir-weds-roshni` | 3D Embossed Lifafa (`OriginalEmbossedLifafa`) | `public/assets/shahi-crimson/` |
 | `jodhpur-sapphire` | Jodhpur Sapphire Darbar | `zayn-weds-anaya` | 3D Embossed Lifafa (`OriginalEmbossedLifafa`) | `public/assets/jodhpur-sapphire/` |
-| `nawabi-zardozi` | Nawabi Ivory & Zardozi | `rayaan-weds-meher` | 3D Shahi Farmaan Scroll (`ShahiFarmaanReveal`) | `public/assets/nawabi-zardozi/` |
+| `nawabi-zardozi` | Nawabi Ivory & Zardozi | `rayaan-weds-meher` | 24K Gold Blueprint Formation (`ShahiFarmaanReveal`) | `public/assets/nawabi-zardozi/` |
 
 - Supported invitation routes: `/invite/[slug]`, `/[slug]` (direct couple URLs), and `/demo`.
 - Couple separator is always `'weds'` (never `&` or `and`). Browser tab titles must remain clean without ring emojis (`663af14`).

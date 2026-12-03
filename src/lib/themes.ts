@@ -248,9 +248,9 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   'nawabi-zardozi': {
     id: 'nawabi-zardozi',
     name: 'Nawabi Ivory & Zardozi',
-    subtitle: '3D Rolled Shahi Farmaan Scroll unties to reveal a candlelit Lucknowi white-marble Baradari, chikankari & brass Fanoos',
+    subtitle: '24K Gold Zardozi architectural blueprint rises & materializes into a candlelit Lucknowi white-marble Baradari',
     heroImg: '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
-    badge: '✨ 3D Shahi Farmaan',
+    badge: '✨ 3D Palace Formation',
     previewColor: '#8B651B',
     accentGold: '#C9A84C',
     colors: {
