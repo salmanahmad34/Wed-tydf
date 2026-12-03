@@ -524,6 +524,12 @@ export default function DashboardPage() {
     await loadData();
   };
 
+  const sanitizeCsvCell = (raw: string | number | null | undefined): string => {
+    const str = String(raw ?? '');
+    const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${neutralized.replace(/"/g, '""')}"`;
+  };
+
   const handleExportCSV = () => {
     if (!selectedInvitation) return;
     const headers = [
@@ -539,25 +545,28 @@ export default function DashboardPage() {
       'Personalized URL',
     ];
     const rows = selectedCardGuests.map((g) => [
-      `"${g.guest_name.replace(/"/g, '""')}"`,
-      `"${g.group_tag || 'General'}"`,
-      `"${g.phone || ''}"`,
-      `"${g.email || ''}"`,
-      `"${g.link_opened_at ? new Date(g.link_opened_at).toLocaleString() : 'Not Opened'}"`,
-      `"${g.rsvp?.status?.toUpperCase() || 'PENDING'}"`,
+      sanitizeCsvCell(g.guest_name),
+      sanitizeCsvCell(g.group_tag || 'General'),
+      sanitizeCsvCell(g.phone || ''),
+      sanitizeCsvCell(g.email || ''),
+      sanitizeCsvCell(g.link_opened_at ? new Date(g.link_opened_at).toLocaleString() : 'Not Opened'),
+      sanitizeCsvCell(g.rsvp?.status?.toUpperCase() || 'PENDING'),
       g.rsvp?.status === 'attending' ? g.rsvp.headcount : 0,
-      `"${(g.rsvp?.meal_choice || '').replace(/"/g, '""')}"`,
-      `"${(g.rsvp?.message || '').replace(/"/g, '""')}"`,
-      `"${getGuestInviteUrl(g)}"`,
+      sanitizeCsvCell(g.rsvp?.meal_choice || ''),
+      sanitizeCsvCell(g.rsvp?.message || ''),
+      sanitizeCsvCell(getGuestInviteUrl(g)),
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvText = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute('href', url);
     link.setAttribute('download', `${selectedInvitation.slug}-rsvp-list.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const filteredGuests = selectedCardGuests.filter((g) => {

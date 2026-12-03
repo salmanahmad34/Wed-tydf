@@ -1979,7 +1979,7 @@ export default function EnvelopeExperience({
                             }`}
                           />
                         )}
-                        {cfg.accommodation_url && (
+                        {safeExternalUrl(cfg.accommodation_url) && (
                           <div className="flex items-center justify-between pt-2">
                             <span
                               className={`font-serif italic text-[14px] font-semibold ${
@@ -1989,7 +1989,7 @@ export default function EnvelopeExperience({
                               Courtesy Guest Block
                             </span>
                             <a
-                              href={cfg.accommodation_url}
+                              href={safeExternalUrl(cfg.accommodation_url)!}
                               target="_blank"
                               rel="noopener noreferrer"
                               className={`inline-flex items-center gap-1.5 font-serif italic text-[13.5px] hover:underline ${

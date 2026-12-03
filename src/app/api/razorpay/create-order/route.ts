@@ -61,7 +61,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => null);
+    const contentLength = Number(req.headers.get('content-length') || '0');
+    if (Number.isFinite(contentLength) && contentLength > 10 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: 'Request payload too large' },
+        { status: 413 }
+      );
+    }
+
+    const rawBodyText = await req.text();
+    if (Buffer.byteLength(rawBodyText, 'utf8') > 10 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: 'Request payload too large' },
+        { status: 413 }
+      );
+    }
+
+    let body: Record<string, unknown> | null = null;
+    try {
+      body = JSON.parse(rawBodyText) as Record<string, unknown>;
+    } catch {
+      body = null;
+    }
     if (!body || typeof body !== 'object') {
       return NextResponse.json(
         { error: 'Invalid JSON request payload' },
@@ -128,11 +149,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // If paying for an existing card, verify it exists and isn't already paid
+    // If paying for an existing card, verify it exists, is owned by authUser, and isn't already active
     if (!isCreateNew) {
       const { data: card, error: cardError } = await supabaseAdmin
         .from('ev_cards')
-        .select('id, title, is_paid, user_id')
+        .select('id, title, is_paid, user_id, expires_at')
         .eq('id', rawCardId)
         .maybeSingle();
 
@@ -151,14 +172,17 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (card.user_id && card.user_id !== authUser.id) {
+      if (!card.user_id || card.user_id !== authUser.id) {
         return NextResponse.json(
           { error: 'You do not have permission to pay for this card' },
           { status: 403 }
         );
       }
 
-      if (card.is_paid) {
+      const isCurrentlyActive =
+        Boolean(card.is_paid) &&
+        (!card.expires_at || new Date(card.expires_at).getTime() > Date.now());
+      if (isCurrentlyActive) {
         return NextResponse.json(
           { error: 'This invitation card is already paid and active' },
           { status: 409 }
@@ -186,6 +210,15 @@ export async function POST(req: NextRequest) {
 
     // Case A: 100% Free Coupon Unlock (finalAmountPaise === 0)
     if (finalAmountPaise === 0 && appliedCouponCode) {
+      // Atomically claim coupon usage BEFORE creating or activating any card
+      const couponClaimed = await incrementCouponUsage(supabaseAdmin, appliedCouponCode);
+      if (!couponClaimed) {
+        return NextResponse.json(
+          { error: 'Invalid or expired coupon code.' },
+          { status: 409 }
+        );
+      }
+
       const freeOrderId = `coupon_free_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
       let targetCardId = rawCardId;
       let createdCard = null;
@@ -197,19 +230,29 @@ export async function POST(req: NextRequest) {
         const freshExpiresAt = new Date(
           Date.now() + CARD_VALIDITY_DAYS * 24 * 60 * 60 * 1000
         ).toISOString();
-        await supabaseAdmin
+        const { error: cardUpdateError } = await supabaseAdmin
           .from('ev_cards')
           .update({
             is_paid: true,
             is_published: true,
             expires_at: freshExpiresAt,
           })
-          .eq('id', rawCardId);
+          .eq('id', rawCardId)
+          .eq('user_id', authUser.id);
+
+        if (cardUpdateError) {
+          console.error('[Razorpay create-order] Failed to activate card:', cardUpdateError.message);
+          return NextResponse.json(
+            { error: 'Failed to activate invitation card' },
+            { status: 500 }
+          );
+        }
       }
 
       const { data: freeOrder, error: freeInsertError } = await supabaseAdmin
         .from('ev_orders')
         .insert({
+          user_id: authUser.id,
           card_id: targetCardId,
           customer_email: rawEmail || null,
           razorpay_order_id: freeOrderId,
@@ -219,7 +262,7 @@ export async function POST(req: NextRequest) {
           discount_amount: discountPaise,
           status: 'paid',
         })
-        .select('id, card_id, customer_email, razorpay_order_id, amount, coupon_code, discount_amount, status, created_at')
+        .select('id, user_id, card_id, customer_email, razorpay_order_id, amount, coupon_code, discount_amount, status, created_at')
         .single();
 
       if (freeInsertError) {
@@ -229,8 +272,6 @@ export async function POST(req: NextRequest) {
           { status: 500 }
         );
       }
-
-      await incrementCouponUsage(supabaseAdmin, appliedCouponCode);
 
       return NextResponse.json({
         success: true,
@@ -305,6 +346,7 @@ export async function POST(req: NextRequest) {
     const { data: insertedOrder, error: insertError } = await supabaseAdmin
       .from('ev_orders')
       .insert({
+        user_id: authUser.id,
         card_id: isCreateNew ? null : rawCardId,
         customer_email: rawEmail || null,
         razorpay_order_id: rzpOrder.id,
@@ -314,7 +356,7 @@ export async function POST(req: NextRequest) {
         discount_amount: discountPaise,
         status: 'pending',
       })
-      .select('id, card_id, customer_email, razorpay_order_id, amount, coupon_code, discount_amount, status, created_at')
+      .select('id, user_id, card_id, customer_email, razorpay_order_id, amount, coupon_code, discount_amount, status, created_at')
       .single();
 
     if (insertError) {

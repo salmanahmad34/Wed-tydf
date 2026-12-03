@@ -88,6 +88,20 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: {
+      index: false,
+      follow: false,
+      nocache: true,
+      noarchive: true,
+      googleBot: {
+        index: false,
+        follow: false,
+        noimageindex: true,
+      },
+    },
+    alternates: {
+      canonical: null,
+    },
     openGraph: {
       title,
       description,

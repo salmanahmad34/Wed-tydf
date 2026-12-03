@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { DataService } from '@/lib/data-service';
 import { Invitation, ThemeId, TimelineItem } from '@/types/database';
@@ -31,6 +31,7 @@ import {
 
 export default function InvitationEditorPage() {
   const params = useParams();
+  const router = useRouter();
   const id = (params?.id as string) || 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d';
 
   const [invitation, setInvitation] = useState<Invitation | null>(null);
@@ -53,16 +54,29 @@ export default function InvitationEditorPage() {
     return () => window.removeEventListener('resize', updateScale);
   }, []);
 
-  // Load invitation
+  // Authenticate host & verify card ownership before loading editor
   useEffect(() => {
+    let active = true;
     async function fetchInv() {
-      const data = await DataService.getInvitationById(id);
-      if (data) {
-        setInvitation(data);
+      const host = await DataService.getAuthenticatedHost();
+      if (!active) return;
+      if (!host) {
+        router.replace(`/login?next=${encodeURIComponent(`/editor/${id}`)}`);
+        return;
       }
+      const data = await DataService.getInvitationById(id);
+      if (!active) return;
+      if (!data || (data.user_id && data.user_id !== host.id)) {
+        router.replace('/dashboard');
+        return;
+      }
+      setInvitation(data);
     }
     fetchInv();
-  }, [id]);
+    return () => {
+      active = false;
+    };
+  }, [id, router]);
 
   if (!invitation) {
     return (
@@ -144,6 +158,11 @@ export default function InvitationEditorPage() {
   const handleCustomAudioFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      alert('Audio file is too large. Please upload a file smaller than 25 MB.');
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;

@@ -59,7 +59,7 @@ export async function validateCouponServer(
   };
 
   if (!code || code.length > 32) {
-    return { ...baseFail, error: 'Please enter a valid coupon code.' };
+    return { ...baseFail, error: 'Invalid or expired coupon code.' };
   }
 
   const { data: coupon, error } = await supabaseAdmin
@@ -73,8 +73,12 @@ export async function validateCouponServer(
     return { ...baseFail, error: 'Unable to validate coupon right now.' };
   }
 
+  const allowBuiltInFallback =
+    process.env.NODE_ENV !== 'production' ||
+    process.env.ENABLE_BUILTIN_COUPONS === 'true';
+
   let couponData = coupon;
-  if (!couponData && BUILT_IN_COUPONS[code]) {
+  if (!couponData && allowBuiltInFallback && BUILT_IN_COUPONS[code]) {
     couponData = {
       id: `builtin_${code.toLowerCase()}`,
       code: BUILT_IN_COUPONS[code].code,
@@ -88,30 +92,21 @@ export async function validateCouponServer(
     };
   }
 
-  if (!couponData) {
-    return { ...baseFail, error: `Coupon "${code}" not found.` };
-  }
-
-  if (!couponData.is_active) {
-    return { ...baseFail, error: `Coupon "${code}" is no longer active.` };
-  }
-
-  if (couponData.expires_at && new Date(couponData.expires_at).getTime() < Date.now()) {
-    return { ...baseFail, error: `Coupon "${code}" has expired.` };
-  }
-
+  // Normalized error response across not-found / inactive / expired / maxed-out states
   if (
-    typeof couponData.max_uses === 'number' &&
-    couponData.max_uses > 0 &&
-    (couponData.used_count || 0) >= couponData.max_uses
+    !couponData ||
+    !couponData.is_active ||
+    (couponData.expires_at && new Date(couponData.expires_at).getTime() < Date.now()) ||
+    (typeof couponData.max_uses === 'number' &&
+      couponData.max_uses > 0 &&
+      (couponData.used_count || 0) >= couponData.max_uses)
   ) {
-    return { ...baseFail, error: `Coupon "${code}" has reached its redemption limit.` };
+    return { ...baseFail, error: 'Invalid or expired coupon code.' };
   }
 
   let discountPaise = 0;
   if (couponData.discount_type === 'percent') {
     const pct = Math.min(100, Math.max(1, Number(couponData.discount_value) || 0));
-    // Round to nearest whole rupee in paise for crisp Indian pricing
     const discountInr = Math.round((BASE_CARD_PRICE_INR * pct) / 100);
     discountPaise = Math.min(BASE_CARD_PRICE_PAISE, discountInr * 100);
   } else {
@@ -120,7 +115,6 @@ export async function validateCouponServer(
   }
 
   let finalPaise = Math.max(0, BASE_CARD_PRICE_PAISE - discountPaise);
-  // Razorpay requires minimum 100 paise (₹1) for paid orders unless 100% free
   if (finalPaise > 0 && finalPaise < 100) {
     finalPaise = 100;
     discountPaise = BASE_CARD_PRICE_PAISE - finalPaise;
@@ -141,22 +135,62 @@ export async function validateCouponServer(
   };
 }
 
+/**
+ * Atomically increments ev_coupons.used_count via Postgres RPC ev_increment_coupon_usage
+ * (enforcing is_active, expiry, and used_count < max_uses in a single SQL UPDATE).
+ * Returns true if a DB coupon row was incremented or if no DB row exists (dev built-in fallback),
+ * and false if a DB coupon row exists but has reached max_uses or is inactive/expired.
+ */
 export async function incrementCouponUsage(
   supabaseAdmin: SupabaseClient,
   code: string | null | undefined
-): Promise<void> {
-  if (!code) return;
+): Promise<boolean> {
+  if (!code) return true;
   const cleanCode = code.trim().toUpperCase();
+
+  const { data: rpcData, error: rpcError } = await supabaseAdmin.rpc(
+    'ev_increment_coupon_usage',
+    { p_code: cleanCode }
+  );
+
+  if (!rpcError) {
+    if (Array.isArray(rpcData) && rpcData.length > 0) {
+      return true;
+    }
+    // Check whether the coupon exists in DB (exhausted/inactive) vs built-in fallback
+    const { data: existing } = await supabaseAdmin
+      .from('ev_coupons')
+      .select('id')
+      .eq('code', cleanCode)
+      .maybeSingle();
+    return !existing;
+  }
+
+  // Fallback if SQL RPC has not been applied yet: conditional optimistic update
   const { data: coupon } = await supabaseAdmin
     .from('ev_coupons')
-    .select('id, used_count')
+    .select('id, used_count, max_uses, is_active')
     .eq('code', cleanCode)
     .maybeSingle();
 
-  if (coupon) {
-    await supabaseAdmin
-      .from('ev_coupons')
-      .update({ used_count: (coupon.used_count || 0) + 1 })
-      .eq('id', coupon.id);
+  if (!coupon) return true;
+  if (!coupon.is_active) return false;
+  if (
+    typeof coupon.max_uses === 'number' &&
+    coupon.max_uses > 0 &&
+    (coupon.used_count || 0) >= coupon.max_uses
+  ) {
+    return false;
   }
+
+  const currentCount = coupon.used_count || 0;
+  const { data: updated } = await supabaseAdmin
+    .from('ev_coupons')
+    .update({ used_count: currentCount + 1 })
+    .eq('id', coupon.id)
+    .eq('used_count', currentCount)
+    .select('id')
+    .maybeSingle();
+
+  return Boolean(updated);
 }

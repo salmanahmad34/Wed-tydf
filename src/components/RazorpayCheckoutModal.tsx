@@ -192,7 +192,7 @@ export default function RazorpayCheckoutModal({
     try {
       const res = await fetch('/api/razorpay/validate-coupon', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders(),
         body: JSON.stringify({ code: trimmed }),
       });
       const data = await res.json();

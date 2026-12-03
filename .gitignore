@@ -62,6 +62,7 @@ next-env.d.ts
 *.sql
 !supabase/schema.sql
 !supabase/auth_rls_hardening.sql
+!supabase/user_card_analytics.sql
 
 # Private keys, certificates & credentials
 *.key

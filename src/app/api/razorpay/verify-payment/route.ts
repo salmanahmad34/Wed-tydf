@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { incrementCouponUsage } from '@/lib/coupon-helper';
-import { CardCreatePayload, createPaidCardInDb } from '@/lib/card-creator';
+import {
+  CardCreatePayload,
+  createPaidCardInDb,
+  MAX_CARD_PAYLOAD_BYTES,
+} from '@/lib/card-creator';
 import { getAuthenticatedUser } from '@/lib/server-auth';
 import { checkRateLimit, getClientIp } from '@/lib/security';
 
@@ -31,6 +35,11 @@ function verifyCheckoutSignature(
 
 export async function POST(req: NextRequest) {
   try {
+    const contentLength = Number(req.headers.get('content-length') || '0');
+    if (Number.isFinite(contentLength) && contentLength > MAX_CARD_PAYLOAD_BYTES) {
+      return NextResponse.json({ error: 'Request payload too large' }, { status: 413 });
+    }
+
     const clientIp = getClientIp(req);
     const rateCheck = checkRateLimit(clientIp, 'razorpay-verify-payment', 20, 60 * 1000);
     if (!rateCheck.allowed) {
@@ -39,12 +48,23 @@ export async function POST(req: NextRequest) {
         { status: 429, headers: { 'Retry-After': String(Math.ceil(rateCheck.resetInMs / 1000)) } }
       );
     }
+
     const authUser = await getAuthenticatedUser(req);
     if (!authUser) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
-    const body = await req.json().catch(() => null);
+    const rawText = await req.text();
+    if (Buffer.byteLength(rawText, 'utf8') > MAX_CARD_PAYLOAD_BYTES) {
+      return NextResponse.json({ error: 'Request payload too large' }, { status: 413 });
+    }
+
+    let body: Record<string, unknown> | null = null;
+    try {
+      body = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      body = null;
+    }
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
     }
@@ -75,7 +95,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Cryptographically verify Razorpay payment signature BEFORE creating/activating any card
     if (
       !verifyCheckoutSignature(
         razorpayOrderId,
@@ -98,62 +117,156 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Fetch existing order for idempotency
-    const { data: existingOrder } = await supabaseAdmin
+    // 1. Require existing order record and verify caller ownership
+    const { data: existingOrder, error: orderError } = await supabaseAdmin
       .from('ev_orders')
-      .select('id, card_id, coupon_code, status')
+      .select('id, user_id, card_id, coupon_code, amount, status')
       .eq('razorpay_order_id', razorpayOrderId)
       .maybeSingle();
 
-    const wasAlreadyPaid = existingOrder?.status === 'paid';
-    let targetCardId = existingOrder?.card_id || null;
-    let createdCard = null;
+    if (orderError) {
+      console.error('[Razorpay verify-payment] Failed to query ev_orders:', orderError.message);
+      return NextResponse.json({ error: 'Failed to verify order record' }, { status: 500 });
+    }
+    if (!existingOrder) {
+      return NextResponse.json({ error: 'Order record not found' }, { status: 404 });
+    }
+    if (existingOrder.user_id && existingOrder.user_id !== authUser.id) {
+      return NextResponse.json({ error: 'Forbidden: order belongs to another user' }, { status: 403 });
+    }
+    if (!existingOrder.user_id && !existingOrder.card_id) {
+      return NextResponse.json({ error: 'Forbidden: unowned order record' }, { status: 403 });
+    }
 
-    // If this was a pre-publish new card order (card_id was null), create the card ONLY NOW!
-    if (!targetCardId && cardPayload) {
-      createdCard = await createPaidCardInDb(supabaseAdmin, cardPayload, authUser.id);
-      targetCardId = createdCard.id;
-    } else if (targetCardId) {
-      const freshExpiresAt = new Date(
-        Date.now() + CARD_VALIDITY_DAYS * 24 * 60 * 60 * 1000
-      ).toISOString();
-
-      await supabaseAdmin
+    if (existingOrder.card_id) {
+      const { data: linkedCard } = await supabaseAdmin
         .from('ev_cards')
-        .update({
-          is_paid: true,
-          is_published: true,
-          expires_at: freshExpiresAt,
-        })
-        .eq('id', targetCardId);
+        .select('id, user_id')
+        .eq('id', existingOrder.card_id)
+        .maybeSingle();
+      if (!linkedCard || linkedCard.user_id !== authUser.id) {
+        return NextResponse.json({ error: 'Forbidden: card belongs to another user' }, { status: 403 });
+      }
     }
 
-    // Update ev_orders row -> status = 'paid', link card_id, store razorpay_payment_id
-    const orderUpdatePayload: Record<string, unknown> = {
-      status: 'paid',
-      razorpay_payment_id: razorpayPaymentId,
-    };
-    if (targetCardId) {
-      orderUpdatePayload.card_id = targetCardId;
+    if (existingOrder.status === 'refunded') {
+      return NextResponse.json({ error: 'Order has been refunded' }, { status: 409 });
     }
 
-    const { data: updatedOrder, error: orderUpdateError } = await supabaseAdmin
+    // 2. Idempotent fast-path if already settled (do NOT re-extend expires_at or re-create card)
+    if (existingOrder.status === 'paid') {
+      let existingCard = null;
+      if (existingOrder.card_id) {
+        const { data: cardRow } = await supabaseAdmin
+          .from('ev_cards')
+          .select('*')
+          .eq('id', existingOrder.card_id)
+          .eq('user_id', authUser.id)
+          .maybeSingle();
+        existingCard = cardRow || null;
+      }
+      return NextResponse.json({
+        success: true,
+        verified: true,
+        already_settled: true,
+        razorpay_order_id: razorpayOrderId,
+        razorpay_payment_id: razorpayPaymentId,
+        card_id: existingOrder.card_id,
+        card: existingCard,
+        status: 'paid',
+      });
+    }
+
+    // 3. Atomically claim pending/failed -> paid transition so concurrent polls/webhooks cannot race
+    const { data: claimedOrder, error: claimError } = await supabaseAdmin
       .from('ev_orders')
-      .update(orderUpdatePayload)
-      .eq('razorpay_order_id', razorpayOrderId)
+      .update({
+        status: 'paid',
+        razorpay_payment_id: razorpayPaymentId,
+      })
+      .eq('id', existingOrder.id)
+      .in('status', ['pending', 'failed'])
       .select('id, card_id, coupon_code, amount, status')
       .maybeSingle();
 
-    if (orderUpdateError) {
-      console.error('[Razorpay verify-payment] Failed updating ev_orders:', orderUpdateError.message);
+    if (claimError) {
+      console.error('[Razorpay verify-payment] Failed claiming ev_orders:', claimError.message);
       return NextResponse.json(
         { error: 'Failed to update order status in database' },
         { status: 500 }
       );
     }
 
-    if (!wasAlreadyPaid && updatedOrder?.coupon_code) {
-      await incrementCouponUsage(supabaseAdmin, updatedOrder.coupon_code);
+    if (!claimedOrder) {
+      // Another concurrent worker already transitioned this order
+      const { data: latestOrder } = await supabaseAdmin
+        .from('ev_orders')
+        .select('id, card_id, status')
+        .eq('id', existingOrder.id)
+        .maybeSingle();
+
+      if (latestOrder?.status === 'refunded') {
+        return NextResponse.json({ error: 'Order has been refunded' }, { status: 409 });
+      }
+
+      let existingCard = null;
+      if (latestOrder?.card_id) {
+        const { data: cardRow } = await supabaseAdmin
+          .from('ev_cards')
+          .select('*')
+          .eq('id', latestOrder.card_id)
+          .eq('user_id', authUser.id)
+          .maybeSingle();
+        existingCard = cardRow || null;
+      }
+      return NextResponse.json({
+        success: true,
+        verified: true,
+        already_settled: true,
+        razorpay_order_id: razorpayOrderId,
+        razorpay_payment_id: razorpayPaymentId,
+        card_id: latestOrder?.card_id || null,
+        card: existingCard,
+        status: latestOrder?.status || 'paid',
+      });
+    }
+
+    let targetCardId = claimedOrder.card_id || null;
+    let createdCard = null;
+
+    if (!targetCardId && cardPayload) {
+      createdCard = await createPaidCardInDb(supabaseAdmin, cardPayload, authUser.id);
+      targetCardId = createdCard.id;
+      await supabaseAdmin
+        .from('ev_orders')
+        .update({ card_id: targetCardId })
+        .eq('id', claimedOrder.id);
+    } else if (targetCardId) {
+      const freshExpiresAt = new Date(
+        Date.now() + CARD_VALIDITY_DAYS * 24 * 60 * 60 * 1000
+      ).toISOString();
+
+      const { data: activatedCard, error: cardUpdateError } = await supabaseAdmin
+        .from('ev_cards')
+        .update({
+          is_paid: true,
+          is_published: true,
+          expires_at: freshExpiresAt,
+        })
+        .eq('id', targetCardId)
+        .eq('user_id', authUser.id)
+        .select('*')
+        .maybeSingle();
+
+      if (cardUpdateError) {
+        console.error('[Razorpay verify-payment] Failed activating ev_cards:', cardUpdateError.message);
+      } else {
+        createdCard = activatedCard || null;
+      }
+    }
+
+    if (claimedOrder.coupon_code) {
+      await incrementCouponUsage(supabaseAdmin, claimedOrder.coupon_code);
     }
 
     return NextResponse.json({

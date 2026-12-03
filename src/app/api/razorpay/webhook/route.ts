@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { incrementCouponUsage } from '@/lib/coupon-helper';
+import { checkRateLimit, getClientIp } from '@/lib/security';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const CARD_VALIDITY_DAYS = 30;
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MAX_WEBHOOK_BYTES = 512 * 1024; // 512 KB cap prior to HMAC computation
 
 function isPlaceholder(val: string): boolean {
   const lower = val.trim().toLowerCase();
@@ -23,18 +23,17 @@ function isPlaceholder(val: string): boolean {
 
 function verifyRazorpaySignature(
   rawBody: string,
-  signatureHeader: string,
-  webhookSecret: string
+  signature: string,
+  secret: string
 ): boolean {
-  if (!signatureHeader || !webhookSecret) return false;
+  if (!rawBody || !signature || !secret) return false;
   const expected = crypto
-    .createHmac('sha256', webhookSecret)
+    .createHmac('sha256', secret)
     .update(rawBody)
     .digest('hex');
 
   const expectedBuf = Buffer.from(expected, 'utf8');
-  const actualBuf = Buffer.from(signatureHeader.trim(), 'utf8');
-
+  const actualBuf = Buffer.from(signature.trim(), 'utf8');
   if (expectedBuf.length !== actualBuf.length) return false;
   return crypto.timingSafeEqual(expectedBuf, actualBuf);
 }
@@ -46,18 +45,17 @@ interface RazorpayWebhookPayload {
       entity?: {
         id?: string;
         order_id?: string;
-        email?: string;
         amount?: number;
+        currency?: string;
         status?: string;
-        notes?: Record<string, string>;
       };
     };
     order?: {
       entity?: {
         id?: string;
         amount?: number;
+        amount_paid?: number;
         status?: string;
-        notes?: Record<string, string>;
       };
     };
   };
@@ -65,6 +63,20 @@ interface RazorpayWebhookPayload {
 
 export async function POST(req: NextRequest) {
   try {
+    const contentLength = Number(req.headers.get('content-length') || '0');
+    if (Number.isFinite(contentLength) && contentLength > MAX_WEBHOOK_BYTES) {
+      return NextResponse.json({ error: 'Webhook payload too large' }, { status: 413 });
+    }
+
+    const clientIp = getClientIp(req);
+    const rateCheck = checkRateLimit(clientIp, 'razorpay-webhook', 120, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: 'Too many webhook requests' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil(rateCheck.resetInMs / 1000)) } }
+      );
+    }
+
     const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
     if (isPlaceholder(webhookSecret)) {
       console.error('[Razorpay webhook] RAZORPAY_WEBHOOK_SECRET is not configured');
@@ -74,10 +86,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // IMPORTANT: Read raw body verbatim before parsing JSON for accurate HMAC verification
+    // Read raw body verbatim and enforce size limit before HMAC verification
     const rawBody = await req.text();
-    const signature = req.headers.get('x-razorpay-signature') || '';
+    if (Buffer.byteLength(rawBody, 'utf8') > MAX_WEBHOOK_BYTES) {
+      return NextResponse.json({ error: 'Webhook payload too large' }, { status: 413 });
+    }
 
+    const signature = req.headers.get('x-razorpay-signature') || '';
     if (!verifyRazorpaySignature(rawBody, signature, webhookSecret)) {
       return NextResponse.json(
         { error: 'Invalid x-razorpay-signature' },
@@ -101,8 +116,6 @@ export async function POST(req: NextRequest) {
 
     const razorpayOrderId = paymentEntity?.order_id || orderEntity?.id || '';
     const razorpayPaymentId = paymentEntity?.id || null;
-    const noteCardId =
-      paymentEntity?.notes?.card_id || orderEntity?.notes?.card_id || null;
 
     const supabaseAdmin = getSupabaseAdmin();
     if (!supabaseAdmin) {
@@ -113,7 +126,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Handle successful payment events
     if (event === 'payment.captured' || event === 'order.paid') {
       if (!razorpayOrderId) {
         return NextResponse.json(
@@ -122,27 +134,68 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // 1. Check current order status for idempotent coupon counting
-      const { data: existingOrder } = await supabaseAdmin
+      // 1. Require a matching server-created ev_orders record (never trust unverified notes.card_id)
+      const { data: existingOrder, error: orderFetchError } = await supabaseAdmin
         .from('ev_orders')
-        .select('id, card_id, coupon_code, status')
+        .select('id, card_id, coupon_code, amount, status')
         .eq('razorpay_order_id', razorpayOrderId)
         .maybeSingle();
 
-      const wasAlreadyPaid = existingOrder?.status === 'paid';
+      if (orderFetchError) {
+        console.error('[Razorpay webhook] Failed to query ev_orders:', orderFetchError.message);
+        return NextResponse.json({ error: 'Database error' }, { status: 500 });
+      }
+      if (!existingOrder) {
+        return NextResponse.json({
+          received: true,
+          ignored: true,
+          reason: 'order_not_found',
+        });
+      }
+      if (existingOrder.status === 'refunded') {
+        return NextResponse.json({
+          received: true,
+          ignored: true,
+          reason: 'order_refunded',
+        });
+      }
+      if (existingOrder.status === 'paid') {
+        // Already settled: idempotent 200 without extending expires_at or double-counting coupons
+        return NextResponse.json({
+          received: true,
+          duplicate: true,
+          event,
+          razorpay_order_id: razorpayOrderId,
+          status: 'paid',
+        });
+      }
 
-      // 2. Update ev_orders status -> 'paid' and store razorpay_payment_id
-      const orderUpdatePayload: Record<string, unknown> = {
-        status: 'paid',
-      };
+      // Verify payment amount matches order amount
+      const paidAmount =
+        typeof paymentEntity?.amount === 'number'
+          ? paymentEntity.amount
+          : typeof orderEntity?.amount_paid === 'number'
+          ? orderEntity.amount_paid
+          : null;
+      if (paidAmount !== null && paidAmount < existingOrder.amount) {
+        return NextResponse.json({
+          received: true,
+          ignored: true,
+          reason: 'amount_mismatch',
+        });
+      }
+
+      // 2. Atomically transition ev_orders from pending/failed -> paid
+      const orderUpdatePayload: Record<string, unknown> = { status: 'paid' };
       if (razorpayPaymentId) {
         orderUpdatePayload.razorpay_payment_id = razorpayPaymentId;
       }
 
-      const { data: updatedOrder, error: orderUpdateError } = await supabaseAdmin
+      const { data: claimedOrder, error: orderUpdateError } = await supabaseAdmin
         .from('ev_orders')
         .update(orderUpdatePayload)
-        .eq('razorpay_order_id', razorpayOrderId)
+        .eq('id', existingOrder.id)
+        .in('status', ['pending', 'failed'])
         .select('id, card_id, coupon_code, status')
         .maybeSingle();
 
@@ -157,15 +210,21 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (!wasAlreadyPaid && updatedOrder?.coupon_code) {
-        await incrementCouponUsage(supabaseAdmin, updatedOrder.coupon_code);
+      if (!claimedOrder) {
+        return NextResponse.json({
+          received: true,
+          duplicate: true,
+          event,
+          razorpay_order_id: razorpayOrderId,
+          status: 'paid',
+        });
       }
 
-      // 2. Resolve target card_id from ev_orders (fallback to Razorpay notes.card_id)
-      const targetCardId =
-        updatedOrder?.card_id ||
-        (noteCardId && UUID_REGEX.test(noteCardId) ? noteCardId : null);
+      if (claimedOrder.coupon_code) {
+        await incrementCouponUsage(supabaseAdmin, claimedOrder.coupon_code);
+      }
 
+      const targetCardId = claimedOrder.card_id || null;
       if (targetCardId) {
         const freshExpiresAt = new Date(
           Date.now() + CARD_VALIDITY_DAYS * 24 * 60 * 60 * 1000
@@ -203,17 +262,20 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Optionally mark failed payments cleanly without overwriting already-paid orders
     if (event === 'payment.failed' && razorpayOrderId) {
       const failPayload: Record<string, unknown> = { status: 'failed' };
       if (razorpayPaymentId) {
         failPayload.razorpay_payment_id = razorpayPaymentId;
       }
-      await supabaseAdmin
+      const { error: failUpdateError } = await supabaseAdmin
         .from('ev_orders')
         .update(failPayload)
         .eq('razorpay_order_id', razorpayOrderId)
         .eq('status', 'pending');
+
+      if (failUpdateError) {
+        console.error('[Razorpay webhook] Failed marking order failed:', failUpdateError.message);
+      }
 
       return NextResponse.json({
         received: true,
@@ -223,7 +285,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Acknowledge unhandled webhook events with 200 OK
     return NextResponse.json({
       received: true,
       event,

@@ -1,6 +1,6 @@
 import { Invitation, GuestWithRsvp, RSVP, RsvpStatus, HostUser } from '@/types/database';
 import { supabase, isSupabaseConfigured } from './supabase';
-import { sanitizeText } from './security';
+import { sanitizeText, sanitizeNextPath } from './security';
 
 const STORAGE_KEY_INVITATIONS = 'eternal_vowz_invitations_v8';
 const STORAGE_KEY_GUESTS = 'eternal_vowz_guests_v8';
@@ -1015,6 +1015,11 @@ export const DataService = {
     if (updateRes.error) {
       return { user: null, error: updateRes.error.message };
     }
+    try {
+      await supabase.auth.signOut({ scope: 'others' });
+    } catch {
+      // Best-effort revocation of other sessions
+    }
 
     const mapped = mapSupabaseUser(updateRes.data.user || data.user);
     setLocalItem(STORAGE_KEY_USER, mapped);
@@ -1102,8 +1107,7 @@ export const DataService = {
     if (!isSupabaseConfigured || !supabase) {
       return { error: 'Authentication service is not configured.' };
     }
-    const safeNext =
-      nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/dashboard';
+    const safeNext = sanitizeNextPath(nextPath);
     const origin = getCanonicalOrigin();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -1135,6 +1139,11 @@ export const DataService = {
     const { data, error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) {
       return { error: error.message };
+    }
+    try {
+      await supabase.auth.signOut({ scope: 'others' });
+    } catch {
+      // Best-effort revocation of other sessions
     }
     if (data.user) {
       const mapped = mapSupabaseUser(data.user);
@@ -1174,9 +1183,32 @@ export const DataService = {
       }
     }
     if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(STORAGE_KEY_USER);
-      window.localStorage.removeItem(STORAGE_KEY_INVITATIONS);
-      window.localStorage.removeItem(STORAGE_KEY_GUESTS);
+      try {
+        window.localStorage.removeItem(STORAGE_KEY_USER);
+        window.localStorage.removeItem(STORAGE_KEY_INVITATIONS);
+        window.localStorage.removeItem(STORAGE_KEY_GUESTS);
+        window.localStorage.removeItem(STORAGE_KEY_RSVPS);
+        window.localStorage.removeItem('ev_builder_draft_card');
+        const keysToRemove: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const k = window.localStorage.key(i);
+          if (
+            k &&
+            (k.startsWith('ev_cached_user_cards_') ||
+              k.startsWith('ev_cached_user_guests_') ||
+              k.startsWith('ev_rsvp_submitted_') ||
+              k.startsWith('ev_otp_daily_'))
+          ) {
+            keysToRemove.push(k);
+          }
+        }
+        for (const k of keysToRemove) {
+          window.localStorage.removeItem(k);
+        }
+        window.sessionStorage.clear();
+      } catch {
+        // Ignore storage access errors
+      }
     }
   },
 
@@ -1188,26 +1220,12 @@ export const DataService = {
       try {
         const { data: userData } = await supabase.auth.getUser();
         const uid = userData?.user?.id;
-        const uemail = userData?.user?.email?.toLowerCase().trim();
         if (!uid) return [];
-
-        const linkedUids = [uid];
-        if (
-          uemail === 'mrsalman7307@gmail.com' ||
-          uemail === 'ahmadsalman9939@gmail.com' ||
-          uemail === 'salmantest2811@gmail.com'
-        ) {
-          linkedUids.push(
-            '8927c8f8-7dab-4b1c-b8cc-35585b0e5ab8',
-            '9ac2fdda-a24f-436c-88dd-e1fb46ffc78b',
-            '9d62706b-368b-4ff2-b9d3-f9c49760e752'
-          );
-        }
 
         const { data, error } = await supabase
           .from('ev_cards')
           .select('*')
-          .in('user_id', linkedUids)
+          .eq('user_id', uid)
           .order('created_at', { ascending: false });
 
         if (!error && Array.isArray(data)) {
@@ -1543,13 +1561,32 @@ export const DataService = {
 
   async getGuestByToken(token: string, invitationId?: string): Promise<GuestWithRsvp | null> {
     if (!token) return null;
+
+    // Scoped server-side lookup by BOTH unique_token AND invitation_id (works with hardened RLS)
+    if (invitationId && typeof window !== 'undefined') {
+      try {
+        const res = await fetch(
+          `/api/rsvp?token=${encodeURIComponent(token)}&invitation_id=${encodeURIComponent(invitationId)}&mark_opened=1`
+        );
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.guest) return json.guest as GuestWithRsvp;
+        }
+      } catch {
+        // Fall through to local/Supabase fallback
+      }
+    }
+
     if (isSupabaseConfigured && supabase) {
       try {
-        const { data, error } = await supabase
+        let query = supabase
           .from('ev_card_guests')
           .select('*, ev_card_rsvps(*)')
-          .eq('unique_token', token)
-          .maybeSingle();
+          .eq('unique_token', token);
+        if (invitationId) {
+          query = query.eq('invitation_id', invitationId);
+        }
+        const { data, error } = await query.maybeSingle();
         if (!error && data) {
           const g = data as Record<string, unknown> & { ev_card_rsvps?: Record<string, unknown>[] | Record<string, unknown> };
           const rawRsvp = Array.isArray(g.ev_card_rsvps) ? g.ev_card_rsvps[0] : g.ev_card_rsvps;
@@ -1569,9 +1606,7 @@ export const DataService = {
     return (
       allGuests.find(
         (g) => g.unique_token === token && (!invitationId || g.invitation_id === invitationId)
-      ) ||
-      allGuests.find((g) => g.unique_token === token) ||
-      null
+      ) || null
     );
   },
 
@@ -1600,6 +1635,7 @@ export const DataService = {
   async submitPublicRsvp(params: {
     invitationId: string;
     guestId?: string;
+    uniqueToken?: string;
     guestName: string;
     phone?: string;
     email?: string;
@@ -1607,7 +1643,7 @@ export const DataService = {
     headcount: number;
     mealChoice?: string;
     message?: string;
-  }): Promise<{ success: boolean; guest_id?: string; error?: string }> {
+  }): Promise<{ success: boolean; guest_id?: string; unique_token?: string; error?: string }> {
     try {
       const res = await fetch('/api/rsvp', {
         method: 'POST',
@@ -1615,6 +1651,7 @@ export const DataService = {
         body: JSON.stringify({
           invitation_id: params.invitationId,
           guest_id: params.guestId,
+          unique_token: params.uniqueToken,
           guest_name: params.guestName,
           phone: params.phone,
           email: params.email,
@@ -1628,7 +1665,7 @@ export const DataService = {
       if (!res.ok || !data.success) {
         return { success: false, error: data.error || 'Failed to record RSVP response.' };
       }
-      return { success: true, guest_id: data.guest_id };
+      return { success: true, guest_id: data.guest_id, unique_token: data.unique_token };
     } catch (e) {
       console.warn('submitPublicRsvp error:', e);
       return { success: false, error: 'Network error submitting RSVP.' };
@@ -1707,12 +1744,13 @@ export const DataService = {
   ): Promise<GuestWithRsvp> {
     const guests = getLocalItem<GuestWithRsvp[]>(STORAGE_KEY_GUESTS, []);
 
-    const tokenBase = guestData.guest_name
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
-    const uniqueToken = `${tokenBase || 'guest'}-${Math.random().toString(36).substring(2, 6)}`;
+    const bytes = new Uint8Array(16);
+    if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else if (typeof globalThis.crypto?.getRandomValues === 'function') {
+      globalThis.crypto.getRandomValues(bytes);
+    }
+    const uniqueToken = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
     const newGuest: GuestWithRsvp = {
       id: generateUUID(),

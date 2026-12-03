@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { User } from '@supabase/supabase-js';
 import { getSupabaseAdmin } from './supabase-admin';
+import { sanitizeNextPath } from './security';
 
 /**
  * Cryptographically verifies the Supabase JWT Bearer token sent in the Authorization header.
@@ -37,10 +38,5 @@ export async function getAuthenticatedUser(req: NextRequest): Promise<User | nul
  * Ensures internal redirect targets cannot be abused for Open Redirect attacks.
  */
 export function sanitizeInternalPath(rawPath: string | null | undefined, fallback = '/dashboard'): string {
-  if (!rawPath || typeof rawPath !== 'string') return fallback;
-  const trimmed = rawPath.trim();
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) {
-    return fallback;
-  }
-  return trimmed;
+  return sanitizeNextPath(rawPath, fallback);
 }

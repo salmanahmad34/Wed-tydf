@@ -1,8 +1,10 @@
 import crypto from 'crypto';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { Invitation } from '@/types/database';
+import { safeExternalUrl, safeAudioUrl, sanitizeText } from '@/lib/security';
 
 const CARD_VALIDITY_DAYS = 30;
+export const MAX_CARD_PAYLOAD_BYTES = 10 * 1024 * 1024; // 10 MB server-side cap
 
 export interface CardCreatePayload {
   slug?: string;
@@ -14,8 +16,39 @@ export interface CardCreatePayload {
 }
 
 /**
- * Server-only helper that inserts a brand-new PAID invitation card into public.ev_cards
- * and seeds one starter VIP guest into public.ev_card_guests.
+ * Sanitizes untrusted host card_payload URLs and strings before DB insertion.
+ */
+function sanitizeCardPayloadForDb(payload: CardCreatePayload): {
+  venueDetails: Record<string, unknown>;
+  designConfig: Record<string, unknown>;
+} {
+  const rawVenue = (payload.venue_details && typeof payload.venue_details === 'object'
+    ? { ...payload.venue_details }
+    : {}) as Record<string, unknown>;
+
+  if (typeof rawVenue.maps_url === 'string') {
+    rawVenue.maps_url = safeExternalUrl(rawVenue.maps_url) || '';
+  }
+
+  const rawDesign = (payload.design_config && typeof payload.design_config === 'object'
+    ? { ...payload.design_config }
+    : {}) as Record<string, unknown>;
+
+  if (typeof rawDesign.accommodation_url === 'string') {
+    rawDesign.accommodation_url = safeExternalUrl(rawDesign.accommodation_url) || '';
+  }
+  if (typeof rawDesign.custom_music_url === 'string') {
+    rawDesign.custom_music_url = safeAudioUrl(rawDesign.custom_music_url) || '';
+  }
+
+  return {
+    venueDetails: rawVenue,
+    designConfig: rawDesign,
+  };
+}
+
+/**
+ * Server-only helper that inserts a brand-new PAID invitation card into public.ev_cards.
  * Should ONLY be called after Razorpay payment verification or a validated 100% free coupon.
  */
 export async function createPaidCardInDb(
@@ -23,16 +56,23 @@ export async function createPaidCardInDb(
   payload: CardCreatePayload,
   ownerUserId?: string | null
 ): Promise<Invitation> {
-  const designConfig = (payload.design_config || {}) as {
+  const serializedSize = Buffer.byteLength(JSON.stringify(payload || {}), 'utf8');
+  if (serializedSize > MAX_CARD_PAYLOAD_BYTES) {
+    throw new Error('Card payload exceeds maximum allowed size (10 MB).');
+  }
+
+  const { venueDetails, designConfig } = sanitizeCardPayloadForDb(payload);
+  const typedDesign = designConfig as {
     couple_names?: { partner1?: string; partner2?: string };
   };
-  const p1 = designConfig?.couple_names?.partner1?.trim() || 'Bride';
-  const p2 = designConfig?.couple_names?.partner2?.trim() || 'Groom';
+  const p1 = sanitizeText(typedDesign?.couple_names?.partner1, 80) || 'Bride';
+  const p2 = sanitizeText(typedDesign?.couple_names?.partner2, 80) || 'Groom';
 
-  const baseSlug = (payload.slug || `${p1}-${p2}`)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'wedding-card';
+  const baseSlug =
+    (payload.slug || `${p1}-${p2}`)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'wedding-card';
 
   const suffix = crypto.randomBytes(3).toString('hex');
   const uniqueSlug = `${baseSlug.slice(0, 48)}-${suffix}`;
@@ -53,11 +93,11 @@ export async function createPaidCardInDb(
     id: cardId,
     user_id: ownerUserId || null,
     slug: uniqueSlug,
-    theme_id: payload.theme_id || 'royal-emerald',
-    title: payload.title?.trim() || `Wedding of ${p1} & ${p2}`,
+    theme_id: sanitizeText(payload.theme_id, 64) || 'royal-emerald',
+    title: sanitizeText(payload.title, 160) || `Wedding of ${p1} & ${p2}`,
     event_date: eventDate,
-    venue_details: payload.venue_details || {},
-    design_config: payload.design_config || {},
+    venue_details: venueDetails,
+    design_config: designConfig,
     is_published: true,
     is_paid: true,
     created_at: nowIso,

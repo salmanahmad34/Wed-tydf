@@ -139,12 +139,15 @@ export default function RootLayout({
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${process.env.NEXT_PUBLIC_GA_ID || 'G-KZN895KCFM'}', {
-                page_path: window.location.pathname,
-              });
+              if (!/^\\/(invite|auth|dashboard|editor)(\\/|$)/.test(window.location.pathname)) {
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID || 'G-KZN895KCFM'}', {
+                  page_location: window.location.origin + window.location.pathname,
+                  page_path: window.location.pathname,
+                });
+              }
             `,
           }}
         />

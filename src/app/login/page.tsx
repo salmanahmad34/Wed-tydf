@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { DataService } from '@/lib/data-service';
+import { sanitizeNextPath } from '@/lib/security';
 import { WeddingNavbar, WeddingFooter } from '@/components/layout/WeddingSiteChrome';
 import { EternalLogoBadge } from '@/components/layout/EternalLoader';
 import {
@@ -23,10 +24,7 @@ import {
 } from 'lucide-react';
 
 function sanitizeNext(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) {
-    return '/dashboard';
-  }
-  return raw;
+  return sanitizeNextPath(raw, '/dashboard');
 }
 
 // =========================================================================

@@ -45,8 +45,13 @@ export function safeExternalUrl(rawUrl: string | null | undefined, fallback = '#
 
   // Safe relative paths (e.g. /assets/audio/...)
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
-    // Prevent traversal or protocol injection tricks inside path
-    if (trimmed.includes('//') || trimmed.includes('/..') || trimmed.includes('\\')) {
+    // Prevent traversal, control-character, or protocol injection tricks inside path
+    if (
+      /[\u0000-\u001F\u007F]/.test(trimmed) ||
+      trimmed.includes('//') ||
+      trimmed.includes('/..') ||
+      trimmed.includes('\\')
+    ) {
       return fallback;
     }
     return trimmed;
@@ -92,10 +97,9 @@ export function safeAudioUrl(rawUrl: string | null | undefined): string | null {
   if (
     trimmed.startsWith('data:audio/') ||
     trimmed.startsWith('data:video/mp4') ||
-    trimmed.startsWith('data:application/octet-stream') ||
-    (trimmed.startsWith('data:') && trimmed.includes('base64,'))
+    trimmed.startsWith('data:application/octet-stream')
   ) {
-    if (trimmed.includes('base64,')) {
+    if (trimmed.includes(';base64,') && trimmed.length <= 35 * 1024 * 1024) {
       return trimmed;
     }
     return null;
@@ -122,24 +126,40 @@ export function sanitizeNextPath(raw: string | null | undefined, fallback = '/da
   if (!raw || typeof raw !== 'string') return fallback;
   const trimmed = raw.trim();
 
-  // Must strictly start with a single slash
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return fallback;
+  // Reject any ASCII control characters (including \t, \n, \r, \0, DEL)
+  if (/[\u0000-\u001F\u007F]/.test(trimmed)) return fallback;
 
-  // Must not contain backslashes or traversal patterns
+  // Reject encoded control chars, backslashes, double slashes, traversal, or colons
+  let decoded = trimmed;
+  try {
+    decoded = decodeURIComponent(trimmed);
+  } catch {
+    return fallback;
+  }
+  if (/[\u0000-\u001F\u007F]/.test(decoded)) return fallback;
+
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return fallback;
   if (
     trimmed.includes('\\') ||
+    decoded.includes('\\') ||
     trimmed.includes('//') ||
+    decoded.includes('//') ||
     trimmed.includes('..') ||
-    trimmed.includes('%2f') ||
-    trimmed.includes('%2F') ||
-    trimmed.includes('%5c') ||
-    trimmed.includes('%5C') ||
-    trimmed.includes(':')
+    decoded.includes('..') ||
+    trimmed.includes(':') ||
+    decoded.includes(':')
   ) {
     return fallback;
   }
 
-  return trimmed;
+  try {
+    const parsed = new URL(trimmed, 'http://localhost');
+    if (parsed.origin !== 'http://localhost') return fallback;
+    if (!parsed.pathname.startsWith('/') || parsed.pathname.startsWith('//')) return fallback;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
 }
 
 /**
@@ -163,10 +183,11 @@ interface RateLimitBucket {
 }
 
 const rateLimitMap = new Map<string, RateLimitBucket>();
+const MAX_RATE_LIMIT_KEYS = 10000;
 
 // Periodic cleanup every 5 minutes
 if (typeof setInterval !== 'undefined') {
-  setInterval(() => {
+  const timer = setInterval(() => {
     const now = Date.now();
     rateLimitMap.forEach((bucket, key) => {
       if (now > bucket.resetAt) {
@@ -174,6 +195,9 @@ if (typeof setInterval !== 'undefined') {
       }
     });
   }, 5 * 60 * 1000);
+  if (typeof timer === 'object' && 'unref' in timer && typeof timer.unref === 'function') {
+    timer.unref();
+  }
 }
 
 export function checkRateLimit(
@@ -183,10 +207,21 @@ export function checkRateLimit(
   windowMs = 60 * 1000
 ): { allowed: boolean; remaining: number; resetInMs: number } {
   const now = Date.now();
-  const key = `${action}:${identifier}`;
+  const safeId = (identifier || 'unknown').slice(0, 64);
+  const key = `${action}:${safeId}`;
   const bucket = rateLimitMap.get(key);
 
   if (!bucket || now > bucket.resetAt) {
+    if (rateLimitMap.size >= MAX_RATE_LIMIT_KEYS) {
+      // Evict expired entries first, then oldest entry if still full
+      rateLimitMap.forEach((b, k) => {
+        if (now > b.resetAt) rateLimitMap.delete(k);
+      });
+      if (rateLimitMap.size >= MAX_RATE_LIMIT_KEYS) {
+        const firstKey = rateLimitMap.keys().next().value;
+        if (firstKey) rateLimitMap.delete(firstKey);
+      }
+    }
     rateLimitMap.set(key, {
       count: 1,
       resetAt: now + windowMs,
@@ -221,17 +256,21 @@ export function checkRateLimit(
  * Extracts client IP from standard proxy headers
  */
 export function getClientIp(req: Request): string {
+  const ipRegex = /^[0-9a-fA-F:.]{3,45}$/;
+  const cfConnectingIp = req.headers.get('cf-connecting-ip')?.trim();
+  if (cfConnectingIp && ipRegex.test(cfConnectingIp)) {
+    return cfConnectingIp;
+  }
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp && ipRegex.test(realIp)) {
+    return realIp;
+  }
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) {
-    return realIp.trim();
-  }
-  const cfConnectingIp = req.headers.get('cf-connecting-ip');
-  if (cfConnectingIp) {
-    return cfConnectingIp.trim();
+    const parts = forwarded.split(',').map((p) => p.trim()).filter((p) => ipRegex.test(p));
+    if (parts.length > 0) {
+      return parts[0];
+    }
   }
   return '127.0.0.1';
 }

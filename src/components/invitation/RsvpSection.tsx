@@ -56,6 +56,7 @@ export default function RsvpSection({
   const existingRsvp = guest?.rsvp;
 
   const [savedGuestId, setSavedGuestId] = useState<string | undefined>(guest?.id);
+  const [savedGuestToken, setSavedGuestToken] = useState<string | undefined>(guest?.unique_token);
   const [fullName, setFullName] = useState<string>(guest?.guest_name || '');
   const [phone, setPhone] = useState<string>(guest?.phone || '');
   const [email, setEmail] = useState<string>(guest?.email || '');
@@ -79,6 +80,7 @@ export default function RsvpSection({
       const saved = JSON.parse(raw);
       if (saved && saved.guest_id) {
         setSavedGuestId(saved.guest_id);
+        if (saved.unique_token) setSavedGuestToken(saved.unique_token);
         if (saved.guest_name) setFullName(saved.guest_name);
         if (saved.phone) setPhone(saved.phone);
         if (saved.email) setEmail(saved.email);
@@ -130,6 +132,7 @@ export default function RsvpSection({
         const res = await DataService.submitPublicRsvp({
           invitationId: invitationId || guest?.invitation_id || '',
           guestId: savedGuestId || guest?.id,
+          uniqueToken: guest?.unique_token || savedGuestToken,
           guestName: cleanGuestName,
           phone: askPhone && phone.trim() ? phone.trim() : undefined,
           email: askEmail && email.trim() ? email.trim() : undefined,
@@ -147,12 +150,16 @@ export default function RsvpSection({
         if (res.guest_id) {
           setSavedGuestId(res.guest_id);
         }
+        if (res.unique_token) {
+          setSavedGuestToken(res.unique_token);
+        }
         if (!isPreview && invitationId && typeof window !== 'undefined') {
           try {
             window.localStorage.setItem(
               `ev_rsvp_submitted_${invitationId}`,
               JSON.stringify({
                 guest_id: res.guest_id || savedGuestId || guest?.id,
+                unique_token: res.unique_token || guest?.unique_token || savedGuestToken || '',
                 guest_name: cleanGuestName,
                 phone: askPhone && phone.trim() ? phone.trim() : '',
                 email: askEmail && email.trim() ? email.trim() : '',
