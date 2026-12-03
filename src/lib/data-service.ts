@@ -1348,18 +1348,44 @@ export const DataService = {
   // GUESTS & RSVP TRACKING (SCOPED TO OWNER'S CARDS)
   // =========================================================================
   async getAllGuests(): Promise<GuestWithRsvp[]> {
+    const cacheKey = (() => {
+      try {
+        const u = this.getCurrentUser();
+        return u?.id ? `ev_cached_user_guests_${u.id}` : null;
+      } catch {
+        return null;
+      }
+    })();
+
     // Primary path: Server-verified endpoint (bypasses flaky client RLS joins & fetches all RSVPs reliably)
     try {
-      const token = await this.getAccessToken();
+      let token = await this.getAccessToken();
       if (token) {
-        const res = await fetch('/api/rsvp', {
+        let res = await fetch('/api/rsvp', {
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
         });
+
+        // If access token expired while tab was idle, refresh session once and retry
+        if (res.status === 401 && isSupabaseConfigured && supabase) {
+          const { data: refreshed } = await supabase.auth.refreshSession();
+          token = refreshed?.session?.access_token || null;
+          if (token) {
+            res = await fetch('/api/rsvp', {
+              method: 'GET',
+              headers: { Authorization: `Bearer ${token}` },
+              cache: 'no-store',
+            });
+          }
+        }
+
         if (res.ok) {
           const data = await res.json();
           if (data?.success && Array.isArray(data.guests)) {
+            if (cacheKey) {
+              setLocalItem(cacheKey, data.guests);
+            }
             return data.guests as GuestWithRsvp[];
           }
         }
@@ -1380,7 +1406,7 @@ export const DataService = {
           .in('invitation_id', cardIds)
           .order('created_at', { ascending: false });
         if (!error && guests) {
-          return guests.map((g: Record<string, unknown> & { ev_card_rsvps?: Record<string, unknown>[] | Record<string, unknown> }) => {
+          const mapped = guests.map((g: Record<string, unknown> & { ev_card_rsvps?: Record<string, unknown>[] | Record<string, unknown> }) => {
             const rawRsvp = Array.isArray(g.ev_card_rsvps) ? g.ev_card_rsvps[0] : g.ev_card_rsvps;
             const clean = { ...g };
             delete clean.ev_card_rsvps;
@@ -1389,10 +1415,18 @@ export const DataService = {
               rsvp: rawRsvp || null,
             } as unknown as GuestWithRsvp;
           });
+          if (cacheKey) {
+            setLocalItem(cacheKey, mapped);
+          }
+          return mapped;
         }
       } catch (e) {
         console.warn('Supabase getAllGuests error:', e);
       }
+    }
+
+    if (cacheKey) {
+      return getLocalItem<GuestWithRsvp[]>(cacheKey, []);
     }
     return [];
   },

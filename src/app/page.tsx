@@ -347,7 +347,7 @@ export default function LandingPage() {
               {/* Realistic Dark-Bezel Smartphone Mockup */}
               <div className="w-full max-w-[368px] rounded-[44px] bg-[#1C1415] p-[10px] shadow-[0_32px_70px_-15px_rgba(41,20,24,0.28)] border border-[#C9A84C]/35">
                 <div className="w-24 h-1.5 rounded-full bg-[#3A2D2F] mx-auto mb-2" />
-                <div className="w-full h-[640px] rounded-[34px] overflow-y-auto overflow-x-hidden bg-[#f4e2c1] relative">
+                <div className="w-full h-[640px] rounded-[34px] overflow-hidden overscroll-none bg-[#f4e2c1] relative">
                   <EnvelopeExperience
                     key={`hero-fixed-card-${replayTrigger}`}
                     invitation={INITIAL_DEMO_INVITATION}

@@ -52,7 +52,7 @@ export default function FrostedBlurReveal({
     <div
       onClick={onOpen}
       className={`relative w-full ${
-        isPreview ? 'h-[640px]' : 'h-[100dvh] max-h-[860px] min-h-[640px]'
+        isPreview ? 'h-full' : 'h-[100dvh]'
       } overflow-hidden cursor-pointer select-none bg-[#FAF7F2]`}
     >
       {/* =====================================================================

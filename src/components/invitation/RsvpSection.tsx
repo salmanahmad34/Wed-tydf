@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { GuestWithRsvp, RsvpStatus, RsvpConfig, TimelineItem } from '@/types/database';
@@ -70,6 +70,29 @@ export default function RsvpSection({
   const [isSubmitted, setIsSubmitted] = useState(Boolean(existingRsvp));
   const [isEditing, setIsEditing] = useState(false);
 
+  // Restore guest's submitted RSVP on public links across page reloads
+  useEffect(() => {
+    if (isPreview || existingRsvp || !invitationId || typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem(`ev_rsvp_submitted_${invitationId}`);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && saved.guest_id) {
+        setSavedGuestId(saved.guest_id);
+        if (saved.guest_name) setFullName(saved.guest_name);
+        if (saved.phone) setPhone(saved.phone);
+        if (saved.email) setEmail(saved.email);
+        if (saved.status) setStatus(saved.status);
+        if (typeof saved.headcount === 'number') setHeadcount(saved.headcount);
+        if (saved.meal_choice) setMealChoice(saved.meal_choice);
+        if (saved.message) setMessage(saved.message);
+        setIsSubmitted(true);
+      }
+    } catch {
+      // Ignore malformed local storage
+    }
+  }, [isPreview, existingRsvp, invitationId]);
+
   const toggleEventSelection = (title: string) => {
     setSelectedEvents((prev) =>
       prev.includes(title) ? prev.filter((item) => item !== title) : [...prev, title]
@@ -123,6 +146,25 @@ export default function RsvpSection({
         }
         if (res.guest_id) {
           setSavedGuestId(res.guest_id);
+        }
+        if (!isPreview && invitationId && typeof window !== 'undefined') {
+          try {
+            window.localStorage.setItem(
+              `ev_rsvp_submitted_${invitationId}`,
+              JSON.stringify({
+                guest_id: res.guest_id || savedGuestId || guest?.id,
+                guest_name: cleanGuestName,
+                phone: askPhone && phone.trim() ? phone.trim() : '',
+                email: askEmail && email.trim() ? email.trim() : '',
+                status,
+                headcount: status === 'attending' ? (askHeadcount ? headcount : 1) : 0,
+                meal_choice: status === 'attending' && askMeal && mealChoice ? mealChoice : '',
+                message: combinedMessage || '',
+              })
+            );
+          } catch {
+            // Ignore localStorage quota errors
+          }
         }
       }
 

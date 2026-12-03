@@ -125,7 +125,7 @@ export default function CinemaVideoReveal({
       onClick={handleTapAnywhere}
       onContextMenu={(e) => e.preventDefault()}
       className={`relative w-full ${
-        isPreview ? 'h-[640px]' : 'h-[100dvh] max-h-[860px] min-h-[640px]'
+        isPreview ? 'h-full' : 'h-[100dvh]'
       } overflow-hidden cursor-pointer select-none`}
     >
       {/* Warm preloaded Hero/Poster safety backdrop underneath video so zero black ever flashes */}

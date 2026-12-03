@@ -27,7 +27,9 @@ export default function DemoPage() {
         </div>
       }
     >
-      <EnvelopeExperience invitation={INITIAL_DEMO_INVITATION} guest={demoGuest} />
+      <main className="w-full h-[100dvh] overflow-hidden overscroll-none">
+        <EnvelopeExperience invitation={INITIAL_DEMO_INVITATION} guest={demoGuest} />
+      </main>
     </Suspense>
   );
 }

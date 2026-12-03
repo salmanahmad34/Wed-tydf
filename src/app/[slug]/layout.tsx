@@ -30,7 +30,7 @@ const THEME_PREVIEW_MAP: Record<string, { name: string; heroImg: string }> = {
   },
   'kashmir-lotus': {
     name: 'Kashmir Chinar Lotus',
-    heroImg: '/assets/kashmir-lotus/hero-kashmir-lotus.gif',
+    heroImg: '/assets/kashmir-lotus/hero-kashmir-lotus.jpg',
   },
   'shahi-crimson': {
     name: 'Shahi Crimson & Zari',
@@ -72,23 +72,7 @@ export async function generateMetadata({
 
   const title = `Royal Wedding Invitation • ${coupleText} | Eternal Vowz`;
 
-  const eventDateObj = inv.event_date ? new Date(inv.event_date) : null;
-  const formattedDate =
-    eventDateObj && !isNaN(eventDateObj.getTime())
-      ? eventDateObj.toLocaleDateString('en-US', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
-      : '';
-  const venueCity = inv.venue_details?.city || inv.venue_details?.venue_name || '';
-
-  const description = formattedDate
-    ? `You are cordially invited to celebrate the Nikah and wedding ceremony of ${coupleText} on ${formattedDate}${
-        venueCity ? ` in ${venueCity}` : ''
-      }. Open to experience the 3D royal opening.`
-    : `You are cordially invited to celebrate the Nikah & wedding of ${coupleText}. Tap to open.`;
+  const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
   const themeMeta = THEME_PREVIEW_MAP[inv.theme_id] || {
     name: 'Royal Wedding Suite',

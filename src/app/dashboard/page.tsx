@@ -469,30 +469,14 @@ export default function DashboardPage() {
   const handleShareWhatsApp = (guest: GuestWithRsvp, card: Invitation | null = selectedInvitation) => {
     if (!card) return;
     const url = getGuestInviteUrl(guest, card);
-    const couple = `${card.design_config.couple_names.partner1} & ${card.design_config.couple_names.partner2}`;
-    const eventDateObj = card.event_date ? new Date(card.event_date) : null;
-    const formattedDate =
-      eventDateObj && !isNaN(eventDateObj.getTime())
-        ? eventDateObj.toLocaleDateString('en-US', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })
-        : '';
-    const venue = card.venue_details?.venue_name || card.venue_details?.city || '';
+    const couple = `${card.design_config.couple_names.partner1} weds ${card.design_config.couple_names.partner2}`;
 
     const message =
-      `💍 *Royal Wedding Invitation* 💍\n\n` +
-      `Dear *${guest.guest_name}*,\n\n` +
-      `With great joy and blessings of our families, we warmly invite you and your family to celebrate the blessed wedding union of:\n\n` +
-      `✨ *${couple}* ✨\n\n` +
-      (formattedDate ? `🗓 *Date:* ${formattedDate}\n` : '') +
-      (venue ? `📍 *Venue:* ${venue}\n` : '') +
-      `\n💌 *Tap below to open your personal 3D Royal Invitation & submit RSVP:*\n` +
-      `${url}\n\n` +
-      `We eagerly look forward to celebrating this blessed occasion with you! 🌸\n` +
-      `— With warm regards,\n*${couple}*`;
+      `✨ *Royal Wedding Invitation* ✨\n\n` +
+      `Dear *${guest.guest_name}*,\n` +
+      `With the blessings of our families, we warmly invite you to celebrate the wedding of *${couple}*.\n\n` +
+      `💌 Tap below to unseal your personal invitation:\n` +
+      `${url}`;
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -501,29 +485,13 @@ export default function DashboardPage() {
     const cardGuests = allGuests.filter((g) => g.invitation_id === card.id);
     const firstGuest = cardGuests[0];
     const url = firstGuest ? getGuestInviteUrl(firstGuest, card) : getCardPublicUrl(card);
-    const couple = `${card.design_config.couple_names.partner1} & ${card.design_config.couple_names.partner2}`;
-    const eventDateObj = card.event_date ? new Date(card.event_date) : null;
-    const formattedDate =
-      eventDateObj && !isNaN(eventDateObj.getTime())
-        ? eventDateObj.toLocaleDateString('en-US', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })
-        : '';
-    const venue = card.venue_details?.venue_name || card.venue_details?.city || '';
+    const couple = `${card.design_config.couple_names.partner1} weds ${card.design_config.couple_names.partner2}`;
 
     const message =
-      `💍 *Royal Wedding Invitation* 💍\n\n` +
-      `With great joy and blessings of our families, we warmly invite you and your family to celebrate the blessed wedding union of:\n\n` +
-      `✨ *${couple}* ✨\n\n` +
-      (formattedDate ? `🗓 *Date:* ${formattedDate}\n` : '') +
-      (venue ? `📍 *Venue:* ${venue}\n` : '') +
-      `\n💌 *Tap below to open your personal 3D Royal Invitation & submit RSVP:*\n` +
-      `${url}\n\n` +
-      `We eagerly look forward to celebrating this blessed occasion with you! 🌸\n` +
-      `— With warm regards,\n*${couple}*`;
+      `✨ *Royal Wedding Invitation* ✨\n\n` +
+      `With the blessings of our families, we warmly invite you to celebrate the wedding of *${couple}*.\n\n` +
+      `💌 Tap below to unseal your personal invitation:\n` +
+      `${url}`;
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -2868,7 +2836,7 @@ export default function DashboardPage() {
 
                     <div className="w-full rounded-[42px] bg-[#241A16] p-[10px] shadow-xl border-2 border-[#D4AF37]/45">
                       <div className="w-24 h-1.5 rounded-full bg-[#3D2E28] mx-auto mb-2" />
-                      <div className="w-full h-[640px] rounded-[32px] overflow-y-auto overflow-x-hidden bg-[#f4e2c1] relative">
+                      <div className="w-full h-[640px] rounded-[32px] overflow-hidden overscroll-none bg-[#f4e2c1] relative">
                         <EnvelopeExperience
                           invitation={previewDraftCard}
                           isPreview={true}
@@ -2906,7 +2874,7 @@ export default function DashboardPage() {
               </button>
             </div>
           </div>
-          <div className="w-full max-w-[380px] h-[82vh] rounded-[32px] border-4 border-neutral-800 overflow-y-auto overflow-x-hidden bg-[#f4e2c1]">
+          <div className="w-full max-w-[380px] h-[82vh] rounded-[32px] border-4 border-neutral-800 overflow-hidden overscroll-none bg-[#f4e2c1]">
             <EnvelopeExperience
               invitation={previewDraftCard}
               isPreview={true}

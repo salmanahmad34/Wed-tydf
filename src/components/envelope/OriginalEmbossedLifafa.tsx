@@ -241,7 +241,7 @@ export default function OriginalEmbossedLifafa({
     <div
       onClick={onOpen}
       className={`relative w-full ${
-        isPreview ? 'h-[640px]' : 'h-[100dvh] max-h-[844px] min-h-[660px]'
+        isPreview ? 'h-full' : 'h-[100dvh]'
       } overflow-hidden cursor-pointer select-none perspective-1500`}
       style={{ backgroundColor: palette.baseBg }}
     >

@@ -796,7 +796,7 @@ export default function InvitationEditorPage() {
                   <div className="w-24 h-1.5 bg-stone-800 rounded-full mx-auto mt-2 mb-1 shrink-0" />
 
                   {/* Live Synchronized Envelope Experience */}
-                  <div className="w-full h-[640px] overflow-y-auto overflow-x-hidden relative">
+                  <div className="w-full flex-1 min-h-0 overflow-hidden overscroll-none relative">
                     <EnvelopeExperience
                       invitation={invitation}
                       guest={{
@@ -815,19 +815,21 @@ export default function InvitationEditorPage() {
             </div>
           ) : (
             /* Full canvas preview */
-            <div className="w-full h-full max-w-4xl bg-[#FAF8F5] rounded-3xl border border-stone-200/90 shadow-lg overflow-y-auto p-4 sm:p-8">
-              <EnvelopeExperience
-                invitation={invitation}
-                guest={{
-                  id: 'preview-guest',
-                  invitation_id: invitation.id,
-                  guest_name: 'Rahul & Priya Sharma',
-                  unique_token: 'preview-token',
-                  max_allowed_guests: 2,
-                }}
-                isPreview={true}
-                replayTrigger={replayCount}
-              />
+            <div className="w-full h-full max-w-4xl bg-[#FAF8F5] rounded-3xl border border-stone-200/90 shadow-lg overflow-hidden p-4 sm:p-6 flex justify-center">
+              <div className="w-full max-w-[390px] h-full rounded-[28px] overflow-hidden shadow-xl">
+                <EnvelopeExperience
+                  invitation={invitation}
+                  guest={{
+                    id: 'preview-guest',
+                    invitation_id: invitation.id,
+                    guest_name: 'Rahul & Priya Sharma',
+                    unique_token: 'preview-token',
+                    max_allowed_guests: 2,
+                  }}
+                  isPreview={true}
+                  replayTrigger={replayCount}
+                />
+              </div>
             </div>
           )}
 

@@ -9,10 +9,15 @@
   --foreground: #291418;
 }
 
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
-  min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   font-family: 'Inter', system-ui, -apple-system, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;

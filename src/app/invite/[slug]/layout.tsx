@@ -30,7 +30,7 @@ const THEME_PREVIEW_MAP: Record<string, { name: string; heroImg: string }> = {
   },
   'kashmir-lotus': {
     name: 'Kashmir Chinar Lotus',
-    heroImg: '/assets/kashmir-lotus/hero-kashmir-lotus.gif',
+    heroImg: '/assets/kashmir-lotus/hero-kashmir-lotus.jpg',
   },
   'shahi-crimson': {
     name: 'Shahi Crimson & Zari',
@@ -83,25 +83,10 @@ export async function generateMetadata({
   const partner2 = couple?.partner2?.trim() || 'Groom';
   const coupleText = `${partner1} weds ${partner2}`;
 
-  // Attractive title with royal names
+  // Attractive title with royal names (no date in share preview)
   const title = `Royal Wedding Invitation • ${coupleText} | Eternal Vowz`;
 
-  // Attractive date and venue
-  const eventDateObj = inv.event_date ? new Date(inv.event_date) : null;
-  const formattedDate =
-    eventDateObj && !isNaN(eventDateObj.getTime())
-      ? eventDateObj.toLocaleDateString('en-US', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
-      : '';
-  const venueCity = inv.venue_details?.city || inv.venue_details?.venue_name || '';
-
-  const description = `✨ We cordially invite you and your family to celebrate the blessed wedding union of ${coupleText}${
-    formattedDate ? ` on ${formattedDate}` : ''
-  }${venueCity ? ` at ${venueCity}` : ''}. Tap to open your personal 3D royal interactive invitation & submit RSVP! 💌`;
+  const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
   // Determine card hero image
   const themeId = inv.theme_id || 'tuscan-sunset';

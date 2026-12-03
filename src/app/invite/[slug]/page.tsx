@@ -73,7 +73,7 @@ function GuestInviteContent() {
   }
 
   return (
-    <main className="w-full min-h-screen">
+    <main className="w-full h-[100dvh] overflow-hidden overscroll-none">
       <EnvelopeExperience
         invitation={invitation}
         guest={guest}

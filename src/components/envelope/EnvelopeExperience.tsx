@@ -82,25 +82,25 @@ const CINEMA_VIDEO_THEMES: Partial<Record<string, { videoSrc: string; posterSrc:
 
 // Strictly faceless, ultra-modest loose-fitting South Asian Muslim couple watercolor illustrations per theme
 const THEME_DRESSCODE_ART: Record<string, string> = {
-  'pearl-veil': '/assets/pearl-veil/dresscode-palace-couple.jpg',
-  'jodhpur-sapphire': '/assets/jodhpur-sapphire/dresscode-jodhpur-sapphire.jpg',
-  'kashmir-lotus': '/assets/kashmir-lotus/dresscode-kashmir-lotus.jpg',
-  'blush-floral': '/assets/invitecraft/dresscode-couple-art.jpg',
-  'tuscan-sunset': '/assets/invitecraft/dresscode-couple-art.jpg',
-  'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg',
-  'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg',
-  'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg',
+  'pearl-veil': '/assets/pearl-veil/dresscode-palace-couple.jpg?v=3',
+  'jodhpur-sapphire': '/assets/jodhpur-sapphire/dresscode-jodhpur-sapphire.jpg?v=3',
+  'kashmir-lotus': '/assets/kashmir-lotus/dresscode-kashmir-lotus.jpg?v=3',
+  'blush-floral': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'tuscan-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
 };
 
 const THEME_PORTRAIT_ART: Record<string, string> = {
-  'pearl-veil': '/assets/pearl-veil/portrait-palace-nikah.jpg',
-  'blush-floral': '/assets/shahi-gold/couple-blush-floral.jpg',
-  'tuscan-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg',
-  'royal-emerald': '/assets/mughal-silk/couple-royal-emerald.jpg',
-  'midnight-minimalist': '/assets/celestial-box/couple-midnight-starlight.jpg',
-  'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg',
-  'shahi-crimson': '/assets/shahi-crimson/couple-shahi-crimson.jpg',
-  'jodhpur-sapphire': '/assets/jodhpur-sapphire/portrait-jodhpur-sapphire.jpg',
+  'pearl-veil': '/assets/pearl-veil/portrait-palace-nikah.jpg?v=3',
+  'blush-floral': '/assets/shahi-gold/couple-blush-floral.jpg?v=3',
+  'tuscan-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'royal-emerald': '/assets/mughal-silk/couple-royal-emerald.jpg?v=3',
+  'midnight-minimalist': '/assets/celestial-box/couple-midnight-starlight.jpg?v=3',
+  'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
+  'shahi-crimson': '/assets/shahi-crimson/couple-shahi-crimson.jpg?v=3',
+  'jodhpur-sapphire': '/assets/jodhpur-sapphire/portrait-jodhpur-sapphire.jpg?v=3',
 };
 
 export default function EnvelopeExperience({
@@ -393,6 +393,42 @@ export default function EnvelopeExperience({
     !isFrostedBlur &&
     cfg.opening_style === 'palace-gates';
 
+  // Lock outer document scroll & rubber-band overscroll on live standalone invitation pages
+  useEffect(() => {
+    if (isPreview || typeof document === 'undefined') return;
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevHtmlHeight = html.style.height;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+    const prevBodyHeight = body.style.height;
+    const prevBodyBg = body.style.backgroundColor;
+
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    html.style.height = '100%';
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+    body.style.height = '100%';
+    body.style.backgroundColor = isDarkPalace
+      ? isKashmirLotus
+        ? '#0F0914'
+        : '#120B07'
+      : '#f5f0e6';
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      html.style.height = prevHtmlHeight;
+      body.style.overflow = prevBodyOverflow;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      body.style.height = prevBodyHeight;
+      body.style.backgroundColor = prevBodyBg;
+    };
+  }, [isPreview, isDarkPalace, isKashmirLotus]);
+
   // 1-Month (30-Day) Card Expiry Calculation
   const createdMs = invitation.created_at ? new Date(invitation.created_at).getTime() : Date.now();
   const expiresMs = invitation.expires_at
@@ -429,11 +465,15 @@ export default function EnvelopeExperience({
       className={`notranslate ${
         isPreview
           ? isDarkPalace
-            ? 'w-full bg-[#1A110B]'
-            : 'w-full bg-[#f4e2c1]'
+            ? isKashmirLotus
+              ? 'w-full h-full overflow-hidden overscroll-none bg-[#0F0914]'
+              : 'w-full h-full overflow-hidden overscroll-none bg-[#1A110B]'
+            : 'w-full h-full overflow-hidden overscroll-none bg-[#f4e2c1]'
           : isDarkPalace
-          ? 'h-[100dvh] overflow-hidden bg-[#120B07] flex justify-center'
-          : 'h-[100dvh] overflow-hidden bg-[#f5f0e6] flex justify-center'
+          ? isKashmirLotus
+            ? 'fixed inset-0 w-full h-[100dvh] overflow-hidden overscroll-none bg-[#0F0914] flex justify-center'
+            : 'fixed inset-0 w-full h-[100dvh] overflow-hidden overscroll-none bg-[#120B07] flex justify-center'
+          : 'fixed inset-0 w-full h-[100dvh] overflow-hidden overscroll-none bg-[#f5f0e6] flex justify-center'
       } relative select-none`}
     >
       {/* =========================================================================
@@ -522,6 +562,17 @@ export default function EnvelopeExperience({
         </>
       )}
 
+      {/* Localized Confetti Canvas strictly confined within phone screen bounds (outside scroll container) */}
+      <canvas
+        id="card-confetti-canvas"
+        className={
+          isPreview
+            ? 'pointer-events-none absolute inset-0 w-full h-full z-50 overflow-hidden'
+            : 'pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full md:max-w-[390px] h-[100dvh] z-50 overflow-hidden'
+        }
+        style={{ pointerEvents: 'none' }}
+      />
+
       {/* =========================================================================
           CENTERED MOBILE INVITATION FRAME (100% Width inside Phone Preview)
       ========================================================================= */}
@@ -529,25 +580,28 @@ export default function EnvelopeExperience({
         data-invitation-phone-frame="true"
         className={`relative w-full ${
           isPreview
-            ? 'overflow-x-clip'
+            ? stage === 'opened'
+              ? 'h-full overflow-y-auto overflow-x-hidden overscroll-none scroll-smooth'
+              : 'h-full overflow-hidden overscroll-none'
             : stage === 'opened'
-            ? 'md:max-w-[390px] mx-auto md:shadow-2xl h-[100dvh] overflow-y-auto overflow-x-hidden snap-y snap-mandatory scroll-smooth'
-            : 'md:max-w-[390px] mx-auto md:shadow-2xl h-[100dvh] overflow-hidden'
-        } z-10 ${isDarkPalace ? 'bg-[#1A110B]' : 'bg-[#f4e2c1]'}`}
+            ? 'md:max-w-[390px] mx-auto md:shadow-2xl h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-none snap-y snap-mandatory scroll-smooth'
+            : 'md:max-w-[390px] mx-auto md:shadow-2xl h-[100dvh] overflow-hidden overscroll-none'
+        } z-10 ${
+          isDarkPalace
+            ? isKashmirLotus
+              ? 'bg-[#0F0914]'
+              : 'bg-[#1A110B]'
+            : 'bg-[#f4e2c1]'
+        }`}
         style={{
           color: isDarkPalace ? '#FFF4CF' : '#2f2a24',
+          overscrollBehavior: 'none',
+          overscrollBehaviorY: 'none',
           scrollSnapType: !isPreview && stage === 'opened' ? 'y mandatory' : undefined,
           scrollBehavior: 'smooth',
           WebkitOverflowScrolling: 'touch',
         }}
       >
-        {/* Localized Confetti Canvas strictly confined within phone screen bounds */}
-        <canvas
-          id="card-confetti-canvas"
-          className="pointer-events-none absolute inset-0 w-full h-full z-50 overflow-hidden"
-          style={{ pointerEvents: 'none' }}
-        />
-
         <AnimatePresence>
           {/* =====================================================================
               STAGE 1 & 2: SEAMLESS 3D CINEMA OVERLAY (ZERO BLACK FLASH) OR LIFAFA/GATES
@@ -557,7 +611,11 @@ export default function EnvelopeExperience({
               key="original-opening-stage"
               initial={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { duration: 0.45, ease: 'easeOut' } }}
-              className={isCinemaVideo || isFrostedBlur ? 'absolute inset-x-0 top-0 z-40' : 'relative z-40'}
+              className={
+                isCinemaVideo || isFrostedBlur
+                  ? 'absolute inset-0 z-40 h-full w-full overflow-hidden'
+                  : 'relative z-40 h-full w-full overflow-hidden'
+              }
             >
               {isCinemaVideo && cinemaConfig ? (
                 <CinemaVideoReveal
@@ -619,13 +677,13 @@ export default function EnvelopeExperience({
         {(stage === 'opened' || isCinemaVideo || isFrostedBlur) && (
           <motion.div
             key="opened-original-scroll"
-            initial={isCinemaVideo || isFrostedBlur ? { opacity: 1 } : { opacity: 0, y: 16 }}
+            initial={isCinemaVideo || isFrostedBlur ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: 'easeOut' }}
             className={`relative w-full ${
               stage !== 'opened'
-                ? `${isPreview ? 'h-[640px]' : 'h-[100dvh] max-h-[860px] min-h-[640px]'} overflow-hidden pointer-events-none`
-                : 'overflow-x-clip'
+                ? `${isPreview ? 'h-full' : 'h-[100dvh]'} overflow-hidden pointer-events-none`
+                : 'overflow-x-clip overflow-y-clip'
             }`}
           >
             {/* Ambient Shimmering Golden Bokeh Particles */}
@@ -636,7 +694,7 @@ export default function EnvelopeExperience({
             {/* -----------------------------------------------------------------
                 HERO SECTION: UNIQUE THEME-SPECIFIC WATERCOLOR / PALACE SCENE (full viewport height matches video)
             ----------------------------------------------------------------- */}
-            <div className={`relative w-full ${isPreview ? 'h-[640px]' : 'h-[100dvh]'} snap-start snap-always shrink-0 overflow-hidden`}>
+            <div className={`relative w-full ${isPreview ? 'h-full' : 'h-[100dvh]'} snap-start snap-always shrink-0 overflow-hidden`}>
               <img
                 src={heroImageSrc}
                 alt="Wedding Card Hero Scene"
@@ -918,6 +976,7 @@ export default function EnvelopeExperience({
                   isDarkPalace
                     ? { backgroundColor: isKashmirLotus ? '#0F0914' : '#1A110B' }
                     : {
+                        backgroundColor: '#f4e2c1',
                         backgroundImage: "url('/assets/invitecraft/parchment-floral-frame.jpg')",
                         backgroundSize: '100% auto',
                         backgroundRepeat: 'repeat-y',
@@ -954,7 +1013,7 @@ export default function EnvelopeExperience({
 
                 {/* Soft Gradient Transition Seam */}
                 <div
-                  className="w-full h-12 -mt-6 relative z-10 pointer-events-none"
+                  className="w-full h-6 mt-0 relative z-10 pointer-events-none"
                   style={{
                     background: isDarkPalace
                       ? `linear-gradient(180deg, ${isKashmirLotus ? 'rgba(15,9,20,0)' : 'rgba(26,17,11,0)'} 0%, ${isKashmirLotus ? '#0F0914' : '#1A110B'} 50%, ${isKashmirLotus ? 'rgba(15,9,20,0)' : 'rgba(26,17,11,0)'} 100%)`
