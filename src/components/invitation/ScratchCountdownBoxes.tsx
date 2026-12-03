@@ -29,15 +29,28 @@ interface BoxUnit {
   value: number;
 }
 
+// Module-level AudioContext + 600ms debounce so party popper sound strictly plays ONCE per reveal
+let sharedPopperCtx: AudioContext | null = null;
+let lastPopperSoundMs = 0;
+
 // Synthesize authentic party popper sound via Web Audio API
 function playPartyPopperSound() {
   if (typeof window === 'undefined') return;
+  const nowMs = Date.now();
+  if (nowMs - lastPopperSoundMs < 600) return;
+  lastPopperSoundMs = nowMs;
   try {
     const AudioContextClass =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
-    const ctx = new AudioContextClass();
+    if (!sharedPopperCtx || sharedPopperCtx.state === 'closed') {
+      sharedPopperCtx = new AudioContextClass();
+    }
+    const ctx = sharedPopperCtx;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
 
     const now = ctx.currentTime;
 
@@ -124,6 +137,7 @@ function SingleScratchBox({
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const strokeCountRef = useRef(0);
+  const completedRef = useRef(false);
   const [fading, setFading] = useState(false);
 
   // Reset internal draw counters whenever box returns to unscratched state
@@ -131,6 +145,7 @@ function SingleScratchBox({
     if (!isScratched) {
       setFading(false);
       strokeCountRef.current = 0;
+      completedRef.current = false;
       lastPointRef.current = null;
       isDrawingRef.current = false;
     }
@@ -191,10 +206,10 @@ function SingleScratchBox({
     initCanvas();
   }, [initCanvas]);
 
-  // Check how much percentage of the foil has been scratched
+  // Check how much percentage of the foil has been scratched (triggers strictly ONCE)
   const checkScratchPercentage = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas || isScratched) return;
+    if (!canvas || isScratched || completedRef.current) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -218,6 +233,8 @@ function SingleScratchBox({
       const ratio = transparentPixels / sampled;
       // Auto complete reveal when ~18% is scratched or user has scratched 6+ strokes
       if (ratio >= 0.18 || strokeCountRef.current >= 6) {
+        completedRef.current = true;
+        isDrawingRef.current = false;
         setFading(true);
         setTimeout(() => {
           onScratched();
@@ -385,6 +402,8 @@ export default function ScratchCountdownBoxes({
 
   const [hasCelebrated, setHasCelebrated] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const celebratedRef = useRef(false);
+  const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Restore scratched state from localStorage on real invite pages
   useEffect(() => {
@@ -403,6 +422,7 @@ export default function ScratchCountdownBoxes({
             });
             if (anyDone) setHasInteracted(true);
             if (parsed.days && parsed.hours && parsed.minutes) {
+              celebratedRef.current = true;
               setHasCelebrated(true);
               if (onAllScratched) onAllScratched();
             }
@@ -417,11 +437,24 @@ export default function ScratchCountdownBoxes({
   // Reset when builder/studio triggers Replay Animation
   useEffect(() => {
     if (resetTrigger > 0) {
+      if (celebrationTimerRef.current) {
+        clearTimeout(celebrationTimerRef.current);
+        celebrationTimerRef.current = null;
+      }
+      celebratedRef.current = false;
       setScratchedState({ days: false, hours: false, minutes: false });
       setHasCelebrated(false);
       setHasInteracted(false);
     }
   }, [resetTrigger]);
+
+  useEffect(() => {
+    return () => {
+      if (celebrationTimerRef.current) {
+        clearTimeout(celebrationTimerRef.current);
+      }
+    };
+  }, []);
 
   const units: BoxUnit[] = [
     { id: 'days', label: 'DAYS', value: timeLeft.days },
@@ -486,11 +519,12 @@ export default function ScratchCountdownBoxes({
     }
   }, [onAllScratched]);
 
-  // Handle box scratch completion
+  // Handle box scratch completion (side-effect guarded strictly ONCE outside state updater)
   const handleBoxScratched = useCallback(
     (boxId: 'days' | 'hours' | 'minutes') => {
       setHasInteracted(true);
       setScratchedState((prev) => {
+        if (prev[boxId]) return prev;
         const next = { ...prev, [boxId]: true };
         try {
           if (!isPreview && typeof window !== 'undefined' && invitationSlug) {
@@ -498,9 +532,11 @@ export default function ScratchCountdownBoxes({
           }
         } catch {}
 
-        // Check if all 3 are now scratched
-        if (next.days && next.hours && next.minutes && !hasCelebrated) {
-          setTimeout(() => {
+        // Synchronous ref lock prevents duplicate timeouts when multiple boxes/events resolve together
+        if (next.days && next.hours && next.minutes && !celebratedRef.current) {
+          celebratedRef.current = true;
+          celebrationTimerRef.current = setTimeout(() => {
+            celebrationTimerRef.current = null;
             triggerCelebration();
           }, 260);
         }
@@ -508,11 +544,16 @@ export default function ScratchCountdownBoxes({
         return next;
       });
     },
-    [hasCelebrated, invitationSlug, isPreview, triggerCelebration]
+    [invitationSlug, isPreview, triggerCelebration]
   );
 
   // Reset Handler for replayability
   const handleResetScratch = () => {
+    if (celebrationTimerRef.current) {
+      clearTimeout(celebrationTimerRef.current);
+      celebrationTimerRef.current = null;
+    }
+    celebratedRef.current = false;
     const fresh = { days: false, hours: false, minutes: false };
     setScratchedState(fresh);
     setHasCelebrated(false);

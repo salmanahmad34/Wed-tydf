@@ -52,10 +52,15 @@ export default function ScratchCardDate({
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const strokeCountRef = useRef(0);
+  const revealedRef = useRef(isRevealed);
   const [scratchProgress, setScratchProgress] = useState(0);
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiParticles, setConfettiParticles] = useState<ConfettiParticle[]>([]);
   const [canvasFading, setCanvasFading] = useState(false);
+
+  useEffect(() => {
+    revealedRef.current = isRevealed;
+  }, [isRevealed]);
 
   // Format the full readable date (e.g. "Sunday, 24 October 2027")
   const dateObj = new Date(eventDate);
@@ -134,9 +139,11 @@ export default function ScratchCardDate({
     }, 3500);
   }, []);
 
-  // Complete the scratch reveal
+  // Complete the scratch reveal (strictly once via revealedRef mutex)
   const completeReveal = useCallback(() => {
-    if (isRevealed) return;
+    if (isRevealed || revealedRef.current) return;
+    revealedRef.current = true;
+    isDrawingRef.current = false;
     setCanvasFading(true);
 
     try {

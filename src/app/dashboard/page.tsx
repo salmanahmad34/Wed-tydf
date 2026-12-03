@@ -825,7 +825,13 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <span className="text-2xl font-semibold text-[#291418] block leading-none">
-                    {invitations.filter((c) => c.is_published).length}
+                    {invitations.filter((c) => {
+                      const cCreated = c.created_at ? new Date(c.created_at).getTime() : Date.now();
+                      const cExpires = c.expires_at
+                        ? new Date(c.expires_at).getTime()
+                        : cCreated + 30 * 24 * 60 * 60 * 1000;
+                      return c.is_published && cExpires > Date.now();
+                    }).length}
                   </span>
                   <span className="text-xs text-[#8B7355] block mt-1">
                     Active / live (30-Day)

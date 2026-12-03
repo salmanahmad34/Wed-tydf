@@ -26,6 +26,7 @@ ALTER TABLE public.ev_cards
     ADD COLUMN IF NOT EXISTS is_paid BOOLEAN NOT NULL DEFAULT false;
 
 CREATE INDEX IF NOT EXISTS idx_ev_cards_slug ON public.ev_cards (slug);
+CREATE INDEX IF NOT EXISTS idx_ev_cards_expires_at ON public.ev_cards (expires_at);
 
 -- 1B. RAZORPAY ORDERS TABLE
 CREATE TABLE IF NOT EXISTS public.ev_orders (
@@ -94,14 +95,58 @@ CREATE TABLE IF NOT EXISTS public.ev_card_rsvps (
 
 CREATE INDEX IF NOT EXISTS idx_ev_card_rsvps_guest_id ON public.ev_card_rsvps (guest_id);
 
--- 4. Automatic updated_at trigger function
+-- 4. Automatic updated_at & 30-day card expiry trigger functions
 CREATE OR REPLACE FUNCTION public.ev_update_updated_at_column()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
 BEGIN
     NEW.updated_at = NOW();
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
+
+CREATE OR REPLACE FUNCTION public.ev_enforce_30d_expiry()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+    IF NEW.created_at IS NULL THEN
+        NEW.created_at := NOW();
+    END IF;
+    IF NEW.expires_at IS NULL OR NEW.expires_at > NEW.created_at + INTERVAL '30 days' THEN
+        NEW.expires_at := NEW.created_at + INTERVAL '30 days';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_ev_cards_enforce_30d_expiry ON public.ev_cards;
+CREATE TRIGGER trg_ev_cards_enforce_30d_expiry
+BEFORE INSERT ON public.ev_cards
+FOR EACH ROW
+EXECUTE FUNCTION public.ev_enforce_30d_expiry();
+
+CREATE OR REPLACE FUNCTION public.ev_expire_old_cards()
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    expired_count INTEGER;
+BEGIN
+    UPDATE public.ev_cards
+    SET is_published = false,
+        updated_at = NOW()
+    WHERE expires_at < NOW()
+      AND is_published = true;
+    GET DIAGNOSTICS expired_count = ROW_COUNT;
+    RETURN expired_count;
+END;
+$$;
 
 DROP TRIGGER IF EXISTS set_ev_cards_updated_at ON public.ev_cards;
 CREATE TRIGGER set_ev_cards_updated_at

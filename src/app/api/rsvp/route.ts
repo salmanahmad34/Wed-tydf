@@ -154,23 +154,41 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Check if the card exists in ev_cards (if not, e.g. showcase sample ID, return clean demo success)
-    if (!targetGuestId && invitationId) {
+    // Check if the card exists in ev_cards and whether its 30-day active window has expired
+    if (invitationId) {
       const { data: cardExists } = await supabaseAdmin
         .from('ev_cards')
-        .select('id')
+        .select('id, created_at, expires_at, is_published')
         .eq('id', invitationId)
         .maybeSingle();
 
       if (!cardExists) {
-        return NextResponse.json({
-          success: true,
-          demo: true,
-          guest_id: `demo-guest-${Date.now()}`,
-          status,
-          headcount,
-          message,
-        });
+        if (!targetGuestId) {
+          return NextResponse.json({
+            success: true,
+            demo: true,
+            guest_id: `demo-guest-${Date.now()}`,
+            status,
+            headcount,
+            message,
+          });
+        }
+      } else {
+        const createdMs = cardExists.created_at
+          ? new Date(cardExists.created_at).getTime()
+          : Date.now();
+        const expiresMs = cardExists.expires_at
+          ? new Date(cardExists.expires_at).getTime()
+          : createdMs + 30 * 24 * 60 * 60 * 1000;
+        if (expiresMs < Date.now() || cardExists.is_published === false) {
+          return NextResponse.json(
+            {
+              error:
+                'This wedding invitation has expired after 30 days and is no longer accepting RSVPs.',
+            },
+            { status: 410 }
+          );
+        }
       }
     }
 

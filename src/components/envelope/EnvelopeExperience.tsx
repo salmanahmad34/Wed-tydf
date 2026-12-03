@@ -452,7 +452,7 @@ export default function EnvelopeExperience({
   const expiresMs = invitation.expires_at
     ? new Date(invitation.expires_at).getTime()
     : createdMs + 30 * 24 * 60 * 60 * 1000;
-  const isCardExpired = !isPreview && expiresMs < Date.now();
+  const isCardExpired = !isPreview && (expiresMs < Date.now() || invitation.is_published === false);
 
   if (isCardExpired) {
     return (
