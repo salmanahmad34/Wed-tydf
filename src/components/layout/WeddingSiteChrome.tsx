@@ -25,15 +25,15 @@ export function WeddingNavbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-[#FAF7F2]/85 backdrop-blur-md border-b border-[#E2D7BD]/70">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
         {/* Left: Editorial Monogram Logo (E&V) + Brand Name */}
-        <Link href="/" className="flex items-center gap-3 group shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
           <EternalLogoBadge size="md" animated />
           <div>
-            <span className="font-serif text-2xl font-semibold tracking-tight text-[#291418] block leading-none">
+            <span className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-[#291418] block leading-none">
               Eternal Vowz
             </span>
-            <span className="text-[9px] uppercase tracking-[0.24em] text-[#8B7355] font-medium block mt-0.5">
+            <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#8B7355] font-medium block mt-0.5">
               Digital Wedding Invitations
             </span>
           </div>

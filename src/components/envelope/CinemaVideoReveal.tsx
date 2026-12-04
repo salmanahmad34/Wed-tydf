@@ -37,6 +37,8 @@ export default function CinemaVideoReveal({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const completedRef = useRef(false);
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+  const touchMovedRef = useRef(false);
 
   const isPlaying = stage === 'opening';
 
@@ -84,6 +86,10 @@ export default function CinemaVideoReveal({
   }, [stage]);
 
   const handleTapAnywhere = () => {
+    if (touchMovedRef.current) {
+      touchMovedRef.current = false;
+      return;
+    }
     if (stage !== 'closed') return;
     completedRef.current = false;
     onStartPlay();
@@ -123,9 +129,29 @@ export default function CinemaVideoReveal({
   return (
     <div
       onClick={handleTapAnywhere}
+      onTouchStart={(e) => {
+        if (!isPreview) return;
+        const t = e.touches[0];
+        if (t) {
+          touchStartPosRef.current = { x: t.clientX, y: t.clientY };
+          touchMovedRef.current = false;
+        }
+      }}
+      onTouchMove={(e) => {
+        if (!isPreview || !touchStartPosRef.current) return;
+        const t = e.touches[0];
+        if (
+          t &&
+          (Math.abs(t.clientY - touchStartPosRef.current.y) > 10 ||
+            Math.abs(t.clientX - touchStartPosRef.current.x) > 10)
+        ) {
+          touchMovedRef.current = true;
+        }
+      }}
       onContextMenu={(e) => e.preventDefault()}
+      style={isPreview ? { touchAction: 'pan-y' } : undefined}
       className={`relative w-full ${
-        isPreview ? 'h-full' : 'h-[100dvh]'
+        isPreview ? 'h-full touch-pan-y' : 'h-[100dvh]'
       } overflow-hidden cursor-pointer select-none`}
     >
       {/* Warm preloaded Hero/Poster safety backdrop underneath video so zero black ever flashes */}

@@ -275,3 +275,12 @@ body {
 .animate-pulse-ring {
   animation: pulse-ring-expand 2.2s ease-out infinite;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

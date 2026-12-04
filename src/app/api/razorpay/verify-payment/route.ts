@@ -153,25 +153,54 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Order has been refunded' }, { status: 409 });
     }
 
-    // 2. Idempotent fast-path if already settled (do NOT re-extend expires_at or re-create card)
+    // 2. Idempotent fast-path if already settled (do NOT re-extend expires_at)
     if (existingOrder.status === 'paid') {
       let existingCard = null;
-      if (existingOrder.card_id) {
+      let resolvedCardId = existingOrder.card_id || null;
+
+      // Handle webhook-first settlement in create_new mode where card_id is still null
+      if (!resolvedCardId && cardPayload) {
+        const candidateCard = await createPaidCardInDb(supabaseAdmin, cardPayload, authUser.id);
+        const { data: linkedOrder } = await supabaseAdmin
+          .from('ev_orders')
+          .update({ card_id: candidateCard.id })
+          .eq('id', existingOrder.id)
+          .is('card_id', null)
+          .select('id, card_id')
+          .maybeSingle();
+
+        if (linkedOrder) {
+          existingCard = candidateCard;
+          resolvedCardId = candidateCard.id;
+        } else {
+          // Another worker already linked a card; remove duplicate and return winning card
+          await supabaseAdmin.from('ev_cards').delete().eq('id', candidateCard.id);
+          const { data: refreshedOrder } = await supabaseAdmin
+            .from('ev_orders')
+            .select('card_id')
+            .eq('id', existingOrder.id)
+            .maybeSingle();
+          resolvedCardId = refreshedOrder?.card_id || null;
+        }
+      }
+
+      if (!existingCard && resolvedCardId) {
         const { data: cardRow } = await supabaseAdmin
           .from('ev_cards')
           .select('*')
-          .eq('id', existingOrder.card_id)
+          .eq('id', resolvedCardId)
           .eq('user_id', authUser.id)
           .maybeSingle();
         existingCard = cardRow || null;
       }
+
       return NextResponse.json({
         success: true,
         verified: true,
         already_settled: true,
         razorpay_order_id: razorpayOrderId,
         razorpay_payment_id: razorpayPaymentId,
-        card_id: existingOrder.card_id,
+        card_id: resolvedCardId,
         card: existingCard,
         status: 'paid',
       });

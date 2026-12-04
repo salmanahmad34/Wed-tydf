@@ -44,6 +44,7 @@ interface EnvelopeExperienceProps {
   guest?: GuestWithRsvp | null;
   autoPlayAudio?: boolean;
   isPreview?: boolean;
+  allowPageScroll?: boolean;
   replayTrigger?: number;
   onAnimationComplete?: () => void;
 }
@@ -111,6 +112,7 @@ export default function EnvelopeExperience({
   guest = null,
   autoPlayAudio = true,
   isPreview = false,
+  allowPageScroll = false,
   replayTrigger = 0,
   onAnimationComplete,
 }: EnvelopeExperienceProps) {
@@ -478,15 +480,23 @@ export default function EnvelopeExperience({
     );
   }
 
+  const previewOverscrollClass = allowPageScroll ? 'overscroll-y-auto' : 'overscroll-none';
+  const previewClosedTouchClass = allowPageScroll && stage !== 'opened' ? 'touch-pan-y' : '';
+  const previewSectionMinH = isPreview
+    ? allowPageScroll
+      ? 'min-h-[500px] sm:min-h-[640px]'
+      : 'min-h-[640px]'
+    : 'min-h-[100dvh]';
+
   return (
     <div
       className={`notranslate ${
         isPreview
           ? isDarkPalace
             ? isKashmirLotus
-              ? 'w-full h-full overflow-hidden overscroll-none bg-[#0F0914]'
-              : 'w-full h-full overflow-hidden overscroll-none bg-[#1A110B]'
-            : 'w-full h-full overflow-hidden overscroll-none bg-[#f4e2c1]'
+              ? `w-full h-full overflow-hidden ${previewOverscrollClass} ${previewClosedTouchClass} bg-[#0F0914]`
+              : `w-full h-full overflow-hidden ${previewOverscrollClass} ${previewClosedTouchClass} bg-[#1A110B]`
+            : `w-full h-full overflow-hidden ${previewOverscrollClass} ${previewClosedTouchClass} bg-[#f4e2c1]`
           : isDarkPalace
           ? isKashmirLotus
             ? 'fixed inset-0 w-full h-[100dvh] overflow-hidden overscroll-none bg-[#0F0914] flex justify-center'
@@ -601,8 +611,8 @@ export default function EnvelopeExperience({
         className={`relative w-full ${
           isPreview
             ? stage === 'opened'
-              ? 'h-full overflow-y-auto overflow-x-hidden overscroll-none scroll-smooth'
-              : 'h-full overflow-hidden overscroll-none'
+              ? `h-full overflow-y-auto overflow-x-hidden ${previewOverscrollClass} scroll-smooth`
+              : `h-full overflow-hidden ${previewOverscrollClass} ${previewClosedTouchClass}`
             : stage === 'opened'
             ? 'md:max-w-[390px] mx-auto md:shadow-2xl h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-none snap-y snap-mandatory scroll-smooth'
             : 'md:max-w-[390px] mx-auto md:shadow-2xl h-[100dvh] overflow-hidden overscroll-none'
@@ -615,8 +625,9 @@ export default function EnvelopeExperience({
         }`}
         style={{
           color: isDarkPalace ? '#FFF4CF' : '#2f2a24',
-          overscrollBehavior: 'none',
-          overscrollBehaviorY: 'none',
+          overscrollBehavior: isPreview && allowPageScroll ? 'auto' : 'none',
+          overscrollBehaviorY: isPreview && allowPageScroll ? 'auto' : 'none',
+          touchAction: isPreview && allowPageScroll && stage !== 'opened' ? 'pan-y' : undefined,
           scrollSnapType: !isPreview && stage === 'opened' ? 'y mandatory' : undefined,
           scrollBehavior: 'smooth',
           WebkitOverflowScrolling: 'touch',
@@ -1046,7 +1057,11 @@ export default function EnvelopeExperience({
                   <div
                     aria-hidden="true"
                     className={`sticky top-0 left-0 w-full pointer-events-none z-0 overflow-hidden ${
-                      isPreview ? 'h-[640px] -mb-[640px]' : 'h-[100dvh] -mb-[100dvh]'
+                      isPreview
+                        ? allowPageScroll
+                          ? 'h-[500px] sm:h-[640px] -mb-[500px] sm:-mb-[640px]'
+                          : 'h-[640px] -mb-[640px]'
+                        : 'h-[100dvh] -mb-[100dvh]'
                     }`}
                   >
                     <div
@@ -1085,7 +1100,7 @@ export default function EnvelopeExperience({
                 =============================================================== */}
                 <section
                   id="card-section-countdown"
-                  className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
+                  className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
                 >
                   <ScrollInkHeading
                     text="Countdown"
@@ -1122,7 +1137,7 @@ export default function EnvelopeExperience({
                     BLOCK 2: THE VENUE (Shown if Venue Name or Address is filled)
                 =============================================================== */}
                 {hasVenue && (
-                  <section id="card-section-venue" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-venue" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollInkHeading
                       text="The Venue"
                       className={`font-great-vibes text-[46px] leading-tight mb-3 ${
@@ -1252,7 +1267,7 @@ export default function EnvelopeExperience({
                     BLOCK 3: SCHEDULE TIMELINE (Clear, High-Readability Luxury Cards)
                 =============================================================== */}
                 {showTimeline && (
-                  <section id="card-section-timeline" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-timeline" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollOrnamentDivider
                       lineColorClass={isDarkPalace ? 'bg-[#E5C17B]/70' : undefined}
                       dotColorClass={isDarkPalace ? 'bg-[#E5C17B]' : undefined}
@@ -1386,7 +1401,7 @@ export default function EnvelopeExperience({
                     BLOCK 4: DRESS CODE (Optional — Only if filled & enabled)
                 =============================================================== */}
                 {showDressCode && (
-                  <section id="card-section-dresscode" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-dresscode" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollOrnamentDivider
                       className={`flex items-center justify-center gap-3 mb-4 ${
                         isDarkPalace ? 'opacity-80' : 'opacity-45'
@@ -1521,7 +1536,7 @@ export default function EnvelopeExperience({
                     BLOCK 5: BLESSINGS & GIFTS (Optional — Only if filled & enabled)
                 =============================================================== */}
                 {showGifts && (
-                  <section id="card-section-gifts" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-gifts" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollRevealBlock direction="scale">
                       <SectionHeaderBadge type="gift" darkPalace={isDarkPalace} />
                     </ScrollRevealBlock>
@@ -1676,7 +1691,7 @@ export default function EnvelopeExperience({
                     BLOCK 6: ROYAL HALAL MENU (Optional — Only if filled & enabled)
                 =============================================================== */}
                 {showMenu && (
-                  <section id="card-section-menu" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-menu" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollRevealBlock
                       direction="up"
                       className={`relative mx-auto w-full flex flex-col items-center justify-start ${
@@ -1817,7 +1832,7 @@ export default function EnvelopeExperience({
                     BLOCK 7: BLESSED UNION PORTRAIT & OUR STORY (Optional)
                 =============================================================== */}
                 {showStoryOrPortrait && (
-                  <section id="card-section-story" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-story" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollInkHeading
                       text="Blessed Union"
                       className={`font-great-vibes text-[42px] leading-tight ${
@@ -1903,7 +1918,7 @@ export default function EnvelopeExperience({
                     BLOCK 8: ACCOMMODATION (Optional — Only if filled & enabled)
                 =============================================================== */}
                 {showAccommodation && (
-                  <section id="card-section-accommodation" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-accommodation" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollOrnamentDivider
                       className={`flex items-center justify-center gap-3 mb-4 ${
                         isDarkPalace ? 'opacity-80' : 'opacity-45'
@@ -2010,7 +2025,7 @@ export default function EnvelopeExperience({
                     BLOCK 9: FAQ ACCORDION (Optional — Only if filled & enabled)
                 =============================================================== */}
                 {showFaq && (
-                  <section id="card-section-faq" className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
+                  <section id="card-section-faq" className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center`}>
                     <ScrollRevealBlock direction="scale">
                       <SectionHeaderBadge type="faq" darkPalace={isDarkPalace} />
                     </ScrollRevealBlock>
@@ -2089,7 +2104,7 @@ export default function EnvelopeExperience({
                 {showRsvp ? (
                   <section
                     id="rsvp"
-                    className={`relative z-10 ${isPreview ? 'min-h-[640px]' : 'min-h-[100dvh]'} snap-start snap-always flex flex-col justify-between py-8 px-4 text-center`}
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-between py-8 px-4 text-center`}
                   >
                     <RsvpSection
                       guest={guest}

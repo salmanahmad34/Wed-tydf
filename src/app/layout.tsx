@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import './globals.css';
 import { InitialSplashOverlay } from '@/components/layout/EternalLoader';
+import { SafeAnalyticsScripts } from '@/components/layout/SafeAnalyticsScripts';
 import { SITE_CONFIG } from '@/config/site';
 import { SHARED_FAQS } from '@/data/faqs';
 
@@ -129,33 +129,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
         />
-        {/* Google Analytics 4 (GA4) & Google Tag Manager */}
-        <Script
-          strategy="afterInteractive"
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID || 'G-KZN895KCFM'}`}
-        />
-        <Script
-          id="google-analytics"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              if (!/^\\/(invite|auth|dashboard|editor)(\\/|$)/.test(window.location.pathname)) {
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID || 'G-KZN895KCFM'}', {
-                  page_location: window.location.origin + window.location.pathname,
-                  page_path: window.location.pathname,
-                });
-              }
-            `,
-          }}
-        />
-        <Script
-          id="google-tag-manager"
-          strategy="afterInteractive"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-MMTKVDD8"
-        />
+        <SafeAnalyticsScripts />
       </head>
       <body className="font-sans bg-[#FAF7F2] text-[#291418] antialiased selection:bg-[#C9A84C]/20 selection:text-[#291418]">
         <InitialSplashOverlay />
