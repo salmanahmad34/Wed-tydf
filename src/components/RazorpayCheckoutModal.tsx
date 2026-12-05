@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Invitation } from '@/types/database';
 import { DataService } from '@/lib/data-service';
+import { trackMetaInitiateCheckout, trackMetaPurchase } from '@/lib/meta-pixel';
 import {
   X,
   Tag,
@@ -126,6 +127,7 @@ export default function RazorpayCheckoutModal({
   const pollInFlightRef = useRef(false);
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const rzpInstanceRef = useRef<{ close?: () => void } | null>(null);
+  const lastOrderRef = useRef<{ orderId: string; amountInr: number } | null>(null);
 
   const stopPolling = () => {
     if (pollTimerRef.current) {
@@ -154,6 +156,7 @@ export default function RazorpayCheckoutModal({
     setPendingOrderId(null);
     setPaying(false);
     setVerifyingStatus(false);
+    lastOrderRef.current = null;
     completedRef.current = false;
     return () => {
       stopPolling();
@@ -230,8 +233,13 @@ export default function RazorpayCheckoutModal({
     completedRef.current = true;
     stopPolling();
     closeRazorpayPopup();
+    if (lastOrderRef.current && lastOrderRef.current.amountInr > 0) {
+      trackMetaPurchase(lastOrderRef.current.amountInr, lastOrderRef.current.orderId);
+      lastOrderRef.current = null;
+    }
     setPaying(false);
     setVerifyingStatus(false);
+    lastOrderRef.current = null;
     setPendingOrderId(null);
     setPaymentError(null);
     setPaymentSuccess(message);
@@ -336,6 +344,7 @@ export default function RazorpayCheckoutModal({
 
       // 2. If 100% free coupon unlocked / published the card immediately
       if (orderData.freeUnlock) {
+        lastOrderRef.current = null;
         setPaying(false);
         await celebrateSuccess(
           isCreateNew
@@ -348,6 +357,9 @@ export default function RazorpayCheckoutModal({
 
       const createdOrderId = String(orderData.orderId || '');
       setPendingOrderId(createdOrderId);
+      const orderAmountInr = Number(orderData.amount || 0) / 100;
+      lastOrderRef.current = { orderId: createdOrderId, amountInr: orderAmountInr };
+      trackMetaInitiateCheckout(orderAmountInr, createdOrderId);
 
       // 3. Load Razorpay Checkout script
       const scriptLoaded = await loadRazorpayScript();
