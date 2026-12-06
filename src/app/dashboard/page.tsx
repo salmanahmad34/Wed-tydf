@@ -47,6 +47,8 @@ import {
   CheckSquare,
 } from 'lucide-react';
 
+const BUILDER_DRAFT_KEY = 'ev_builder_draft_card';
+
 const LAST_THREE_OPENING_THEMES: ThemeId[] = [
   'kashmir-lotus',
   'shahi-crimson',
@@ -87,6 +89,30 @@ export default function DashboardPage() {
   const [rsvpRefreshing, setRsvpRefreshing] = useState(false);
   const [showAllCardRsvps, setShowAllCardRsvps] = useState(false);
   const [laptopPhoneScale, setLaptopPhoneScale] = useState(1);
+  const [savedDraftLabel, setSavedDraftLabel] = useState<string | null>(null);
+
+  // Detect an auto-saved in-progress card so the host can resume exactly where they left
+  useEffect(() => {
+    if (typeof window === 'undefined' || activeTab !== 'overview') return;
+    try {
+      const raw = localStorage.getItem(BUILDER_DRAFT_KEY);
+      if (!raw) {
+        setSavedDraftLabel(null);
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      const p1 = parsed?.design_config?.couple_names?.partner1?.trim?.() || '';
+      const p2 = parsed?.design_config?.couple_names?.partner2?.trim?.() || '';
+      const hasVenue = Boolean(parsed?.venue_details?.venue_name?.trim?.());
+      if (p1 || p2 || hasVenue) {
+        setSavedDraftLabel([p1, p2].filter(Boolean).join(' & ') || 'Your new card');
+      } else {
+        setSavedDraftLabel(null);
+      }
+    } catch {
+      setSavedDraftLabel(null);
+    }
+  }, [activeTab]);
 
   // Dynamically optimize right-side phone preview scale so the ENTIRE phone fits comfortably on any laptop screen
   useEffect(() => {
@@ -307,79 +333,66 @@ export default function DashboardPage() {
 
     setEditingCardId(null);
     let initialCard = newBlankCard;
+    let restoredDraft = false;
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('ev_builder_draft_card');
+      const saved = localStorage.getItem(BUILDER_DRAFT_KEY);
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (parsed?.design_config?.couple_names?.partner1 || parsed?.design_config?.couple_names?.partner2) {
-            initialCard = { ...newBlankCard, ...parsed };
+          if (parsed && parsed.design_config) {
+            initialCard = {
+              ...newBlankCard,
+              ...parsed,
+              id: parsed.id || newBlankCard.id,
+              // Keep the explicitly chosen theme when arriving from a theme card
+              ...(typeof themeOverride === 'string' && THEMES[themeOverride as ThemeId]
+                ? {
+                    theme_id: newBlankCard.theme_id,
+                    design_config: {
+                      ...parsed.design_config,
+                      opening_style: newBlankCard.design_config.opening_style,
+                    },
+                  }
+                : {}),
+            };
+            restoredDraft = true;
           }
         } catch {}
       }
     }
     setDraftCard(initialCard);
     setActiveTab('builder');
+    if (restoredDraft) {
+      setSaveToast('Welcome back! Your previous progress was restored — continue from where you left.');
+      setTimeout(() => setSaveToast(null), 3500);
+    }
   };
 
-  // Auto-save form draft to localStorage while editing so refreshes never lose work
+  // Auto-save form draft to localStorage on every change (debounced) so back/refresh never loses work
   useEffect(() => {
-    if (typeof window !== 'undefined' && activeTab === 'builder' && !editingCardId) {
+    if (typeof window === 'undefined' || activeTab !== 'builder' || editingCardId) return;
+    const timer = setTimeout(() => {
       try {
-        localStorage.setItem('ev_builder_draft_card', JSON.stringify(draftCard));
+        const toStore = {
+          ...draftCard,
+          design_config: {
+            ...draftCard.design_config,
+            // Large uploaded audio data URLs can exceed storage quota; keep only linked URLs
+            custom_music_url: draftCard.design_config.custom_music_url?.startsWith('data:')
+              ? ''
+              : draftCard.design_config.custom_music_url,
+          },
+        };
+        localStorage.setItem(BUILDER_DRAFT_KEY, JSON.stringify(toStore));
       } catch {}
-    }
+    }, 350);
+    return () => clearTimeout(timer);
   }, [draftCard, activeTab, editingCardId]);
 
   const handleEditExistingCard = (card: Invitation) => {
     setEditingCardId(card.id);
     setDraftCard(JSON.parse(JSON.stringify(card)));
     setActiveTab('builder');
-  };
-
-  const handleSaveDraft = async () => {
-    const p1 = draftCard.design_config.couple_names.partner1?.trim() || '';
-    const p2 = draftCard.design_config.couple_names.partner2?.trim() || '';
-    if (!p1 || !p2) {
-      setSaveToast('Please enter both Bride Name and Groom Name to save draft.');
-      setTimeout(() => setSaveToast(null), 3000);
-      return;
-    }
-
-    const cleanSlug =
-      `${p1}-${p2}`
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || `card-${Date.now()}`;
-
-    try {
-      if (editingCardId) {
-        await DataService.updateInvitation(editingCardId, {
-          ...draftCard,
-          slug: draftCard.slug || cleanSlug,
-        });
-      } else {
-        await DataService.createInvitation({
-          ...draftCard,
-          slug: cleanSlug,
-          title: draftCard.title?.trim() || `Wedding of ${p1} & ${p2}`,
-          is_published: false,
-          is_paid: false,
-        });
-      }
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('ev_builder_draft_card');
-      }
-      setSaveToast('Draft saved! Your card will always remain on your dashboard.');
-      await loadData();
-      setTimeout(() => {
-        setSaveToast(null);
-        setActiveTab('overview');
-      }, 800);
-    } catch (err: any) {
-      setSaveToast(err?.message || 'Failed to save draft.');
-      setTimeout(() => setSaveToast(null), 3000);
-    }
   };
 
   const handleSaveCard = async (e: React.FormEvent) => {
@@ -785,6 +798,25 @@ export default function DashboardPage() {
       {activeTab === 'overview' && (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 space-y-10">
           {/* Section 1: WooowInvites Editorial Host Workspace */}
+          {savedDraftLabel && (
+            <div className="rounded-2xl border border-[#C9A84C]/60 bg-[#FFF9EA] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="text-sm font-semibold text-[#291418] block truncate">
+                  Unfinished card: {savedDraftLabel}
+                </span>
+                <span className="text-xs text-[#8B7355]">
+                  Your progress was auto-saved. Continue from where you left off.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleStartCreateNewCard}
+                className="shrink-0 px-5 py-2.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
+              >
+                Continue Editing
+              </button>
+            </div>
+          )}
           <section className="space-y-6">
             {/* Workspace Header ("Your wedding invitations") */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1489,14 +1521,6 @@ export default function DashboardPage() {
                 Cancel
               </button>
 
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                title="Save draft to dashboard without paying now"
-              >
-                <span>Save Draft</span>
-              </button>
 
               <button
                 type="button"
@@ -2842,17 +2866,18 @@ export default function DashboardPage() {
               </div>
 
               <div className="pt-2 space-y-2">
-                <div className="flex flex-col sm:flex-row items-center gap-3">
+                <div className="flex flex-col items-center gap-3">
                   <button
                     type="button"
-                    onClick={handleSaveDraft}
-                    className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-white hover:bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-2xs transition-colors shrink-0"
+                    onClick={() => setShowMobilePreviewModal(true)}
+                    className="lg:hidden w-full py-3.5 rounded-lg bg-white hover:bg-[#FAF7F2] border border-[#C9A84C]/70 text-[#5A4636] text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2 shadow-2xs transition-colors"
                   >
-                    <span>Save Draft</span>
+                    <Smartphone className="w-4 h-4 text-[#C9A84C]" />
+                    <span>Preview Card</span>
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 w-full py-3.5 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+                    className="w-full py-3.5 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
                   >
                     {!editingCardId && <CreditCard className="w-4 h-4" />}
                     <span>
@@ -2862,7 +2887,7 @@ export default function DashboardPage() {
                 </div>
                 {!editingCardId && (
                   <p className="text-[11px] text-center text-[#8B7355]">
-                    Complete ₹99 Razorpay payment (or apply a coupon code) to create &amp; publish your 30-day card.
+                    Your progress auto-saves — if you go back, you&apos;ll continue from where you left. Complete ₹99 payment (or apply a coupon) to publish your 30-day card.
                   </p>
                 )}
               </div>
