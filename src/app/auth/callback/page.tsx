@@ -23,10 +23,15 @@ function AuthCallbackHandler() {
         return;
       }
 
-      const errorDesc =
-        searchParams.get('error_description') || searchParams.get('error');
-      if (errorDesc) {
-        if (active) setErrorMsg(errorDesc);
+      const rawError = searchParams.get('error');
+      if (rawError || searchParams.get('error_description')) {
+        if (active) {
+          setErrorMsg(
+            rawError === 'access_denied'
+              ? 'Google sign-in was cancelled. Please try signing in again.'
+              : 'Authentication could not be completed. Please try signing in again.'
+          );
+        }
         return;
       }
 

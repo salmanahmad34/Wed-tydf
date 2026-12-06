@@ -226,6 +226,8 @@ export default function InvitationEditorPage() {
           <Link
             href={`/invite/${invitation.slug}`}
             target="_blank"
+            rel="noopener noreferrer"
+            prefetch={false}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 text-xs font-medium shadow-xs transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5 text-[#C5A059]" />

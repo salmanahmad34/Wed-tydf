@@ -123,37 +123,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Order has been refunded' }, { status: 409 });
     }
 
-    // Idempotent fast-path if already settled (do NOT re-extend expires_at or call Razorpay)
+    // Idempotent fast-path if already settled (do NOT re-extend expires_at, call Razorpay, or mint extra cards)
     if (existingOrder.status === 'paid') {
       let existingCard = null;
-      let resolvedCardId = existingOrder.card_id || null;
+      const resolvedCardId = existingOrder.card_id || null;
 
-      // Handle webhook-first settlement in create_new mode where card_id is still null
-      if (!resolvedCardId && cardPayload) {
-        const candidateCard = await createPaidCardInDb(supabaseAdmin, cardPayload, authUser.id);
-        const { data: linkedOrder } = await supabaseAdmin
-          .from('ev_orders')
-          .update({ card_id: candidateCard.id })
-          .eq('id', existingOrder.id)
-          .is('card_id', null)
-          .select('id, card_id')
-          .maybeSingle();
-
-        if (linkedOrder) {
-          existingCard = candidateCard;
-          resolvedCardId = candidateCard.id;
-        } else {
-          await supabaseAdmin.from('ev_cards').delete().eq('id', candidateCard.id);
-          const { data: refreshedOrder } = await supabaseAdmin
-            .from('ev_orders')
-            .select('card_id')
-            .eq('id', existingOrder.id)
-            .maybeSingle();
-          resolvedCardId = refreshedOrder?.card_id || null;
-        }
-      }
-
-      if (!existingCard && resolvedCardId) {
+      if (resolvedCardId) {
         const { data: cardRow } = await supabaseAdmin
           .from('ev_cards')
           .select('*')
@@ -172,6 +147,13 @@ export async function POST(req: NextRequest) {
         card_id: resolvedCardId,
         card: existingCard,
       });
+    }
+
+    if (!existingOrder.card_id && !cardPayload) {
+      return NextResponse.json(
+        { error: 'Missing card_payload for new card creation order' },
+        { status: 400 }
+      );
     }
 
     const keyId = (
@@ -298,12 +280,22 @@ export async function POST(req: NextRequest) {
     let createdCard = null;
 
     if (!targetCardId && cardPayload) {
-      createdCard = await createPaidCardInDb(supabaseAdmin, cardPayload, authUser.id);
-      targetCardId = createdCard.id;
-      await supabaseAdmin
-        .from('ev_orders')
-        .update({ card_id: targetCardId })
-        .eq('id', claimedOrder.id);
+      try {
+        createdCard = await createPaidCardInDb(supabaseAdmin, cardPayload, authUser.id);
+        targetCardId = createdCard.id;
+        await supabaseAdmin
+          .from('ev_orders')
+          .update({ card_id: targetCardId })
+          .eq('id', claimedOrder.id);
+      } catch (insertErr) {
+        await supabaseAdmin
+          .from('ev_orders')
+          .update({ status: 'pending' })
+          .eq('id', claimedOrder.id)
+          .eq('status', 'paid')
+          .is('card_id', null);
+        throw insertErr;
+      }
     } else if (targetCardId) {
       const freshExpiresAt = new Date(
         Date.now() + CARD_VALIDITY_DAYS * 24 * 60 * 60 * 1000

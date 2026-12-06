@@ -1052,6 +1052,8 @@ export default function DashboardPage() {
                             cardGuests[0] ? `?guest=${cardGuests[0].unique_token}` : ''
                           }`}
                           target="_blank"
+                          rel="noopener noreferrer"
+                          prefetch={false}
                           className="px-3.5 py-2 rounded-md bg-white hover:bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                         >
                           <ExternalLink className="w-3.5 h-3.5 text-[#8B7355]" />
@@ -1336,6 +1338,8 @@ export default function DashboardPage() {
                             <Link
                               href={`/invite/${guestCard.slug}?guest=${guest.unique_token}`}
                               target="_blank"
+                              rel="noopener noreferrer"
+                              prefetch={false}
                               className="text-sm font-semibold text-neutral-900 hover:underline inline-flex items-center gap-1"
                             >
                               <span>{guest.guest_name}</span>

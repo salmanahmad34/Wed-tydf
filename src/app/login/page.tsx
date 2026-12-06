@@ -28,6 +28,19 @@ function sanitizeNext(raw: string | null): string {
   return sanitizeNextPath(raw, '/dashboard');
 }
 
+const SAFE_AUTH_ERROR_MAP: Record<string, string> = {
+  access_denied: 'Sign-in was cancelled or denied. Please try again.',
+  session_expired: 'Your session expired. Please sign in again.',
+  unauthorized: 'Please sign in to access your dashboard.',
+  oauth_failed: 'Google sign-in could not be completed. Please try again.',
+};
+
+function mapSafeAuthError(raw: string | null): string | null {
+  if (!raw) return null;
+  const key = raw.trim().toLowerCase();
+  return SAFE_AUTH_ERROR_MAP[key] || 'Authentication could not be completed. Please sign in again.';
+}
+
 // =========================================================================
 // PER-USER DAILY OTP RATE LIMITER (Protects Gmail SMTP Quota)
 // =========================================================================
@@ -90,7 +103,7 @@ function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = sanitizeNext(searchParams.get('next'));
-  const authErrorParam = searchParams.get('error');
+  const authErrorParam = mapSafeAuthError(searchParams.get('error'));
   const initialModeParam = searchParams.get('mode');
   const shouldStartSignup =
     initialModeParam === 'signup' || nextPath.includes('new=true');
@@ -99,7 +112,7 @@ function LoginFormContent() {
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(
     shouldStartSignup ? 'signup' : 'signin'
   );
-  const [isAndroidInAppBrowser, setIsAndroidInAppBrowser] = useState(false);
+  const [chromeIntentUrl, setChromeIntentUrl] = useState<string | null>(null);
   // Signup step: 'form' | 'otp'
   const [signupStep, setSignupStep] = useState<'form' | 'otp'>('form');
   // Forgot password step: 'email' | 'otp' | 'new_password'
@@ -130,10 +143,21 @@ function LoginFormContent() {
 
   // Automatically redirect if user already has an active verified Supabase session
   useEffect(() => {
-    if (typeof navigator !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof navigator !== 'undefined') {
       const ua = navigator.userAgent || '';
       if (/Android/i.test(ua) && /(FBAN|FBAV|Instagram)/i.test(ua)) {
-        setIsAndroidInAppBrowser(true);
+        const cleanQuery = new URLSearchParams();
+        if (mode === 'signup') cleanQuery.set('mode', 'signup');
+        if (nextPath !== '/dashboard') cleanQuery.set('next', nextPath);
+        const qs = cleanQuery.toString();
+        const safeHost = /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(window.location.host)
+          ? window.location.host
+          : 'eternal-vowz.onrender.com';
+        setChromeIntentUrl(
+          `intent://${safeHost}/login${qs ? `?${qs}` : ''}#Intent;scheme=https;package=com.android.chrome;end`
+        );
+      } else {
+        setChromeIntentUrl(null);
       }
     }
     let active = true;
@@ -148,7 +172,7 @@ function LoginFormContent() {
     return () => {
       active = false;
     };
-  }, [router, nextPath]);
+  }, [router, nextPath, mode]);
 
   // Countdown timer for OTP resend
   useEffect(() => {
@@ -188,7 +212,13 @@ function LoginFormContent() {
     setErrorMsg(null);
     setSuccessMsg(null);
     setIsGoogleLoading(true);
-    trackMetaCompleteRegistration('google');
+    try {
+      if (typeof window !== 'undefined' && mode === 'signup') {
+        window.sessionStorage.setItem('ev_pending_oauth_signup', '1');
+      }
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
     const { error } = await DataService.signInWithGoogle(nextPath);
     if (error) {
       setIsGoogleLoading(false);
@@ -560,9 +590,9 @@ function LoginFormContent() {
             )}
           </button>
 
-          {isAndroidInAppBrowser && (
+          {chromeIntentUrl && (
             <a
-              href={`intent://${typeof window !== 'undefined' ? window.location.host + window.location.pathname + window.location.search : 'eternal-vowz.onrender.com/login'}#Intent;scheme=https;package=com.android.chrome;end`}
+              href={chromeIntentUrl}
               className="mt-2 block text-center text-[11px] font-medium text-[#9F7E28] hover:underline"
             >
               Opening from Instagram/Facebook? Tap here to open in Chrome for 1-tap Google Sign-In

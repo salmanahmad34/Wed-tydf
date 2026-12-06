@@ -170,6 +170,17 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      // In create_new mode (card_id is null), ev_orders does not hold card_payload.
+      // Defer status transition so verify-payment or check-order atomically settles & creates the card once.
+      if (!existingOrder.card_id) {
+        return NextResponse.json({
+          received: true,
+          deferred: true,
+          reason: 'awaiting_card_payload',
+          razorpay_order_id: razorpayOrderId,
+        });
+      }
+
       // Verify payment amount matches order amount
       const paidAmount =
         typeof paymentEntity?.amount === 'number'

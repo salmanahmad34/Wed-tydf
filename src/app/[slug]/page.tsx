@@ -64,6 +64,7 @@ function GuestInviteContent() {
         </p>
         <a
           href="/"
+          rel="noreferrer"
           className="px-6 py-2.5 rounded-full bg-stone-900 text-white font-sans text-xs font-semibold uppercase tracking-wider"
         >
           Return Home

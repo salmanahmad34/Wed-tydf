@@ -1,5 +1,5 @@
-export const META_PIXEL_ID =
-  process.env.NEXT_PUBLIC_META_PIXEL_ID || '1907168677361078';
+const rawPixelId = (process.env.NEXT_PUBLIC_META_PIXEL_ID || '1907168677361078').trim();
+export const META_PIXEL_ID = /^\d{10,20}$/.test(rawPixelId) ? rawPixelId : '';
 
 declare global {
   interface Window {
@@ -36,14 +36,21 @@ export function isMetaPixelAllowedPath(pathname: string): boolean {
   return false;
 }
 
+function canFireMetaEvent(): boolean {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function' || !META_PIXEL_ID) {
+    return false;
+  }
+  return isMetaPixelAllowedPath(window.location.pathname || '/');
+}
+
 export function trackMetaPageView(): void {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  window.fbq('track', 'PageView');
+  if (!canFireMetaEvent()) return;
+  window.fbq!('track', 'PageView');
 }
 
 export function trackMetaViewContent(contentName: string, themeId?: string): void {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  window.fbq('track', 'ViewContent', {
+  if (!canFireMetaEvent()) return;
+  window.fbq!('track', 'ViewContent', {
     content_name: contentName,
     content_ids: themeId ? [themeId] : undefined,
     content_type: 'product',
@@ -53,8 +60,8 @@ export function trackMetaViewContent(contentName: string, themeId?: string): voi
 }
 
 export function trackMetaCompleteRegistration(method: 'google' | 'email'): void {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  window.fbq('track', 'CompleteRegistration', {
+  if (!canFireMetaEvent()) return;
+  window.fbq!('track', 'CompleteRegistration', {
     content_name: `Host Account (${method})`,
     currency: 'INR',
     value: 99,
@@ -62,7 +69,7 @@ export function trackMetaCompleteRegistration(method: 'google' | 'email'): void 
 }
 
 export function trackMetaInitiateCheckout(amountInr: number, orderId?: string): void {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  if (!canFireMetaEvent()) return;
   const params = {
     value: Number(amountInr.toFixed(2)),
     currency: 'INR',
@@ -71,15 +78,14 @@ export function trackMetaInitiateCheckout(amountInr: number, orderId?: string): 
     num_items: 1,
   };
   if (orderId) {
-    window.fbq('track', 'InitiateCheckout', params, { eventID: `ic_${orderId}` });
+    window.fbq!('track', 'InitiateCheckout', params, { eventID: `ic_${orderId}` });
   } else {
-    window.fbq('track', 'InitiateCheckout', params);
+    window.fbq!('track', 'InitiateCheckout', params);
   }
 }
 
 export function trackMetaPurchase(amountInr: number, orderId?: string): void {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
-  if (!(amountInr > 0)) return;
+  if (!canFireMetaEvent() || !(amountInr > 0)) return;
   const params = {
     value: Number(amountInr.toFixed(2)),
     currency: 'INR',
@@ -88,8 +94,8 @@ export function trackMetaPurchase(amountInr: number, orderId?: string): void {
     num_items: 1,
   };
   if (orderId) {
-    window.fbq('track', 'Purchase', params, { eventID: orderId });
+    window.fbq!('track', 'Purchase', params, { eventID: orderId });
   } else {
-    window.fbq('track', 'Purchase', params);
+    window.fbq!('track', 'Purchase', params);
   }
 }
