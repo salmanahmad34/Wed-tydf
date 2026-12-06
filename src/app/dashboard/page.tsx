@@ -90,6 +90,9 @@ export default function DashboardPage() {
   const [showAllCardRsvps, setShowAllCardRsvps] = useState(false);
   const [laptopPhoneScale, setLaptopPhoneScale] = useState(1);
   const [savedDraftLabel, setSavedDraftLabel] = useState<string | null>(null);
+  const [cardToDelete, setCardToDelete] = useState<Invitation | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [isDeletingCard, setIsDeletingCard] = useState(false);
 
   // Detect an auto-saved in-progress card so the host can resume exactly where they left
   useEffect(() => {
@@ -434,9 +437,30 @@ export default function DashboardPage() {
     }
   };
 
+  const isCardActive = (c: Invitation) =>
+    Boolean(c.is_paid && c.is_published) &&
+    (c.expires_at ? new Date(c.expires_at).getTime() > Date.now() : true);
+
+  const requestDeleteCard = (card: Invitation) => {
+    setDeleteConfirmText('');
+    setCardToDelete(card);
+  };
+
   const handleDeleteCard = async (id: string) => {
-    await DataService.deleteInvitation(id);
-    await loadData();
+    setIsDeletingCard(true);
+    try {
+      await DataService.deleteInvitation(id);
+      await loadData();
+      setCardToDelete(null);
+      setDeleteConfirmText('');
+      setSaveToast('Card deleted.');
+      setTimeout(() => setSaveToast(null), 2500);
+    } catch (err: any) {
+      setSaveToast(err?.message || 'Could not delete card. Please try again.');
+      setTimeout(() => setSaveToast(null), 3000);
+    } finally {
+      setIsDeletingCard(false);
+    }
   };
 
   const displayedGuests = showAllCardRsvps
@@ -1167,7 +1191,7 @@ export default function DashboardPage() {
 
                         <button
                           type="button"
-                          onClick={() => handleDeleteCard(card.id)}
+                          onClick={() => requestDeleteCard(card)}
                           className="p-2 rounded-md hover:bg-rose-50 text-[#A5947E] hover:text-rose-600 transition-colors cursor-pointer"
                           title="Delete Card"
                         >
@@ -3069,6 +3093,94 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+      {/* Delete Card Confirmation (extra-strict for active paid cards) */}
+      {cardToDelete && (() => {
+        const active = isCardActive(cardToDelete);
+        const daysLeft = cardToDelete.expires_at
+          ? Math.max(0, Math.ceil((new Date(cardToDelete.expires_at).getTime() - Date.now()) / 86400000))
+          : 0;
+        const needsTyping = active;
+        const canDelete = !needsTyping || deleteConfirmText.trim().toUpperCase() === 'DELETE';
+        const names = `${cardToDelete.design_config.couple_names.partner1 || ''} & ${cardToDelete.design_config.couple_names.partner2 || ''}`.trim();
+        return (
+          <div
+            className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4"
+            onClick={() => {
+              if (!isDeletingCard) setCardToDelete(null);
+            }}
+          >
+            <div
+              className="bg-white rounded-2xl max-w-md w-full p-6 border border-rose-200 shadow-2xl space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-semibold text-neutral-900">
+                    {active ? 'Delete this ACTIVE card?' : 'Delete this card?'}
+                  </h3>
+                  <p className="text-sm text-neutral-600 mt-0.5 truncate">{names || cardToDelete.title}</p>
+                </div>
+              </div>
+
+              {active ? (
+                <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-900 space-y-1.5 leading-relaxed">
+                  <p className="font-semibold">Ye card abhi live hai ({daysLeft} din baaki).</p>
+                  <p>
+                    Delete karte hi invitation link turant band ho jayega, saare guest links aur RSVPs
+                    hamesha ke liye hat jayenge, aur ₹99 payment wapas nahi milega. Ye undo nahi ho sakta.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Card aur uske saare guests/RSVPs hamesha ke liye delete ho jayenge. Ye undo nahi ho sakta.
+                </p>
+              )}
+
+              {needsTyping && (
+                <div>
+                  <label className="block text-xs font-medium text-neutral-700 mb-1">
+                    Confirm karne ke liye <span className="font-bold text-rose-700">DELETE</span> type karein
+                  </label>
+                  <input
+                    type="text"
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    autoFocus
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    placeholder="DELETE"
+                    className="w-full px-3 py-2.5 rounded-lg border border-neutral-300 focus:outline-none focus:border-rose-500 text-sm"
+                  />
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={isDeletingCard}
+                  onClick={() => setCardToDelete(null)}
+                  className="px-4 py-2.5 rounded-lg bg-white border border-neutral-300 text-neutral-800 text-xs font-semibold cursor-pointer"
+                >
+                  Cancel, Keep Card
+                </button>
+                <button
+                  type="button"
+                  disabled={!canDelete || isDeletingCard}
+                  onClick={() => handleDeleteCard(cardToDelete.id)}
+                  className="px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{isDeletingCard ? 'Deleting...' : 'Yes, Delete Forever'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Razorpay + Coupon Checkout Modal */}
       <RazorpayCheckoutModal
         card={checkoutCard}
