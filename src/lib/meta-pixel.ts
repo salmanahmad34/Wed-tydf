@@ -41,6 +41,26 @@ export function trackMetaPageView(): void {
   window.fbq('track', 'PageView');
 }
 
+export function trackMetaViewContent(contentName: string, themeId?: string): void {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  window.fbq('track', 'ViewContent', {
+    content_name: contentName,
+    content_ids: themeId ? [themeId] : undefined,
+    content_type: 'product',
+    value: 99,
+    currency: 'INR',
+  });
+}
+
+export function trackMetaCompleteRegistration(method: 'google' | 'email'): void {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  window.fbq('track', 'CompleteRegistration', {
+    content_name: `Host Account (${method})`,
+    currency: 'INR',
+    value: 99,
+  });
+}
+
 export function trackMetaInitiateCheckout(amountInr: number, orderId?: string): void {
   if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
   const params = {

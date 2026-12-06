@@ -1,10 +1,11 @@
 'use client';
 
 import React, { Suspense } from 'react';
+import Link from 'next/link';
 import { INITIAL_DEMO_INVITATION } from '@/lib/data-service';
 import { GuestWithRsvp } from '@/types/database';
 import EnvelopeExperience from '@/components/envelope/EnvelopeExperience';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function DemoPage() {
   const demoGuest: GuestWithRsvp = {
@@ -27,9 +28,34 @@ export default function DemoPage() {
         </div>
       }
     >
-      <main className="w-full h-[100dvh] overflow-hidden overscroll-none">
-        <EnvelopeExperience invitation={INITIAL_DEMO_INVITATION} guest={demoGuest} />
-      </main>
+      <div className="fixed inset-0 w-full h-[100dvh] flex flex-col bg-[#1A110B] overflow-hidden overscroll-none">
+        {/* Top Conversion Bar on /demo so sample viewers never hit a dead end */}
+        <div className="h-12 px-3 sm:px-5 bg-[#291418] border-b border-[#C9A84C]/35 flex items-center justify-between gap-2 shrink-0 z-[80]">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FAF7F2]/90 hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-[#C9A84C]" />
+            <span>Back</span>
+          </Link>
+
+          <Link
+            href="/login?mode=signup&next=%2Fdashboard%3Fnew%3Dtrue%26theme%3Dtuscan-sunset"
+            className="button-shine px-3.5 py-1.5 rounded-full bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm transition-colors"
+          >
+            <span>Create This Card &bull; ₹99</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <main className="w-full flex-1 min-h-0 overflow-hidden overscroll-none relative">
+          <EnvelopeExperience
+            invitation={INITIAL_DEMO_INVITATION}
+            guest={demoGuest}
+            isPreview={true}
+          />
+        </main>
+      </div>
     </Suspense>
   );
 }

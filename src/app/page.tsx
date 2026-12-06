@@ -4,15 +4,29 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import EnvelopeExperience from '@/components/envelope/EnvelopeExperience';
-import { INITIAL_DEMO_INVITATION } from '@/lib/data-service';
+import {
+  INITIAL_DEMO_INVITATION,
+  SECOND_DEMO_INVITATION,
+  THIRD_DEMO_INVITATION,
+  FOURTH_DEMO_INVITATION,
+  FIFTH_DEMO_INVITATION,
+  SIXTH_DEMO_INVITATION,
+  SEVENTH_DEMO_INVITATION,
+  EIGHTH_DEMO_INVITATION,
+  NINTH_DEMO_INVITATION,
+} from '@/lib/data-service';
+import { trackMetaViewContent } from '@/lib/meta-pixel';
+import { Invitation } from '@/types/database';
 import { WeddingNavbar, WeddingFooter } from '@/components/layout/WeddingSiteChrome';
 import { SITE_CONFIG } from '@/config/site';
 import { SHARED_FAQS } from '@/data/faqs';
 import {
   Check,
   X,
+  ArrowLeft,
   ArrowRight,
   RotateCcw,
+  Pointer,
   ExternalLink,
   Sliders,
   Crown,
@@ -239,9 +253,23 @@ const COMPARISON_ROWS = [
 
 const FAQ_ITEMS = SHARED_FAQS;
 
+const DEMO_INVITATIONS_BY_THEME: Record<string, Invitation> = {
+  'pearl-veil': FIFTH_DEMO_INVITATION,
+  'blush-floral': FOURTH_DEMO_INVITATION,
+  'tuscan-sunset': INITIAL_DEMO_INVITATION,
+  'royal-emerald': SECOND_DEMO_INVITATION,
+  'midnight-minimalist': THIRD_DEMO_INVITATION,
+  'kashmir-lotus': EIGHTH_DEMO_INVITATION,
+  'shahi-crimson': SEVENTH_DEMO_INVITATION,
+  'jodhpur-sapphire': SIXTH_DEMO_INVITATION,
+  'nawabi-zardozi': NINTH_DEMO_INVITATION,
+};
+
 export default function LandingPage() {
   const [replayTrigger, setReplayTrigger] = useState(0);
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(null);
+  const [sampleThemeId, setSampleThemeId] = useState<string | null>(null);
+  const [showStickyMobileBar, setShowStickyMobileBar] = useState(false);
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [activeCategory, setActiveCategory] = useState('All Designs');
 
@@ -251,6 +279,19 @@ export default function LandingPage() {
     }, 2600);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowStickyMobileBar(window.scrollY > 420);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const openSamplePreview = (themeId: string, label: string) => {
+    trackMetaViewContent(label, themeId);
+    setSampleThemeId(themeId);
+  };
 
   const previewGuest = {
     id: 'demo-preview',
@@ -316,7 +357,7 @@ export default function LandingPage() {
               <div className="space-y-2.5 sm:space-y-3 pt-0.5 sm:pt-1">
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-4">
                   <Link
-                    href="/login"
+                    href="/login?mode=signup&next=%2Fdashboard%3Fnew%3Dtrue"
                     className="button-shine px-3.5 py-3 sm:px-7 sm:py-4 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.18em] inline-flex items-center justify-center gap-1.5 sm:gap-2.5 transition-all shadow-[0_12px_28px_-8px_rgba(201,168,76,0.55)]"
                   >
                     <span className="sm:hidden">Create &bull; ₹99</span>
@@ -324,16 +365,15 @@ export default function LandingPage() {
                     <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                   </Link>
 
-                  <Link
-                    href="/invite/sophia-alexander?guest=vip-tariq-family"
-                    target="_blank"
-                    className="px-3 py-3 sm:px-6 sm:py-4 rounded-md bg-white hover:bg-[#F6EEDB] text-[#291418] border border-[#C9A84C]/60 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.16em] inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors shadow-2xs"
+                  <button
+                    type="button"
+                    onClick={() => openSamplePreview('tuscan-sunset', 'Tuscan Sunset Rose')}
+                    className="px-3 py-3 sm:px-6 sm:py-4 rounded-md bg-white hover:bg-[#F6EEDB] text-[#291418] border border-[#C9A84C]/60 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.16em] inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors shadow-2xs cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C9A84C] shrink-0" />
                     <span className="sm:hidden">Live Sample</span>
                     <span className="hidden sm:inline">View Live Sample</span>
-                    <ExternalLink className="hidden sm:inline w-3.5 h-3.5 text-[#8B7355] shrink-0" />
-                  </Link>
+                  </button>
                 </div>
 
                 <p className="sm:hidden text-[11px] text-[#8B7355] flex items-center gap-1.5 whitespace-nowrap">
@@ -358,11 +398,11 @@ export default function LandingPage() {
 
             {/* Right Column: Clean Tall Smartphone Mockup (Scroll-Friendly on Mobile + Flush 1:1 Fit) */}
             <div className="lg:col-span-6 flex flex-col items-center">
-              <div className="w-full max-w-[288px] sm:max-w-[368px] flex items-center justify-between px-3.5 sm:px-4 py-1.5 sm:py-2 mb-2.5 sm:mb-3 rounded-full bg-white/85 backdrop-blur-sm border border-[#E2D7BD] text-[11px] sm:text-xs text-[#8B7355]">
-                <span className="flex items-center gap-1.5 sm:gap-2 font-medium text-[#291418]">
-                  <span className="w-2 h-2 rounded-full bg-[#C9A84C] animate-pulse shrink-0" />
-                  <span className="sm:hidden">Tap Card to Open</span>
-                  <span className="hidden sm:inline">Live Interactive Card (Tap Anywhere)</span>
+              <div className="w-full max-w-[288px] sm:max-w-[368px] flex items-center justify-between px-3.5 sm:px-4 py-1.5 sm:py-2 mb-2.5 sm:mb-3 rounded-full bg-[#FFFDF8] border border-[#C9A84C]/65 shadow-2xs text-[11px] sm:text-xs text-[#8B7355]">
+                <span className="flex items-center gap-1.5 sm:gap-2 font-semibold text-[#291418]">
+                  <Pointer className="w-3.5 h-3.5 text-[#C9A84C] animate-bounce shrink-0" />
+                  <span className="sm:hidden">Tap Doors Below to Open Card</span>
+                  <span className="hidden sm:inline">Live Demo &mdash; Tap Doors Below to Open</span>
                 </span>
                 <button
                   type="button"
@@ -386,6 +426,9 @@ export default function LandingPage() {
                     isPreview={true}
                     allowPageScroll={true}
                     replayTrigger={replayTrigger}
+                    onAnimationComplete={() =>
+                      trackMetaViewContent('Hero Interactive Demo', 'tuscan-sunset')
+                    }
                   />
                 </div>
               </div>
@@ -491,11 +534,11 @@ export default function LandingPage() {
                 key={design.id}
                 className="rounded-xl sm:rounded-2xl bg-white border border-[#E2D7BD]/90 overflow-hidden flex flex-col justify-between editorial-card-shadow hover:-translate-y-1 hover:border-[#C9A84C] transition-all duration-300 group w-full"
               >
-                {/* 9:16 Portrait Artwork — Clickable to View Full Live Sample */}
-                <Link
-                  href={`/invite/${design.slug}${design.query}`}
-                  target="_blank"
-                  className="relative aspect-[9/16] w-full overflow-hidden bg-[#291418] block cursor-pointer"
+                {/* 9:16 Portrait Artwork — Opens Instant Live Sample Modal */}
+                <button
+                  type="button"
+                  onClick={() => openSamplePreview(design.id, design.name)}
+                  className="relative aspect-[9/16] w-full overflow-hidden bg-[#291418] block text-left cursor-pointer"
                 >
                   <img
                     src={design.heroImg}
@@ -526,7 +569,7 @@ export default function LandingPage() {
                       <span className="hidden sm:inline">Preview</span>
                     </span>
                   </div>
-                </Link>
+                </button>
 
                 {/* Clean White Footer Strip with Clear "Sample" & "Create @ ₹99" Buttons */}
                 <div className="p-2.5 sm:p-4 bg-white flex flex-col justify-between flex-1 space-y-2 sm:space-y-3.5">
@@ -540,19 +583,18 @@ export default function LandingPage() {
                   </div>
 
                   <div className="pt-1.5 sm:pt-2.5 border-t border-[#F2ECE1] space-y-1.5 sm:space-y-2">
-                    <Link
-                      href={`/invite/${design.slug}${design.query}`}
-                      target="_blank"
-                      className="w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-md bg-[#F6EEDB] hover:bg-[#EDE0C4] text-[#291418] border border-[#C9A84C]/60 text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors"
+                    <button
+                      type="button"
+                      onClick={() => openSamplePreview(design.id, design.name)}
+                      className="w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-md bg-[#F6EEDB] hover:bg-[#EDE0C4] text-[#291418] border border-[#C9A84C]/60 text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer"
                     >
                       <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#9F7E28] shrink-0" />
                       <span className="sm:hidden">Sample</span>
                       <span className="hidden sm:inline">View Live Sample</span>
-                      <ExternalLink className="hidden sm:inline w-3 h-3 text-[#8B7355]" />
-                    </Link>
+                    </button>
 
                     <Link
-                      href={`/login?next=${encodeURIComponent('/dashboard?new=true&theme=' + design.id)}`}
+                      href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + design.id)}`}
                       className="w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors shadow-2xs"
                     >
                       <span>Create @ ₹99</span>
@@ -658,7 +700,7 @@ export default function LandingPage() {
                 </p>
                 <div className="pt-0.5 sm:pt-1">
                   <Link
-                    href="/login"
+                    href="/login?mode=signup&next=%2Fdashboard%3Fnew%3Dtrue"
                     className="button-shine inline-flex items-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] transition-colors"
                   >
                     <span>Open Design Studio</span>
@@ -892,17 +934,16 @@ export default function LandingPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <Link
-                  href="/demo"
-                  target="_blank"
-                  className="px-4 py-2.5 rounded-md bg-white hover:bg-[#F6EEDB] text-[#291418] border border-[#C9A84C]/60 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                <button
+                  type="button"
+                  onClick={() => openSamplePreview('tuscan-sunset', 'Tuscan Sunset Rose')}
+                  className="px-4 py-2.5 rounded-md bg-white hover:bg-[#F6EEDB] text-[#291418] border border-[#C9A84C]/60 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5 text-[#C9A84C]" />
                   <span>View Live Sample</span>
-                  <ExternalLink className="w-3 h-3 text-[#8B7355]" />
-                </Link>
+                </button>
                 <Link
-                  href="/login"
+                  href="/login?mode=signup&next=%2Fdashboard%3Fnew%3Dtrue"
                   className="button-shine px-5 py-2.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
                 >
                   <span>Create Card @ ₹99</span>
@@ -1067,7 +1108,7 @@ export default function LandingPage() {
 
             <div className="pt-1.5 sm:pt-3 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4">
               <Link
-                href="/login"
+                href="/login?mode=signup&next=%2Fdashboard%3Fnew%3Dtrue"
                 className="px-6 sm:px-7 py-3 sm:py-3.5 rounded-md bg-[#FAF7F2] hover:bg-white text-[#291418] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all shadow-md"
               >
                 <span>Create Your Card &mdash; ₹99</span>
@@ -1084,6 +1125,72 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Instant Full-Screen Interactive Live Sample Modal (Zero Dead-End Tab Loss on Instagram/FB Ads) */}
+      <AnimatePresence>
+        {sampleThemeId && DEMO_INVITATIONS_BY_THEME[sampleThemeId] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[95] bg-[#160D0A]/92 backdrop-blur-xs flex flex-col overflow-hidden"
+          >
+            {/* Top Sticky Conversion Header */}
+            <div className="h-13 px-3 sm:px-6 py-2.5 bg-[#291418] border-b border-[#C9A84C]/40 flex items-center justify-between gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSampleThemeId(null)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FAF7F2] text-xs font-medium transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-[#C9A84C]" />
+                <span>Back</span>
+              </button>
+
+              <Link
+                href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + sampleThemeId)}`}
+                className="button-shine px-4 py-1.5 rounded-full bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md transition-colors"
+              >
+                <span>Use This Card &bull; ₹99</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* Centered Live 3D Card Viewport */}
+            <div className="flex-1 min-h-0 w-full flex justify-center overflow-hidden">
+              <div className="w-full max-w-[420px] h-full overflow-hidden relative shadow-2xl">
+                <EnvelopeExperience
+                  key={`sample-modal-${sampleThemeId}`}
+                  invitation={DEMO_INVITATIONS_BY_THEME[sampleThemeId]}
+                  guest={previewGuest}
+                  autoPlayAudio={true}
+                  isPreview={true}
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Sticky Bottom Conversion Bar (Appears after scrolling past Hero) */}
+      {showStickyMobileBar && !sampleThemeId && activeFaqIndex === null && (
+        <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E2D7BD] px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(41,20,24,0.1)]">
+          <div className="min-w-0">
+            <span className="text-xs font-bold text-[#291418] block leading-tight">
+              Flat ₹99 &bull; 9 Royal 3D Suites
+            </span>
+            <span className="text-[10px] text-[#8B7355] block truncate">
+              1-Tap Google Login &bull; Live WhatsApp RSVP
+            </span>
+          </div>
+          <Link
+            href="/login?mode=signup&next=%2Fdashboard%3Fnew%3Dtrue"
+            className="button-shine shrink-0 px-4 py-2.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm"
+          >
+            <span>Create Card</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
 
       <WeddingFooter />
     </div>

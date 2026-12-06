@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { DataService } from '@/lib/data-service';
+import { trackMetaCompleteRegistration } from '@/lib/meta-pixel';
 import { sanitizeNextPath } from '@/lib/security';
 import { WeddingNavbar, WeddingFooter } from '@/components/layout/WeddingSiteChrome';
 import { EternalLogoBadge } from '@/components/layout/EternalLoader';
@@ -90,9 +91,15 @@ function LoginFormContent() {
   const searchParams = useSearchParams();
   const nextPath = sanitizeNext(searchParams.get('next'));
   const authErrorParam = searchParams.get('error');
+  const initialModeParam = searchParams.get('mode');
+  const shouldStartSignup =
+    initialModeParam === 'signup' || nextPath.includes('new=true');
 
   // Mode: 'signin' | 'signup' | 'forgot'
-  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(
+    shouldStartSignup ? 'signup' : 'signin'
+  );
+  const [isAndroidInAppBrowser, setIsAndroidInAppBrowser] = useState(false);
   // Signup step: 'form' | 'otp'
   const [signupStep, setSignupStep] = useState<'form' | 'otp'>('form');
   // Forgot password step: 'email' | 'otp' | 'new_password'
@@ -123,6 +130,12 @@ function LoginFormContent() {
 
   // Automatically redirect if user already has an active verified Supabase session
   useEffect(() => {
+    if (typeof navigator !== 'undefined') {
+      const ua = navigator.userAgent || '';
+      if (/Android/i.test(ua) && /(FBAN|FBAV|Instagram)/i.test(ua)) {
+        setIsAndroidInAppBrowser(true);
+      }
+    }
     let active = true;
     DataService.getAuthenticatedHost().then((host) => {
       if (!active) return;
@@ -175,6 +188,7 @@ function LoginFormContent() {
     setErrorMsg(null);
     setSuccessMsg(null);
     setIsGoogleLoading(true);
+    trackMetaCompleteRegistration('google');
     const { error } = await DataService.signInWithGoogle(nextPath);
     if (error) {
       setIsGoogleLoading(false);
@@ -272,6 +286,7 @@ function LoginFormContent() {
       setSuccessMsg(`We sent a 6-digit verification code to ${cleanEmail}`);
       setTimeout(() => otpInputRef.current?.focus(), 150);
     } else if (user) {
+      trackMetaCompleteRegistration('email');
       setSuccessMsg('Account created! Opening your dashboard...');
       setTimeout(() => router.replace(nextPath), 300);
     }
@@ -297,6 +312,7 @@ function LoginFormContent() {
       return;
     }
 
+    trackMetaCompleteRegistration('email');
     setSuccessMsg('Account verified successfully! Opening your dashboard...');
     setTimeout(() => {
       router.replace(nextPath);
@@ -543,6 +559,15 @@ function LoginFormContent() {
               </>
             )}
           </button>
+
+          {isAndroidInAppBrowser && (
+            <a
+              href={`intent://${typeof window !== 'undefined' ? window.location.host + window.location.pathname + window.location.search : 'eternal-vowz.onrender.com/login'}#Intent;scheme=https;package=com.android.chrome;end`}
+              className="mt-2 block text-center text-[11px] font-medium text-[#9F7E28] hover:underline"
+            >
+              Opening from Instagram/Facebook? Tap here to open in Chrome for 1-tap Google Sign-In
+            </a>
+          )}
 
           <div className="relative my-4 flex items-center justify-center">
             <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-[#EFE7D8]" />

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { Pointer } from 'lucide-react';
 import FloatingParticles from './FloatingParticles';
 
 interface CinemaVideoRevealProps {
@@ -211,30 +212,88 @@ export default function CinemaVideoReveal({
         </div>
       )}
 
-      {/* Minimal Bottom Prompt ONLY — "Tap Anywhere to Enter" (dissolves cleanly on tap) */}
-      <motion.div
-        animate={
-          isPlaying
-            ? {
-                opacity: 0,
-                scale: 1.06,
-                filter: 'blur(6px)',
-                transition: { duration: 0.4, ease: 'easeIn' },
-              }
-            : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-        }
-        className="absolute inset-x-0 bottom-10 z-20 flex justify-center px-6 pointer-events-none"
-      >
+      {/* Prominent Center Pulsing Gold Seal + Tapping Hand for Home Preview so zero users miss it */}
+      {isPreview && (
         <motion.div
-          animate={{ opacity: [0.85, 1, 0.85], y: [0, -3, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="px-6 py-2.5 rounded-full bg-[#1C140E]/85 text-[#FFF6E0] border border-[#E5C17B]/60 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          animate={
+            isPlaying
+              ? {
+                  opacity: 0,
+                  scale: 1.15,
+                  filter: 'blur(6px)',
+                  transition: { duration: 0.32, ease: 'easeIn' },
+                }
+              : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+          }
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4 pointer-events-none"
         >
-          <span className="text-[10px] uppercase tracking-[0.24em] font-semibold">
-            Tap Anywhere to Enter
-          </span>
+          <div className="relative flex items-center justify-center">
+            {/* Outer Expanding Ripple Rings */}
+            <motion.span
+              animate={{ scale: [1, 1.65], opacity: [0.65, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+              className="absolute w-20 h-20 rounded-full border-2 border-[#F5D78E] bg-[#C9A84C]/25"
+            />
+            <motion.span
+              animate={{ scale: [1, 1.38], opacity: [0.55, 0] }}
+              transition={{ duration: 1.8, delay: 0.45, repeat: Infinity, ease: 'easeOut' }}
+              className="absolute w-20 h-20 rounded-full border border-[#FFF3D1]"
+            />
+
+            {/* Central Champagne Gold Tap Medallion */}
+            <motion.div
+              animate={{ scale: [1, 1.07, 1] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="relative w-16 h-16 rounded-full bg-gradient-to-br from-[#F6E2A6] via-[#C9A84C] to-[#9B7826] border-2 border-[#FFF8E6] shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center justify-center"
+            >
+              <motion.div
+                animate={{ y: [3, -3, 3], scale: [0.94, 1.08, 0.94] }}
+                transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <Pointer className="w-7 h-7 text-[#291418] stroke-[2.2] drop-shadow-xs" />
+              </motion.div>
+            </motion.div>
+          </div>
+
+          {/* High-Contrast Unmistakable Action Pill Directly Under Finger */}
+          <motion.div
+            animate={{ y: [0, -3, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            className="mt-3.5 px-4 py-2 rounded-full bg-[#18100C]/92 text-[#FFF8E7] border border-[#E5C17B] shadow-[0_10px_28px_rgba(0,0,0,0.65)] backdrop-blur-md text-center"
+          >
+            <span className="block text-[11px] uppercase tracking-[0.18em] font-bold text-[#F6DE9C]">
+              Tap Here to Open Card
+            </span>
+          </motion.div>
         </motion.div>
-      </motion.div>
+      )}
+
+      {/* Minimal Bottom Prompt ONLY on Live Standalone Cards — "Tap Anywhere to Enter" */}
+      {!isPreview && (
+        <motion.div
+          animate={
+            isPlaying
+              ? {
+                  opacity: 0,
+                  scale: 1.06,
+                  filter: 'blur(6px)',
+                  transition: { duration: 0.4, ease: 'easeIn' },
+                }
+              : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+          }
+          className="absolute inset-x-0 bottom-10 z-20 flex justify-center px-6 pointer-events-none"
+        >
+          <motion.div
+            animate={{ opacity: [0.85, 1, 0.85], y: [0, -3, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="px-6 py-2.5 rounded-full bg-[#1C140E]/85 text-[#FFF6E0] border border-[#E5C17B]/60 shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-md"
+          >
+            <span className="text-[10px] uppercase tracking-[0.24em] font-semibold">
+              Tap Anywhere to Enter
+            </span>
+          </motion.div>
+        </motion.div>
+      )}
     </div>
   );
 }
