@@ -34,8 +34,9 @@ export function EternalLogoBadge({
         className="w-[84%] h-[84%] rounded-full overflow-hidden shadow-xs flex items-center justify-center bg-[#FAF7F2]"
       >
         <img
-          src="/assets/logo-circle.png"
+          src="/assets/logo-badge.webp"
           alt="Eternal Vowz (E&V)"
+          decoding="async"
           className="w-full h-full object-cover rounded-full"
         />
       </motion.div>
@@ -73,7 +74,7 @@ export function EternalLoader({
           className="w-10 h-10 rounded-full overflow-hidden border-[1.5px] border-[#C9A84C] shadow-xs flex items-center justify-center bg-[#FAF7F2]"
         >
           <img
-            src="/assets/logo-circle.png"
+            src="/assets/logo-badge.webp"
             alt="Eternal Vowz (E&V)"
             className="w-full h-full object-cover rounded-full"
           />
@@ -125,7 +126,7 @@ export function InitialSplashOverlay() {
               className="w-10 h-10 rounded-full overflow-hidden border-[1.5px] border-[#C9A84C] shadow-xs flex items-center justify-center bg-[#FAF7F2]"
             >
               <img
-                src="/assets/logo-circle.png"
+                src="/assets/logo-badge.webp"
                 alt="Eternal Vowz (E&V)"
                 className="w-full h-full object-cover rounded-full"
               />

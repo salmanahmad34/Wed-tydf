@@ -874,6 +874,13 @@ export const DataService = {
   async getAuthenticatedHost(): Promise<HostUser | null> {
     if (!isSupabaseConfigured || !supabase) return null;
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session) {
+        if (typeof window !== 'undefined') {
+          window.localStorage.removeItem(STORAGE_KEY_USER);
+        }
+        return null;
+      }
       const { data, error } = await supabase.auth.getUser();
       if (error || !data?.user) {
         if (typeof window !== 'undefined') {
@@ -1108,7 +1115,8 @@ export const DataService = {
       return { error: 'Authentication service is not configured.' };
     }
     const safeNext = sanitizeNextPath(nextPath);
-    const origin = getCanonicalOrigin();
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : getCanonicalOrigin();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {

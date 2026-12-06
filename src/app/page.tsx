@@ -71,7 +71,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'layla-omar-veil',
     query: '',
     price: '₹99',
-    heroImg: '/assets/pearl-veil/hero-palace-corridor.jpg',
+    heroImg: '/assets/thumbs/pearl-veil.webp',
     shortDesc: 'Tap anywhere to glide through a floral marble lattice into a candlelit palace hall.',
   },
   {
@@ -83,7 +83,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'amira-rayyan-palace',
     query: '',
     price: '₹99',
-    heroImg: '/assets/shahi-gold/hero-mountain-pavilion.jpg',
+    heroImg: '/assets/thumbs/blush-floral.webp',
     shortDesc: 'Tap anywhere as gold dust & rose petals reveal a sunlit mountain pavilion.',
   },
   {
@@ -95,7 +95,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'sophia-alexander',
     query: '?guest=vip-tariq-family',
     price: '₹99',
-    heroImg: '/assets/tuscan-haveli/hero-haveli-courtyard.jpg',
+    heroImg: '/assets/thumbs/tuscan-sunset.webp',
     shortDesc: 'Tap anywhere as grand royal haveli doors swing open into a chandelier courtyard.',
   },
   {
@@ -107,7 +107,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'zoya-ayaan-nikah',
     query: '?guest=guest-zaid-khan',
     price: '₹99',
-    heroImg: '/assets/mughal-silk/hero-mughal-courtyard.jpg',
+    heroImg: '/assets/thumbs/royal-emerald.webp',
     shortDesc: 'Tap anywhere as gold-embroidered silk veils part to reveal a candlelit Mughal palace.',
   },
   {
@@ -119,7 +119,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'fatima-hamza-starlight',
     query: '',
     price: '₹99',
-    heroImg: '/assets/celestial-box/hero-celestial-stage.jpg',
+    heroImg: '/assets/thumbs/midnight-minimalist.webp',
     shortDesc: 'Tap anywhere as a wax-sealed emerald silk box opens into a mountaintop floral arch.',
   },
   {
@@ -131,7 +131,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'mir-weds-falak',
     query: '',
     price: '₹99',
-    heroImg: '/assets/kashmir-lotus/hero-kashmir-lotus.gif',
+    heroImg: '/assets/thumbs/kashmir-lotus.webp',
     shortDesc: 'Misty lavender silk veil opening into Dal Lake lotus blossoms and golden Chinar leaf filigree.',
   },
   {
@@ -143,7 +143,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'kabir-weds-roshni',
     query: '',
     price: '₹99',
-    heroImg: '/assets/shahi-crimson/hero-shahi-crimson.jpg',
+    heroImg: '/assets/thumbs/shahi-crimson.webp',
     shortDesc: 'Heritage deep crimson velvet Lifafa with 24K gold zari borders, rose petals & sitar melodies.',
   },
   {
@@ -155,7 +155,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'zayn-weds-anaya',
     query: '',
     price: '₹99',
-    heroImg: '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg',
+    heroImg: '/assets/thumbs/jodhpur-sapphire.webp',
     shortDesc: 'Royal sapphire velvet envelope opening into a 24K gold Jharokha archway with marigold garlands.',
   },
   {
@@ -167,7 +167,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'rayaan-weds-meher',
     query: '',
     price: '₹99',
-    heroImg: '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
+    heroImg: '/assets/thumbs/nawabi-zardozi.webp',
     shortDesc: 'Tap anywhere as a 24K gold zardozi blueprint materializes into a candlelit Lucknowi marble Baradari.',
   },
 ];
@@ -500,6 +500,8 @@ export default function LandingPage() {
                   <img
                     src={design.heroImg}
                     alt={design.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15 pointer-events-none" />

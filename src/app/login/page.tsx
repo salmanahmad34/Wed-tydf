@@ -111,6 +111,7 @@ function LoginFormContent() {
 
   const [checkingSession, setCheckingSession] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(authErrorParam);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -165,6 +166,20 @@ function LoginFormContent() {
     setConfirmPassword('');
     setErrorMsg(null);
     setSuccessMsg(null);
+  };
+
+  // =========================================================================
+  // 0. GOOGLE SIGN IN / SIGN UP (1-Tap OAuth PKCE via Supabase)
+  // =========================================================================
+  const handleGoogleSignIn = async () => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setIsGoogleLoading(true);
+    const { error } = await DataService.signInWithGoogle(nextPath);
+    if (error) {
+      setIsGoogleLoading(false);
+      setErrorMsg(error);
+    }
   };
 
   // =========================================================================
@@ -485,6 +500,56 @@ function LoginFormContent() {
         <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
           <span className="leading-tight">{successMsg}</span>
+        </div>
+      )}
+
+      {/* =========================================================================
+          GOOGLE 1-TAP OAUTH BUTTON (Shown on Sign In & Create Account Step 1)
+      ========================================================================= */}
+      {(mode === 'signin' || (mode === 'signup' && signupStep === 'form')) && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={isLoading || isGoogleLoading}
+            className="w-full py-3 px-4 rounded-xl bg-white hover:bg-[#FAF7F2] text-[#291418] border border-[#E2D7BD] hover:border-[#C9A84C] font-sans font-semibold text-sm shadow-2xs transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
+          >
+            {isGoogleLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 text-[#C9A84C] animate-spin" />
+                <span>Connecting to Google...</span>
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v2.98h3.86c2.26-2.09 3.56-5.17 3.56-8.8z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-2.98c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.27 14.31c-.24-.72-.38-1.49-.38-2.31s.14-1.59.38-2.31V6.6H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.4l3.98-3.09z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.6l3.98 3.09c.95-2.85 3.6-4.94 6.73-4.94z"
+                  />
+                </svg>
+                <span>Continue with Google</span>
+              </>
+            )}
+          </button>
+
+          <div className="relative my-4 flex items-center justify-center">
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-[#EFE7D8]" />
+            <span className="relative bg-white px-3 text-[11px] uppercase tracking-[0.16em] text-[#8B7355] font-medium">
+              or with email
+            </span>
+          </div>
         </div>
       )}
 

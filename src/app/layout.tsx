@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { InitialSplashOverlay } from '@/components/layout/EternalLoader';
 import { SafeAnalyticsScripts } from '@/components/layout/SafeAnalyticsScripts';
 import { SITE_CONFIG } from '@/config/site';
 import { SHARED_FAQS } from '@/data/faqs';
@@ -132,7 +131,6 @@ export default function RootLayout({
         <SafeAnalyticsScripts />
       </head>
       <body className="font-sans bg-[#FAF7F2] text-[#291418] antialiased selection:bg-[#C9A84C]/20 selection:text-[#291418]">
-        <InitialSplashOverlay />
         {children}
       </body>
     </html>

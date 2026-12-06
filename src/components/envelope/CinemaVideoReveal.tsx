@@ -39,6 +39,21 @@ export default function CinemaVideoReveal({
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const touchMovedRef = useRef(false);
+  const videoWarmRef = useRef(false);
+
+  const warmPreviewVideo = () => {
+    if (!isPreview || videoWarmRef.current) return;
+    const v = videoRef.current;
+    if (v) {
+      videoWarmRef.current = true;
+      v.preload = 'auto';
+      try {
+        v.load();
+      } catch {
+        // Ignore load error
+      }
+    }
+  };
 
   const isPlaying = stage === 'opening';
 
@@ -129,8 +144,10 @@ export default function CinemaVideoReveal({
   return (
     <div
       onClick={handleTapAnywhere}
+      onMouseEnter={warmPreviewVideo}
       onTouchStart={(e) => {
         if (!isPreview) return;
+        warmPreviewVideo();
         const t = e.touches[0];
         if (t) {
           touchStartPosRef.current = { x: t.clientX, y: t.clientY };
@@ -170,7 +187,7 @@ export default function CinemaVideoReveal({
           poster={posterSrc}
           muted
           playsInline
-          preload="auto"
+          preload={isPreview ? 'none' : 'auto'}
           controls={false}
           disablePictureInPicture
           disableRemotePlayback

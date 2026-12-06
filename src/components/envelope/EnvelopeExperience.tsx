@@ -651,7 +651,11 @@ export default function EnvelopeExperience({
               {isCinemaVideo && cinemaConfig ? (
                 <CinemaVideoReveal
                   videoSrc={cinemaConfig.videoSrc}
-                  posterSrc={cinemaConfig.posterSrc}
+                  posterSrc={
+                    isPreview && invitation.theme_id === 'tuscan-sunset'
+                      ? '/assets/thumbs/intro-haveli-poster.webp'
+                      : cinemaConfig.posterSrc
+                  }
                   heroImageSrc={heroImageSrc}
                   guestName={guest ? guest.guest_name : 'Honored Guest & Family'}
                   waxSealInitial={waxSealSymbol}
@@ -717,7 +721,9 @@ export default function EnvelopeExperience({
             STAGE 3: OPENED INVITATION SUITE
             (Pre-mounted directly beneath cinema video so dissolve is 100% seamless — zero black screen!)
         ===================================================================== */}
-        {(stage === 'opened' || isCinemaVideo || isFrostedBlur || isShahiFarmaan) && (
+        {(stage === 'opened' ||
+          (!isPreview && (isCinemaVideo || isFrostedBlur || isShahiFarmaan)) ||
+          (isPreview && stage === 'opening')) && (
           <motion.div
             key="opened-original-scroll"
             initial={
