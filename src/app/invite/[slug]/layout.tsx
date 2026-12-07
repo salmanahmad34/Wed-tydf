@@ -101,23 +101,22 @@ export async function generateMetadata({
   const partner1 = couple?.partner1?.trim() || 'Bride';
   const partner2 = couple?.partner2?.trim() || 'Groom';
   const coupleText = `${partner1} weds ${partner2}`;
-  const boyName = inv.design_config?.birthday_boy_name?.trim() || partner1 || 'Little Prince';
-  const ageLabel = inv.design_config?.birthday_age_label?.trim() || '1st Birthday';
+  const boyName = inv.design_config?.birthday_boy_name?.trim() || partner1 || 'Birthday Star';
 
   // Attractive title (no date in share preview)
   const title = isBirthday
-    ? `${boyName}'s ${ageLabel} Invitation | Eternal Vowz`
+    ? `Happy Birthday ${boyName}! | Eternal Vowz`
     : `Royal Wedding Invitation • ${coupleText} | Eternal Vowz`;
 
   const description = isBirthday
-    ? `You are warmly invited to celebrate the ${ageLabel} of our little prince ${boyName}! Tap to open the animated birthday invitation.`
+    ? `A special birthday surprise for ${boyName} — tap to blow out all the cake candles and unlock framed photo memories & wishes!`
     : `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
-  // Use dedicated lightweight 1200x630 modest animated couple illustration for Wedding, or Little Prince backdrop for Birthday
+  // Use dedicated lightweight 1200x630 modest animated couple illustration for Wedding, or Birthday Cake Surprise OG image for Birthday
   const rawImage =
     inv.design_config?.banner_image_url ||
     (isBirthday
-      ? '/assets/birthday-little-prince/hero-sky-prince.jpg'
+      ? '/assets/og-birthday-wishes.jpg'
       : '/assets/og-wedding-couple.jpg');
 
   const absoluteImageUrl = rawImage.startsWith('http')

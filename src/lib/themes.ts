@@ -1,6 +1,6 @@
 import { ThemeConfig, ThemeId } from "@/types/database";
 
-export const ORDERED_THEME_IDS: ThemeId[] = [
+export const WEDDING_THEME_IDS: ThemeId[] = [
   'pearl-veil',
   'blush-floral',
   'tuscan-sunset',
@@ -10,7 +10,15 @@ export const ORDERED_THEME_IDS: ThemeId[] = [
   'shahi-crimson',
   'jodhpur-sapphire',
   'nawabi-zardozi',
+];
+
+export const BIRTHDAY_THEME_IDS: ThemeId[] = [
   'birthday-little-prince',
+];
+
+export const ORDERED_THEME_IDS: ThemeId[] = [
+  ...WEDDING_THEME_IDS,
+  ...BIRTHDAY_THEME_IDS,
 ];
 
 export function isBirthdayTheme(themeId?: string | null): boolean {
@@ -285,32 +293,32 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
   },
   'birthday-little-prince': {
     id: 'birthday-little-prince',
-    name: 'Little Prince 1st Birthday',
-    subtitle: 'Sky-blue & royal gold animated 1st birthday invite with baby photos, pop-up wish card, custom music & RSVP',
-    heroImg: '/assets/birthday-little-prince/hero-sky-prince.jpg',
-    badge: '🎂 1st Birthday • ₹29',
-    previewColor: '#1B365D',
-    accentGold: '#E5B84B',
+    name: 'Birthday Gift & Cake Surprise',
+    subtitle: 'Animated gift card with party bunting, interactive birthday cake candles to blow out, 4–5 framed memory photos, wish letter & custom music',
+    heroImg: '/assets/birthday-gift/hero-gift-preview.webp',
+    badge: '🎂 Birthday Wishes • ₹29',
+    previewColor: '#FF7882',
+    accentGold: '#FF7882',
     colors: {
-      envelopeExterior: '#DCEEFF',
-      envelopeFlap: '#C7E2FF',
-      envelopeInterior: '#EEF6FF',
-      envelopeLiningPattern: 'linear-gradient(135deg, #EEF6FF 0%, #DCEEFF 55%, #FFF8E7 100%)',
-      waxSealBackground: '#1B365D',
-      waxSealColor: '#F5C451',
-      cardBackground: '#F5FAFF',
-      cardBorder: '#E5B84B',
-      cardHeaderColor: '#1B365D',
-      cardTextColor: '#1E293B',
-      accentGlow: 'rgba(229, 184, 75, 0.35)',
-      badgeBg: '#EBF5FF',
-      badgeText: '#1B365D',
+      envelopeExterior: '#FEECEA',
+      envelopeFlap: '#FFD6DC',
+      envelopeInterior: '#FFF8E4',
+      envelopeLiningPattern: 'linear-gradient(135deg, #FEECEA 0%, #FFE4E8 55%, #FFF8E4 100%)',
+      waxSealBackground: '#FF7882',
+      waxSealColor: '#FFFFFF',
+      cardBackground: '#FEECEA',
+      cardBorder: '#2A262B',
+      cardHeaderColor: '#2A262B',
+      cardTextColor: '#2A262B',
+      accentGlow: 'rgba(255, 120, 130, 0.35)',
+      badgeBg: '#FFF0F2',
+      badgeText: '#D93B4E',
     },
     typography: {
       headingFont: 'font-serif',
       bodyFont: 'font-sans',
     },
-    waxSealInitialDefault: '1st',
+    waxSealInitialDefault: '🎂',
   },
 };
 

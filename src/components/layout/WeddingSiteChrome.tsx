@@ -44,10 +44,13 @@ export function WeddingNavbar() {
           <Link href="/#how-it-works" className="hover:text-[#291418] transition-colors">
             How It Works
           </Link>
-          <Link href="/#designs" className="hover:text-[#291418] transition-colors inline-flex items-center gap-1.5">
-            <span>Card Themes</span>
-            <span className="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-bold uppercase leading-none">
-              NEW
+          <Link href="/#designs" className="hover:text-[#291418] transition-colors">
+            Wedding Cards
+          </Link>
+          <Link href="/#birthday" className="hover:text-[#291418] transition-colors inline-flex items-center gap-1.5">
+            <span>Birthday Wishes</span>
+            <span className="px-1.5 py-0.5 rounded bg-[#FF7882] text-white text-[9px] font-bold uppercase leading-none">
+              ₹29
             </span>
           </Link>
           <Link href="/guide" className="hover:text-[#291418] transition-colors">
@@ -119,7 +122,14 @@ export function WeddingNavbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="px-3.5 py-2.5 rounded-lg hover:bg-[#F2ECE1]"
             >
-              9 Curated Card Themes (₹99 / Card)
+              9 Wedding Invitations (₹99 / Card)
+            </Link>
+            <Link
+              href="/#birthday"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3.5 py-2.5 rounded-lg hover:bg-[#FFF0F2] text-[#C83E50] font-semibold"
+            >
+              🎂 Birthday Wishes Cards (₹29 / Card)
             </Link>
             <Link
               href="/#how-it-works"
