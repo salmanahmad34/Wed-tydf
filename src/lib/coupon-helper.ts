@@ -2,6 +2,22 @@ import { SupabaseClient } from '@supabase/supabase-js';
 
 export const BASE_CARD_PRICE_INR = 99;
 export const BASE_CARD_PRICE_PAISE = 9900;
+export const BIRTHDAY_CARD_PRICE_INR = 29;
+export const BIRTHDAY_CARD_PRICE_PAISE = 2900;
+
+export function isBirthdayThemeId(themeId?: string | null): boolean {
+  return typeof themeId === 'string' && themeId.startsWith('birthday-');
+}
+
+export function getBasePriceForTheme(themeId?: string | null): {
+  inr: number;
+  paise: number;
+} {
+  if (isBirthdayThemeId(themeId)) {
+    return { inr: BIRTHDAY_CARD_PRICE_INR, paise: BIRTHDAY_CARD_PRICE_PAISE };
+  }
+  return { inr: BASE_CARD_PRICE_INR, paise: BASE_CARD_PRICE_PAISE };
+}
 
 export const BUILT_IN_COUPONS: Record<
   string,
@@ -44,17 +60,19 @@ export interface CouponValidationResult {
 
 export async function validateCouponServer(
   supabaseAdmin: SupabaseClient,
-  rawCode: string
+  rawCode: string,
+  themeId?: string | null
 ): Promise<CouponValidationResult> {
   const code = rawCode.trim().toUpperCase();
+  const basePrice = getBasePriceForTheme(themeId);
   const baseFail: CouponValidationResult = {
     valid: false,
-    original_paise: BASE_CARD_PRICE_PAISE,
+    original_paise: basePrice.paise,
     discount_paise: 0,
-    final_paise: BASE_CARD_PRICE_PAISE,
-    original_inr: BASE_CARD_PRICE_INR,
+    final_paise: basePrice.paise,
+    original_inr: basePrice.inr,
     discount_inr: 0,
-    final_inr: BASE_CARD_PRICE_INR,
+    final_inr: basePrice.inr,
     is_free: false,
   };
 
@@ -107,17 +125,17 @@ export async function validateCouponServer(
   let discountPaise = 0;
   if (couponData.discount_type === 'percent') {
     const pct = Math.min(100, Math.max(1, Number(couponData.discount_value) || 0));
-    const discountInr = Math.round((BASE_CARD_PRICE_INR * pct) / 100);
-    discountPaise = Math.min(BASE_CARD_PRICE_PAISE, discountInr * 100);
+    const discountInr = Math.round((basePrice.inr * pct) / 100);
+    discountPaise = Math.min(basePrice.paise, discountInr * 100);
   } else {
     const flatInr = Math.max(1, Number(couponData.discount_value) || 0);
-    discountPaise = Math.min(BASE_CARD_PRICE_PAISE, flatInr * 100);
+    discountPaise = Math.min(basePrice.paise, flatInr * 100);
   }
 
-  let finalPaise = Math.max(0, BASE_CARD_PRICE_PAISE - discountPaise);
+  let finalPaise = Math.max(0, basePrice.paise - discountPaise);
   if (finalPaise > 0 && finalPaise < 100) {
     finalPaise = 100;
-    discountPaise = BASE_CARD_PRICE_PAISE - finalPaise;
+    discountPaise = basePrice.paise - finalPaise;
   }
 
   return {
@@ -125,10 +143,10 @@ export async function validateCouponServer(
     code: couponData.code,
     discount_type: couponData.discount_type,
     discount_value: couponData.discount_value,
-    original_paise: BASE_CARD_PRICE_PAISE,
+    original_paise: basePrice.paise,
     discount_paise: discountPaise,
     final_paise: finalPaise,
-    original_inr: BASE_CARD_PRICE_INR,
+    original_inr: basePrice.inr,
     discount_inr: Math.round(discountPaise / 100),
     final_inr: Math.round(finalPaise / 100),
     is_free: finalPaise === 0,

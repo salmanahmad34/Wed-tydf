@@ -10,7 +10,16 @@ export const ORDERED_THEME_IDS: ThemeId[] = [
   'shahi-crimson',
   'jodhpur-sapphire',
   'nawabi-zardozi',
+  'birthday-little-prince',
 ];
+
+export function isBirthdayTheme(themeId?: string | null): boolean {
+  return typeof themeId === 'string' && themeId.startsWith('birthday-');
+}
+
+export function getThemePriceInr(themeId?: string | null): number {
+  return isBirthdayTheme(themeId) ? 29 : 99;
+}
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
   'pearl-veil': {
@@ -273,6 +282,35 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       bodyFont: 'font-sans',
     },
     waxSealInitialDefault: 'R&M',
+  },
+  'birthday-little-prince': {
+    id: 'birthday-little-prince',
+    name: 'Little Prince 1st Birthday',
+    subtitle: 'Sky-blue & royal gold animated 1st birthday invite with baby photos, pop-up wish card, custom music & RSVP',
+    heroImg: '/assets/birthday-little-prince/hero-sky-prince.jpg',
+    badge: '🎂 1st Birthday • ₹29',
+    previewColor: '#1B365D',
+    accentGold: '#E5B84B',
+    colors: {
+      envelopeExterior: '#DCEEFF',
+      envelopeFlap: '#C7E2FF',
+      envelopeInterior: '#EEF6FF',
+      envelopeLiningPattern: 'linear-gradient(135deg, #EEF6FF 0%, #DCEEFF 55%, #FFF8E7 100%)',
+      waxSealBackground: '#1B365D',
+      waxSealColor: '#F5C451',
+      cardBackground: '#F5FAFF',
+      cardBorder: '#E5B84B',
+      cardHeaderColor: '#1B365D',
+      cardTextColor: '#1E293B',
+      accentGlow: 'rgba(229, 184, 75, 0.35)',
+      badgeBg: '#EBF5FF',
+      badgeText: '#1B365D',
+    },
+    typography: {
+      headingFont: 'font-serif',
+      bodyFont: 'font-sans',
+    },
+    waxSealInitialDefault: '1st',
   },
 };
 

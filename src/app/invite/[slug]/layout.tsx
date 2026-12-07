@@ -96,20 +96,29 @@ export async function generateMetadata({
     };
   }
 
+  const isBirthday = (inv.theme_id || '').startsWith('birthday-');
   const couple = inv.design_config?.couple_names;
   const partner1 = couple?.partner1?.trim() || 'Bride';
   const partner2 = couple?.partner2?.trim() || 'Groom';
   const coupleText = `${partner1} weds ${partner2}`;
+  const boyName = inv.design_config?.birthday_boy_name?.trim() || partner1 || 'Little Prince';
+  const ageLabel = inv.design_config?.birthday_age_label?.trim() || '1st Birthday';
 
-  // Attractive title with royal names (no date in share preview)
-  const title = `Royal Wedding Invitation • ${coupleText} | Eternal Vowz`;
+  // Attractive title (no date in share preview)
+  const title = isBirthday
+    ? `${boyName}'s ${ageLabel} Invitation | Eternal Vowz`
+    : `Royal Wedding Invitation • ${coupleText} | Eternal Vowz`;
 
-  const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
+  const description = isBirthday
+    ? `You are warmly invited to celebrate the ${ageLabel} of our little prince ${boyName}! Tap to open the animated birthday invitation.`
+    : `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
-  // Use dedicated lightweight 1200x630 modest animated couple illustration for WhatsApp share previews
+  // Use dedicated lightweight 1200x630 modest animated couple illustration for Wedding, or Little Prince backdrop for Birthday
   const rawImage =
     inv.design_config?.banner_image_url ||
-    '/assets/og-wedding-couple.jpg';
+    (isBirthday
+      ? '/assets/birthday-little-prince/hero-sky-prince.jpg'
+      : '/assets/og-wedding-couple.jpg');
 
   const absoluteImageUrl = rawImage.startsWith('http')
     ? rawImage

@@ -40,6 +40,17 @@ function sanitizeCardPayloadForDb(payload: CardCreatePayload): {
   if (typeof rawDesign.custom_music_url === 'string') {
     rawDesign.custom_music_url = safeAudioUrl(rawDesign.custom_music_url) || '';
   }
+  if (Array.isArray(rawDesign.birthday_photos)) {
+    rawDesign.birthday_photos = rawDesign.birthday_photos
+      .filter((p): p is string => typeof p === 'string')
+      .map((p) => p.trim())
+      .filter(
+        (p) =>
+          /^data:image\/(jpeg|jpg|png|webp);base64,[a-z0-9+/=]+$/i.test(p) ||
+          Boolean(safeExternalUrl(p))
+      )
+      .slice(0, 6);
+  }
 
   return {
     venueDetails: rawVenue,
@@ -64,15 +75,21 @@ export async function createPaidCardInDb(
   const { venueDetails, designConfig } = sanitizeCardPayloadForDb(payload);
   const typedDesign = designConfig as {
     couple_names?: { partner1?: string; partner2?: string };
+    birthday_boy_name?: string;
+    birthday_age_label?: string;
   };
+  const resolvedThemeId = sanitizeText(payload.theme_id, 64) || 'royal-emerald';
+  const isBirthday = resolvedThemeId.startsWith('birthday-');
   const p1 = sanitizeText(typedDesign?.couple_names?.partner1, 80) || 'Bride';
   const p2 = sanitizeText(typedDesign?.couple_names?.partner2, 80) || 'Groom';
+  const birthdayBoy = sanitizeText(typedDesign?.birthday_boy_name, 80) || p1 || 'Little Prince';
+  const ageLabel = sanitizeText(typedDesign?.birthday_age_label, 40) || '1st Birthday';
 
   const baseSlug =
-    (payload.slug || `${p1}-${p2}`)
+    (payload.slug || (isBirthday ? `${birthdayBoy}-1st-birthday` : `${p1}-${p2}`))
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'wedding-card';
+      .replace(/^-|-$/g, '') || (isBirthday ? 'birthday-card' : 'wedding-card');
 
   const suffix = crypto.randomBytes(3).toString('hex');
   const uniqueSlug = `${baseSlug.slice(0, 48)}-${suffix}`;
@@ -93,8 +110,10 @@ export async function createPaidCardInDb(
     id: cardId,
     user_id: ownerUserId || null,
     slug: uniqueSlug,
-    theme_id: sanitizeText(payload.theme_id, 64) || 'royal-emerald',
-    title: sanitizeText(payload.title, 160) || `Wedding of ${p1} & ${p2}`,
+    theme_id: resolvedThemeId,
+    title:
+      sanitizeText(payload.title, 160) ||
+      (isBirthday ? `${birthdayBoy}'s ${ageLabel}` : `Wedding of ${p1} & ${p2}`),
     event_date: eventDate,
     venue_details: venueDetails,
     design_config: designConfig,

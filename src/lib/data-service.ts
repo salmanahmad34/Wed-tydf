@@ -694,6 +694,73 @@ export const NINTH_DEMO_INVITATION: Invitation = {
   updated_at: new Date().toISOString(),
 };
 
+export const BIRTHDAY_DEMO_INVITATION: Invitation = {
+  id: 'b1b2b3b4-1111-4111-8111-111111111101',
+  slug: 'ayaan-1st-birthday',
+  theme_id: 'birthday-little-prince',
+  title: "Ayaan's 1st Birthday Celebration",
+  event_date: '2027-08-18T17:30:00Z',
+  venue_details: {
+    venue_name: 'The Royal Courtyard Banquet',
+    hall_name: 'Starlight Garden Hall',
+    address: '24 Park Avenue, Civil Lines, Lucknow, India',
+    city: 'Lucknow',
+    maps_url: 'https://maps.google.com/?q=Civil+Lines+Lucknow',
+    dress_code: 'Sky Blue, White & Champagne Gold',
+  },
+  design_config: {
+    card_category: 'birthday',
+    couple_names: {
+      partner1: 'Ayaan',
+      partner2: '1st Birthday',
+    },
+    birthday_boy_name: 'Ayaan',
+    birthday_age_label: '1st Birthday',
+    birthday_host_parents: 'Hosted with love by Mom & Dad',
+    birthday_wish_note:
+      'One whole year of tiny giggles, first steps, and endless blessings! Our little prince Ayaan is turning ONE, and our celebration would be incomplete without your love, duas, and warm smiles. Come join us for cake, games, and joyful memories!',
+    birthday_photos: [],
+    subtitle: 'OUR LITTLE PRINCE IS TURNING ONE',
+    story:
+      'Join us as we celebrate twelve magical months of laughter, tiny footsteps, and boundless joy.',
+    music_track: '',
+    custom_music_url: '',
+    wax_seal_initial: '1st',
+    accent_color: '#E5B84B',
+    font_style: 'cormorant',
+    show_timeline: true,
+    timeline: [
+      {
+        id: 'b1',
+        time: '17:30',
+        title: 'WELCOME & PHOTO BOOTH',
+        location: 'Starlight Garden',
+        description: 'Warm welcome, balloon fun & family portraits',
+      },
+      {
+        id: 'b2',
+        time: '19:00',
+        title: 'CAKE CUTTING & WISHES',
+        location: 'Main Royal Stage',
+        description: 'Blowing out the very first candle together',
+      },
+      {
+        id: 'b3',
+        time: '20:00',
+        title: 'DINNER & RETURN GIFTS',
+        location: 'Banquet Hall',
+        description: 'Delicious feast & sweet treats for little guests',
+      },
+    ],
+    show_rsvp: true,
+  },
+  is_published: true,
+  is_paid: true,
+  created_at: new Date().toISOString(),
+  expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
 // Initial demo guests
 const INITIAL_DEMO_GUESTS: GuestWithRsvp[] = [
   {
@@ -1289,12 +1356,20 @@ export const DataService = {
       SEVENTH_DEMO_INVITATION,
       EIGHTH_DEMO_INVITATION,
       NINTH_DEMO_INVITATION,
+      BIRTHDAY_DEMO_INVITATION,
     ];
     const found = demoSamples.find((inv) => inv.slug === slug);
     if (found) return found;
 
     // Couple-name friendly aliases (e.g. mir-falak, mir-weds-falak -> mir-falak-lotus)
     const normalized = slug.toLowerCase().replace(/_|\s+/g, '-');
+    if (
+      normalized === 'ayaan-1st-birthday' ||
+      normalized === 'little-prince-birthday' ||
+      normalized === 'birthday-little-prince'
+    ) {
+      return BIRTHDAY_DEMO_INVITATION;
+    }
     if (
       normalized === 'rayaan-meher' ||
       normalized === 'rayaan-weds-meher' ||

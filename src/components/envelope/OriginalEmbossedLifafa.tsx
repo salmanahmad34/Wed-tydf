@@ -30,7 +30,7 @@ interface LifafaPalette {
   sealText: string;
 }
 
-const LIFAFA_PALETTES: Record<ThemeId, LifafaPalette> = {
+const LIFAFA_PALETTES: Record<string, LifafaPalette> = {
   'tuscan-sunset': {
     baseBg: '#3D151B',
     flapTopBg: 'linear-gradient(180deg, #4D1B22 0%, #381217 100%)',

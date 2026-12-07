@@ -14,6 +14,7 @@ import {
   SEVENTH_DEMO_INVITATION,
   EIGHTH_DEMO_INVITATION,
   NINTH_DEMO_INVITATION,
+  BIRTHDAY_DEMO_INVITATION,
 } from '@/lib/data-service';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
 import { Invitation } from '@/types/database';
@@ -184,10 +185,23 @@ const SIGNATURE_CARD_DESIGNS = [
     heroImg: '/assets/thumbs/nawabi-zardozi.webp',
     shortDesc: 'Tap anywhere as a 24K gold zardozi blueprint materializes into a candlelit Lucknowi marble Baradari.',
   },
+  {
+    id: 'birthday-little-prince',
+    category: '1st Birthday Invite',
+    badge: '🎂 1st Birthday',
+    name: 'Little Prince 1st Birthday',
+    couple: "Ayaan's 1st Birthday",
+    slug: 'ayaan-1st-birthday',
+    query: '',
+    price: '₹29',
+    heroImg: '/assets/thumbs/birthday-little-prince.webp',
+    shortDesc: 'Sky-blue & royal gold animated 1st birthday invite with baby photo gallery, pop-up wish note, custom music & RSVP.',
+  },
 ];
 
 const FILTER_CATEGORIES = [
   'All Designs',
+  '1st Birthday Invite',
   '3D Cinema Reveal',
   '3D Gold Dust Reveal',
   '3D Haveli Courtyard',
@@ -263,6 +277,7 @@ const DEMO_INVITATIONS_BY_THEME: Record<string, Invitation> = {
   'shahi-crimson': SEVENTH_DEMO_INVITATION,
   'jodhpur-sapphire': SIXTH_DEMO_INVITATION,
   'nawabi-zardozi': NINTH_DEMO_INVITATION,
+  'birthday-little-prince': BIRTHDAY_DEMO_INVITATION,
 };
 
 export default function LandingPage() {
@@ -597,7 +612,7 @@ export default function LandingPage() {
                       href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + design.id)}`}
                       className="w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors shadow-2xs"
                     >
-                      <span>Create @ ₹99</span>
+                      <span>Create @ {design.price}</span>
                       <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                     </Link>
                   </div>
@@ -1150,7 +1165,9 @@ export default function LandingPage() {
                 href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + sampleThemeId)}`}
                 className="button-shine px-4 py-1.5 rounded-full bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md transition-colors"
               >
-                <span>Use This Card &bull; ₹99</span>
+                <span>
+                  Use This Card &bull; {sampleThemeId.startsWith('birthday-') ? '₹29' : '₹99'}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

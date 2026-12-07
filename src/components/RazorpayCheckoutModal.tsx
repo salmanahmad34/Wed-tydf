@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Invitation } from '@/types/database';
 import { DataService } from '@/lib/data-service';
+import { getThemePriceInr, isBirthdayTheme } from '@/lib/themes';
 import { trackMetaInitiateCheckout, trackMetaPurchase } from '@/lib/meta-pixel';
 import {
   X,
@@ -166,8 +167,11 @@ export default function RazorpayCheckoutModal({
   if (!card) return null;
 
   const isCreateNew = mode === 'create-new';
-  const coupleTitle = `${card.design_config.couple_names.partner1} & ${card.design_config.couple_names.partner2}`;
-  const baseInr = 99;
+  const isBirthday = isBirthdayTheme(card.theme_id);
+  const coupleTitle = isBirthday
+    ? `${card.design_config.birthday_boy_name || card.design_config.couple_names.partner1 || 'Little Prince'}'s ${card.design_config.birthday_age_label || '1st Birthday'}`
+    : `${card.design_config.couple_names.partner1} & ${card.design_config.couple_names.partner2}`;
+  const baseInr = getThemePriceInr(card.theme_id);
   const discountInr = appliedCoupon ? appliedCoupon.discount_inr : 0;
   const finalInr = appliedCoupon ? appliedCoupon.final_inr : baseInr;
   const isFree = appliedCoupon?.is_free === true;
@@ -196,7 +200,7 @@ export default function RazorpayCheckoutModal({
       const res = await fetch('/api/razorpay/validate-coupon', {
         method: 'POST',
         headers: await authHeaders(),
-        body: JSON.stringify({ code: trimmed }),
+        body: JSON.stringify({ code: trimmed, theme_id: card.theme_id }),
       });
       const data = await res.json();
       if (!res.ok || !data.valid) {
@@ -382,7 +386,7 @@ export default function RazorpayCheckoutModal({
         amount: Number(orderData.amount),
         currency: orderData.currency || 'INR',
         name: 'Eternal Vowz',
-        description: `${coupleTitle} - 30-Day Digital Wedding Card`,
+        description: `${coupleTitle} - 30-Day Digital ${isBirthday ? 'Birthday' : 'Wedding'} Card`,
         order_id: createdOrderId,
         ...(Object.keys(prefillObj).length > 0 ? { prefill: prefillObj } : {}),
         notes: {
