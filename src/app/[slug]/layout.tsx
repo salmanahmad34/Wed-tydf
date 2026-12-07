@@ -66,6 +66,25 @@ export async function generateMetadata({
         nocache: true,
         noarchive: true,
       },
+      openGraph: {
+        title: 'Royal Wedding Invitation | Eternal Vowz',
+        description: 'You are cordially invited to celebrate this sacred union. Tap to open your 3D digital invitation.',
+        images: [
+          {
+            url: `${baseUrl}/assets/og-wedding-couple.jpg`,
+            width: 1200,
+            height: 630,
+            type: 'image/jpeg',
+            alt: 'Royal Wedding Invitation • Eternal Vowz',
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Royal Wedding Invitation | Eternal Vowz',
+        description: 'You are cordially invited to celebrate this sacred union. Tap to open your 3D digital invitation.',
+        images: [`${baseUrl}/assets/og-wedding-couple.jpg`],
+      },
     };
   }
 
@@ -78,12 +97,13 @@ export async function generateMetadata({
 
   const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
-  const themeMeta = THEME_PREVIEW_MAP[inv.theme_id] || {
-    name: 'Royal Wedding Suite',
-    heroImg: '/assets/kashmir-lotus/hero-kashmir-lotus.jpg',
-  };
+  const rawImage =
+    inv.design_config?.banner_image_url ||
+    '/assets/og-wedding-couple.jpg';
 
-  const previewImage = `${baseUrl}${themeMeta.heroImg}`;
+  const previewImage = rawImage.startsWith('http')
+    ? rawImage
+    : `${baseUrl}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`;
 
   return {
     title,

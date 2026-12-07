@@ -77,7 +77,21 @@ export async function generateMetadata({
       openGraph: {
         title: 'Royal Wedding Invitation | Eternal Vowz',
         description: 'You are cordially invited to celebrate this sacred union. Tap to open your 3D digital invitation.',
-        images: [`${baseUrl}/assets/pearl-veil/hero-palace-corridor.jpg`],
+        images: [
+          {
+            url: `${baseUrl}/assets/og-wedding-couple.jpg`,
+            width: 1200,
+            height: 630,
+            type: 'image/jpeg',
+            alt: 'Royal Wedding Invitation • Eternal Vowz',
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Royal Wedding Invitation | Eternal Vowz',
+        description: 'You are cordially invited to celebrate this sacred union. Tap to open your 3D digital invitation.',
+        images: [`${baseUrl}/assets/og-wedding-couple.jpg`],
       },
     };
   }
@@ -92,12 +106,10 @@ export async function generateMetadata({
 
   const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
-  // Determine card hero image
-  const themeId = inv.theme_id || 'tuscan-sunset';
-  const themeMeta = THEME_PREVIEW_MAP[themeId] || THEME_PREVIEW_MAP['tuscan-sunset'];
+  // Use dedicated lightweight 1200x630 modest animated couple illustration for WhatsApp share previews
   const rawImage =
     inv.design_config?.banner_image_url ||
-    themeMeta.heroImg;
+    '/assets/og-wedding-couple.jpg';
 
   const absoluteImageUrl = rawImage.startsWith('http')
     ? rawImage
@@ -132,6 +144,7 @@ export async function generateMetadata({
           url: absoluteImageUrl,
           width: 1200,
           height: 630,
+          type: 'image/jpeg',
           alt: `Royal Wedding Invitation • ${coupleText}`,
         },
       ],

@@ -20,10 +20,11 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
     images: [
       {
-        url: `${SITE_CONFIG.url}/assets/logo-circle.png`,
-        width: 1024,
-        height: 1024,
-        alt: 'Eternal Vowz (E&V) Monogram Logo',
+        url: `${SITE_CONFIG.url}/assets/og-wedding-couple.jpg`,
+        width: 1200,
+        height: 630,
+        type: 'image/jpeg',
+        alt: 'Eternal Vowz — Royal 3D Digital Wedding Invitations',
       },
     ],
     locale: 'en_US',
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
     title: 'Eternal Vowz — Bespoke 3D Digital Wedding Invitations',
     description:
       'Create royal 3D Lifafa and 3D Shahi Palace Gate digital wedding invitations at just ₹99 per card.',
-    images: [`${SITE_CONFIG.url}/assets/logo-circle.png`],
+    images: [`${SITE_CONFIG.url}/assets/og-wedding-couple.jpg`],
   },
   icons: {
     icon: [

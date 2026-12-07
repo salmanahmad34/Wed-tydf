@@ -20,9 +20,10 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
     images: [
       {
-        url: `${SITE_CONFIG.url}/assets/tuscan-haveli/hero-haveli-courtyard.jpg`,
+        url: `${SITE_CONFIG.url}/assets/og-wedding-couple.jpg`,
         width: 1200,
         height: 630,
+        type: 'image/jpeg',
         alt: 'Eternal Vowz 3D Digital Wedding Card Demo',
       },
     ],
