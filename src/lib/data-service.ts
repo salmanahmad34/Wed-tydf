@@ -1269,6 +1269,8 @@ export const DataService = {
           .from('ev_cards')
           .select('*')
           .eq('slug', slug)
+          .eq('is_paid', true)
+          .eq('is_published', true)
           .maybeSingle();
         if (!error && data) return data as Invitation;
       } catch (e) {

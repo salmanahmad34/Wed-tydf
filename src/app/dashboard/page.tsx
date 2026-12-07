@@ -508,6 +508,13 @@ export default function DashboardPage() {
 
   const handleShareWhatsApp = (guest: GuestWithRsvp, card: Invitation | null = selectedInvitation) => {
     if (!card) return;
+    if (!isCardActive(card)) {
+      setSaveToast('Please complete ₹99 payment first to publish and share this card on WhatsApp.');
+      setTimeout(() => setSaveToast(null), 3500);
+      setCheckoutMode('pay-existing');
+      setCheckoutCard(card);
+      return;
+    }
     const url = getGuestInviteUrl(guest, card);
     const couple = `${card.design_config.couple_names.partner1} weds ${card.design_config.couple_names.partner2}`;
 
@@ -522,6 +529,13 @@ export default function DashboardPage() {
   };
 
   const handleShareCardDirectWhatsApp = (card: Invitation) => {
+    if (!isCardActive(card)) {
+      setSaveToast('Please complete ₹99 payment first to publish and share this card on WhatsApp.');
+      setTimeout(() => setSaveToast(null), 3500);
+      setCheckoutMode('pay-existing');
+      setCheckoutCard(card);
+      return;
+    }
     const cardGuests = allGuests.filter((g) => g.invitation_id === card.id);
     const firstGuest = cardGuests[0];
     const url = firstGuest ? getGuestInviteUrl(firstGuest, card) : getCardPublicUrl(card);
@@ -1103,18 +1117,33 @@ export default function DashboardPage() {
                         className="flex flex-wrap items-center gap-2 shrink-0"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <Link
-                          href={`/invite/${card.slug}${
-                            cardGuests[0] ? `?guest=${cardGuests[0].unique_token}` : ''
-                          }`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          prefetch={false}
-                          className="px-3.5 py-2 rounded-md bg-white hover:bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5 text-[#8B7355]" />
-                          <span>Preview</span>
-                        </Link>
+                        {isCardActive(card) ? (
+                          <Link
+                            href={`/invite/${card.slug}${
+                              cardGuests[0] ? `?guest=${cardGuests[0].unique_token}` : ''
+                            }`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            prefetch={false}
+                            className="px-3.5 py-2 rounded-md bg-white hover:bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 text-[#8B7355]" />
+                            <span>Preview</span>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleEditExistingCard(card);
+                              setShowMobilePreviewModal(true);
+                            }}
+                            className="px-3.5 py-2 rounded-md bg-white hover:bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                            title="Preview draft privately inside studio"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-[#8B7355]" />
+                            <span>Preview</span>
+                          </button>
+                        )}
 
                         <button
                           type="button"
@@ -1153,41 +1182,45 @@ export default function DashboardPage() {
                           </button>
                         )}
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedInvitation(card);
-                            const el = document.getElementById('rsvp-manager');
-                            if (el) el.scrollIntoView({ behavior: 'smooth' });
-                          }}
-                          className="px-4 py-2 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
-                        >
-                          <Settings className="w-3.5 h-3.5" />
-                          <span>{isSelected ? 'Managing RSVPs' : 'Manage'}</span>
-                        </button>
+                        {isCardActive(card) && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedInvitation(card);
+                                const el = document.getElementById('rsvp-manager');
+                                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className="px-4 py-2 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                            >
+                              <Settings className="w-3.5 h-3.5" />
+                              <span>{isSelected ? 'Managing RSVPs' : 'Manage'}</span>
+                            </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleShareCardDirectWhatsApp(card)}
-                          className="px-3.5 py-2 rounded-md bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
-                          title="Share Card on WhatsApp"
-                        >
-                          <Share2 className="w-3.5 h-3.5 fill-white" />
-                          <span>WhatsApp</span>
-                        </button>
+                            <button
+                              type="button"
+                              onClick={() => handleShareCardDirectWhatsApp(card)}
+                              className="px-3.5 py-2 rounded-md bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                              title="Share Card on WhatsApp"
+                            >
+                              <Share2 className="w-3.5 h-3.5 fill-white" />
+                              <span>WhatsApp</span>
+                            </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleCopyLink(getCardPublicUrl(card), card.id)}
-                          className="p-2 rounded-md border border-[#E2D7BD] bg-white hover:bg-[#FAF7F2] text-[#8B7355] hover:text-[#291418] transition-colors cursor-pointer"
-                          title="Copy Public Card Link"
-                        >
-                          {copiedId === card.id ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyLink(getCardPublicUrl(card), card.id)}
+                              className="p-2 rounded-md border border-[#E2D7BD] bg-white hover:bg-[#FAF7F2] text-[#8B7355] hover:text-[#291418] transition-colors cursor-pointer"
+                              title="Copy Public Card Link"
+                            >
+                              {copiedId === card.id ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </>
+                        )}
 
                         <button
                           type="button"

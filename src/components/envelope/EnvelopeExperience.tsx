@@ -449,12 +449,39 @@ export default function EnvelopeExperience({
     };
   }, [isPreview, isDarkPalace, isKashmirLotus]);
 
-  // 1-Month (30-Day) Card Expiry Calculation
+  // 1-Month (30-Day) Card Expiry & Payment Gate
   const createdMs = invitation.created_at ? new Date(invitation.created_at).getTime() : Date.now();
   const expiresMs = invitation.expires_at
     ? new Date(invitation.expires_at).getTime()
     : createdMs + 30 * 24 * 60 * 60 * 1000;
-  const isCardExpired = !isPreview && (expiresMs < Date.now() || invitation.is_published === false);
+  const isCardUnpaid = !isPreview && invitation.is_paid === false;
+  const isCardExpired =
+    !isPreview && !isCardUnpaid && (expiresMs < Date.now() || invitation.is_published === false);
+
+  if (isCardUnpaid) {
+    return (
+      <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center p-6 text-center">
+        <div className="max-w-md w-full rounded-3xl bg-white border border-[#E8DFD1] p-8 shadow-lg">
+          <div className="w-14 h-14 rounded-full bg-[#6E2E3A] text-[#E5C17B] font-serif font-bold text-sm flex items-center justify-center mx-auto mb-4 border border-[#D4AF37]">
+            E&amp;V
+          </div>
+          <h1 className="font-serif text-2xl font-semibold text-[#2C221E] mb-2">
+            Card Not Published Yet
+          </h1>
+          <p className="text-xs text-[#6E5D53] leading-relaxed mb-6">
+            This wedding invitation is currently an unpaid draft. Complete the <strong>₹99</strong> payment in your Host Dashboard to publish and share it on WhatsApp for 30 days.
+          </p>
+          <a
+            href="/dashboard"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#6E2E3A] text-white text-xs font-medium hover:bg-[#58222C] transition-colors"
+          >
+            Host Dashboard &bull; Pay ₹99 &amp; Publish
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   if (isCardExpired) {
     return (
