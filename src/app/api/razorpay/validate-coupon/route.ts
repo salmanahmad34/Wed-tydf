@@ -52,12 +52,6 @@ export async function POST(req: NextRequest) {
     }
 
     const code = typeof body?.code === 'string' ? body.code.trim() : '';
-    const themeId =
-      typeof body?.theme_id === 'string'
-        ? body.theme_id.trim()
-        : typeof body?.themeId === 'string'
-        ? body.themeId.trim()
-        : undefined;
     if (!code) {
       return NextResponse.json(
         { valid: false, error: 'Invalid or expired coupon code.' },
@@ -73,7 +67,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await validateCouponServer(supabaseAdmin, code, themeId);
+    const result = await validateCouponServer(supabaseAdmin, code);
     if (!result.valid) {
       return NextResponse.json(
         { ...result, error: 'Invalid or expired coupon code.' },

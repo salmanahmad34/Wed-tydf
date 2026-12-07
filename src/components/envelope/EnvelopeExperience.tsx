@@ -10,7 +10,6 @@ import RoyalPalaceGatesReveal from './RoyalPalaceGatesReveal';
 import FrostedBlurReveal from './FrostedBlurReveal';
 import ShahiFarmaanReveal from './ShahiFarmaanReveal';
 import CinemaVideoReveal from './CinemaVideoReveal';
-import BirthdayLittlePrinceExperience from '@/components/birthday/BirthdayLittlePrinceExperience';
 import FloatingParticles from './FloatingParticles';
 import ScratchCountdownBoxes from '../invitation/ScratchCountdownBoxes';
 import RsvpSection from '../invitation/RsvpSection';
@@ -124,21 +123,6 @@ export default function EnvelopeExperience({
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState({ days: 165, hours: 18, minutes: 14, seconds: 32 });
   const [isDateRevealed, setIsDateRevealed] = useState(false);
-
-  // Delegate Birthday themes cleanly to the dedicated BirthdayLittlePrinceExperience
-  if (invitation.theme_id?.startsWith('birthday-')) {
-    return (
-      <BirthdayLittlePrinceExperience
-        invitation={invitation}
-        guest={guest}
-        autoPlayAudio={autoPlayAudio}
-        isPreview={isPreview}
-        allowPageScroll={allowPageScroll}
-        replayTrigger={replayTrigger}
-        onAnimationComplete={onAnimationComplete}
-      />
-    );
-  }
 
   // Restore scratched/revealed date status from localStorage on real invite pages
   useEffect(() => {

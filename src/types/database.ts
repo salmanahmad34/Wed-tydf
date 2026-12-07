@@ -7,8 +7,7 @@ export type ThemeId =
   | 'jodhpur-sapphire'
   | 'shahi-crimson'
   | 'kashmir-lotus'
-  | 'nawabi-zardozi'
-  | 'birthday-little-prince';
+  | 'nawabi-zardozi';
 
 export type RsvpStatus = 'attending' | 'declined' | 'pending';
 
@@ -104,14 +103,6 @@ export interface DesignConfig {
 
   show_rsvp?: boolean;
   rsvp_config?: RsvpConfig;
-
-  // Birthday Invitation Fields (used when theme_id starts with 'birthday-')
-  card_category?: 'wedding' | 'birthday';
-  birthday_boy_name?: string;
-  birthday_age_label?: string;
-  birthday_wish_note?: string;
-  birthday_host_parents?: string;
-  birthday_photos?: string[];
 }
 
 export interface Invitation {

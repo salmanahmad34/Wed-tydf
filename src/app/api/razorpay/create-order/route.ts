@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import {
-  getBasePriceForTheme,
+  BASE_CARD_PRICE_PAISE,
   incrementCouponUsage,
   validateCouponServer,
 } from '@/lib/coupon-helper';
@@ -149,18 +149,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Resolve authoritative theme_id server-side so price (₹29 birthday vs ₹99 wedding) is never client-trusted
-    let resolvedThemeId: string | null = isCreateNew
-      ? typeof cardPayload?.theme_id === 'string'
-        ? cardPayload.theme_id.trim()
-        : null
-      : null;
-
     // If paying for an existing card, verify it exists, is owned by authUser, and isn't already active
     if (!isCreateNew) {
       const { data: card, error: cardError } = await supabaseAdmin
         .from('ev_cards')
-        .select('id, title, theme_id, is_paid, user_id, expires_at')
+        .select('id, title, is_paid, user_id, expires_at')
         .eq('id', rawCardId)
         .maybeSingle();
 
@@ -195,21 +188,15 @@ export async function POST(req: NextRequest) {
           { status: 409 }
         );
       }
-      resolvedThemeId = card.theme_id || null;
     }
 
     // Server-side coupon calculation (never trust client-submitted totals)
-    const basePrice = getBasePriceForTheme(resolvedThemeId);
-    let finalAmountPaise = basePrice.paise;
+    let finalAmountPaise = BASE_CARD_PRICE_PAISE;
     let discountPaise = 0;
     let appliedCouponCode: string | null = null;
 
     if (rawCouponCode) {
-      const couponResult = await validateCouponServer(
-        supabaseAdmin,
-        rawCouponCode,
-        resolvedThemeId
-      );
+      const couponResult = await validateCouponServer(supabaseAdmin, rawCouponCode);
       if (!couponResult.valid) {
         return NextResponse.json(
           { error: couponResult.error || 'Invalid coupon code' },
@@ -291,7 +278,7 @@ export async function POST(req: NextRequest) {
         freeUnlock: true,
         orderId: freeOrderId,
         amount: 0,
-        originalAmount: basePrice.paise,
+        originalAmount: BASE_CARD_PRICE_PAISE,
         discountPaise,
         couponCode: appliedCouponCode,
         currency: CURRENCY,
@@ -386,7 +373,7 @@ export async function POST(req: NextRequest) {
       keyId,
       orderId: rzpOrder.id,
       amount: rzpOrder.amount,
-      originalAmount: basePrice.paise,
+      originalAmount: BASE_CARD_PRICE_PAISE,
       discountPaise,
       couponCode: appliedCouponCode,
       currency: rzpOrder.currency,

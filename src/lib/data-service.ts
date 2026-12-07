@@ -694,56 +694,6 @@ export const NINTH_DEMO_INVITATION: Invitation = {
   updated_at: new Date().toISOString(),
 };
 
-export const BIRTHDAY_DEMO_INVITATION: Invitation = {
-  id: 'b1b2b3b4-1111-4111-8111-111111111101',
-  slug: 'ayaan-1st-birthday',
-  theme_id: 'birthday-little-prince',
-  title: 'Happy Birthday Little Ayaan',
-  event_date: '2027-08-18T12:00:00Z',
-  venue_details: {
-    venue_name: '',
-    hall_name: '',
-    address: '',
-    city: '',
-    maps_url: '',
-    dress_code: '',
-  },
-  design_config: {
-    card_category: 'birthday',
-    couple_names: {
-      partner1: 'Little Ayaan',
-      partner2: '1st Birthday',
-    },
-    birthday_boy_name: 'Little Ayaan',
-    birthday_age_label: '18 August • Turning 1!',
-    birthday_host_parents: 'With all our love — Mom, Dad & Family ♥',
-    birthday_wish_note:
-      'Happy Birthday to our sweetest sunshine, Ayaan! One magical year of tiny giggles, warm hugs, and endless blessings. May your life always sparkle with joy, health, laughter, and beautiful dreams. We love you so much! 🎂🎈✨',
-    birthday_photos: [
-      '/assets/birthday-gift/sample-1.webp',
-      '/assets/birthday-gift/sample-2.webp',
-      '/assets/birthday-gift/sample-3.webp',
-      '/assets/birthday-gift/sample-4.webp',
-      '/assets/birthday-gift/sample-5.webp',
-    ],
-    subtitle: 'BLOW ALL CANDLES FOR A SPECIAL PHOTO SURPRISE',
-    story: '',
-    music_track: '',
-    custom_music_url: '',
-    wax_seal_initial: '🎂',
-    accent_color: '#FF7882',
-    font_style: 'cormorant',
-    show_timeline: false,
-    timeline: [],
-    show_rsvp: false,
-  },
-  is_published: true,
-  is_paid: true,
-  created_at: new Date().toISOString(),
-  expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-  updated_at: new Date().toISOString(),
-};
-
 // Initial demo guests
 const INITIAL_DEMO_GUESTS: GuestWithRsvp[] = [
   {
@@ -1339,20 +1289,12 @@ export const DataService = {
       SEVENTH_DEMO_INVITATION,
       EIGHTH_DEMO_INVITATION,
       NINTH_DEMO_INVITATION,
-      BIRTHDAY_DEMO_INVITATION,
     ];
     const found = demoSamples.find((inv) => inv.slug === slug);
     if (found) return found;
 
     // Couple-name friendly aliases (e.g. mir-falak, mir-weds-falak -> mir-falak-lotus)
     const normalized = slug.toLowerCase().replace(/_|\s+/g, '-');
-    if (
-      normalized === 'ayaan-1st-birthday' ||
-      normalized === 'little-prince-birthday' ||
-      normalized === 'birthday-little-prince'
-    ) {
-      return BIRTHDAY_DEMO_INVITATION;
-    }
     if (
       normalized === 'rayaan-meher' ||
       normalized === 'rayaan-weds-meher' ||

@@ -96,28 +96,20 @@ export async function generateMetadata({
     };
   }
 
-  const isBirthday = (inv.theme_id || '').startsWith('birthday-');
   const couple = inv.design_config?.couple_names;
   const partner1 = couple?.partner1?.trim() || 'Bride';
   const partner2 = couple?.partner2?.trim() || 'Groom';
   const coupleText = `${partner1} weds ${partner2}`;
-  const boyName = inv.design_config?.birthday_boy_name?.trim() || partner1 || 'Birthday Star';
 
-  // Attractive title (no date in share preview)
-  const title = isBirthday
-    ? `Happy Birthday ${boyName}! | Eternal Vowz`
-    : `Royal Wedding Invitation • ${coupleText} | Eternal Vowz`;
+  // Attractive title with royal names (no date in share preview)
+  const title = `Royal Wedding Invitation • ${coupleText} | Eternal Vowz`;
 
-  const description = isBirthday
-    ? `A special birthday surprise for ${boyName} — tap to blow out all the cake candles and unlock framed photo memories & wishes!`
-    : `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
+  const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
-  // Use dedicated lightweight 1200x630 modest animated couple illustration for Wedding, or Birthday Cake Surprise OG image for Birthday
+  // Use dedicated lightweight 1200x630 modest animated couple illustration for WhatsApp share previews
   const rawImage =
     inv.design_config?.banner_image_url ||
-    (isBirthday
-      ? '/assets/og-birthday-wishes.jpg'
-      : '/assets/og-wedding-couple.jpg');
+    '/assets/og-wedding-couple.jpg';
 
   const absoluteImageUrl = rawImage.startsWith('http')
     ? rawImage

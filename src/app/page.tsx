@@ -14,7 +14,6 @@ import {
   SEVENTH_DEMO_INVITATION,
   EIGHTH_DEMO_INVITATION,
   NINTH_DEMO_INVITATION,
-  BIRTHDAY_DEMO_INVITATION,
 } from '@/lib/data-service';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
 import { Invitation } from '@/types/database';
@@ -187,20 +186,6 @@ const SIGNATURE_CARD_DESIGNS = [
   },
 ];
 
-const BIRTHDAY_CARD_DESIGNS = [
-  {
-    id: 'birthday-little-prince',
-    badge: '🎂 Cake Candle Reveal',
-    name: 'Birthday Gift & Cake Surprise',
-    person: 'Happy Birthday Little Ayaan',
-    slug: 'ayaan-1st-birthday',
-    price: '₹29',
-    heroImg: '/assets/thumbs/birthday-little-prince.webp',
-    shortDesc:
-      'Animated party bunting & birthday cake where blowing out all 5 candles unlocks 4–5 framed & decorated photos, wish letter & custom song.',
-  },
-];
-
 const FILTER_CATEGORIES = [
   'All Designs',
   '3D Cinema Reveal',
@@ -278,7 +263,6 @@ const DEMO_INVITATIONS_BY_THEME: Record<string, Invitation> = {
   'shahi-crimson': SEVENTH_DEMO_INVITATION,
   'jodhpur-sapphire': SIXTH_DEMO_INVITATION,
   'nawabi-zardozi': NINTH_DEMO_INVITATION,
-  'birthday-little-prince': BIRTHDAY_DEMO_INVITATION,
 };
 
 export default function LandingPage() {
@@ -613,118 +597,8 @@ export default function LandingPage() {
                       href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + design.id)}`}
                       className="w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors shadow-2xs"
                     >
-                      <span>Create @ {design.price}</span>
+                      <span>Create @ ₹99</span>
                       <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          3B. DEDICATED DIGITAL BIRTHDAY WISHES SECTION (#birthday — FLAT ₹29)
-      ========================================================================= */}
-      <section id="birthday" className="py-10 sm:py-20 border-b border-[#E2D7BD]/60 bg-[#FFFDF9]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mx-auto text-center mb-7 sm:mb-12 space-y-2.5 sm:space-y-3.5">
-            <span className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1 rounded-full bg-[#FFF0F2] border border-[#F5C2C7] text-[11px] sm:text-xs font-semibold text-[#C83E50]">
-              <span>🎂 Digital Birthday Wishes &bull; Flat ₹29</span>
-            </span>
-
-            <h2 className="font-serif text-[1.75rem] sm:text-4xl md:text-5xl font-normal text-[#291418] leading-tight">
-              Interactive Birthday Wishes Cards
-            </h2>
-
-            <p className="text-xs sm:text-base text-[#8B7355] max-w-xl mx-auto leading-relaxed">
-              Send a joyful animated birthday surprise on WhatsApp &mdash; blow out every candle on the cake to reveal 4&ndash;5 framed &amp; decorated photos, a heartfelt wish letter, and your custom song.
-            </p>
-          </div>
-
-          <div className="max-w-4xl mx-auto">
-            {BIRTHDAY_CARD_DESIGNS.map((bday) => (
-              <div
-                key={bday.id}
-                className="rounded-2xl sm:rounded-3xl bg-white border border-[#E2D7BD] p-4 sm:p-7 editorial-card-shadow grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-center"
-              >
-                {/* Left 9:16 Birthday Card Preview Thumbnail */}
-                <div className="md:col-span-5 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => openSamplePreview(bday.id, bday.name)}
-                    className="relative w-full max-w-[240px] sm:max-w-[265px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-[#2A262B]/15 shadow-lg group cursor-pointer block text-left bg-[#FEECEA]"
-                  >
-                    <img
-                      src={bday.heroImg}
-                      alt={bday.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
-                    />
-                    <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1">
-                      <span className="px-2.5 py-1 rounded-full bg-[#FF7882] text-white text-[10px] font-bold shadow-xs">
-                        {bday.badge}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#291418] text-[11px] font-bold border border-[#E2D7BD] shadow-xs">
-                        {bday.price}
-                      </span>
-                    </div>
-                  </button>
-                </div>
-
-                {/* Right Birthday Wishes Highlights & Actions */}
-                <div className="md:col-span-7 space-y-4 text-left">
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C9A84C] block">
-                      Birthday Wishes Special (No RSVP Needed)
-                    </span>
-                    <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#291418]">
-                      {bday.name}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#8B7355] leading-relaxed">
-                      {bday.shortDesc}
-                    </p>
-                  </div>
-
-                  <ul className="space-y-2 text-xs sm:text-sm text-[#5A4636]">
-                    <li className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-[#C9A84C] shrink-0 mt-0.5" />
-                      <span>
-                        <strong className="text-[#291418]">Blow Out Cake Candles:</strong> Interactive birthday cake where blowing out all 5 candles triggers confetti.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-[#C9A84C] shrink-0 mt-0.5" />
-                      <span>
-                        <strong className="text-[#291418]">4&ndash;5 Framed &amp; Decorated Photos:</strong> Birthday boy&apos;s photos unlock in festive polaroid frames with balloons &amp; garlands.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-[#C9A84C] shrink-0 mt-0.5" />
-                      <span>
-                        <strong className="text-[#291418]">Animated Wish Letter &amp; Custom Music:</strong> Add a typewriter birthday message &amp; favourite MP3 song &bull; Active 30 days for just <strong>₹29</strong>.
-                      </span>
-                    </li>
-                  </ul>
-
-                  <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
-                    <button
-                      type="button"
-                      onClick={() => openSamplePreview(bday.id, bday.name)}
-                      className="px-5 py-3 rounded-md bg-[#F6EEDB] hover:bg-[#EDE0C4] text-[#291418] border border-[#C9A84C]/60 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Eye className="w-4 h-4 text-[#9F7E28]" />
-                      <span>Try Live Birthday Sample</span>
-                    </button>
-
-                    <Link
-                      href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + bday.id)}`}
-                      className="button-shine px-6 py-3 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors shadow-xs"
-                    >
-                      <span>Create Birthday Card @ ₹29</span>
-                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>
@@ -1276,9 +1150,7 @@ export default function LandingPage() {
                 href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + sampleThemeId)}`}
                 className="button-shine px-4 py-1.5 rounded-full bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md transition-colors"
               >
-                <span>
-                  Use This Card &bull; {sampleThemeId.startsWith('birthday-') ? '₹29' : '₹99'}
-                </span>
+                <span>Use This Card &bull; ₹99</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -1289,7 +1161,7 @@ export default function LandingPage() {
                 <EnvelopeExperience
                   key={`sample-modal-${sampleThemeId}`}
                   invitation={DEMO_INVITATIONS_BY_THEME[sampleThemeId]}
-                  guest={sampleThemeId.startsWith('birthday-') ? null : previewGuest}
+                  guest={previewGuest}
                   autoPlayAudio={true}
                   isPreview={true}
                 />

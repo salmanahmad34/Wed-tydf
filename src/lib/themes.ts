@@ -1,6 +1,6 @@
 import { ThemeConfig, ThemeId } from "@/types/database";
 
-export const WEDDING_THEME_IDS: ThemeId[] = [
+export const ORDERED_THEME_IDS: ThemeId[] = [
   'pearl-veil',
   'blush-floral',
   'tuscan-sunset',
@@ -11,23 +11,6 @@ export const WEDDING_THEME_IDS: ThemeId[] = [
   'jodhpur-sapphire',
   'nawabi-zardozi',
 ];
-
-export const BIRTHDAY_THEME_IDS: ThemeId[] = [
-  'birthday-little-prince',
-];
-
-export const ORDERED_THEME_IDS: ThemeId[] = [
-  ...WEDDING_THEME_IDS,
-  ...BIRTHDAY_THEME_IDS,
-];
-
-export function isBirthdayTheme(themeId?: string | null): boolean {
-  return typeof themeId === 'string' && themeId.startsWith('birthday-');
-}
-
-export function getThemePriceInr(themeId?: string | null): number {
-  return isBirthdayTheme(themeId) ? 29 : 99;
-}
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
   'pearl-veil': {
@@ -290,35 +273,6 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       bodyFont: 'font-sans',
     },
     waxSealInitialDefault: 'R&M',
-  },
-  'birthday-little-prince': {
-    id: 'birthday-little-prince',
-    name: 'Birthday Gift & Cake Surprise',
-    subtitle: 'Animated gift card with party bunting, interactive birthday cake candles to blow out, 4–5 framed memory photos, wish letter & custom music',
-    heroImg: '/assets/birthday-gift/hero-gift-preview.webp',
-    badge: '🎂 Birthday Wishes • ₹29',
-    previewColor: '#FF7882',
-    accentGold: '#FF7882',
-    colors: {
-      envelopeExterior: '#FEECEA',
-      envelopeFlap: '#FFD6DC',
-      envelopeInterior: '#FFF8E4',
-      envelopeLiningPattern: 'linear-gradient(135deg, #FEECEA 0%, #FFE4E8 55%, #FFF8E4 100%)',
-      waxSealBackground: '#FF7882',
-      waxSealColor: '#FFFFFF',
-      cardBackground: '#FEECEA',
-      cardBorder: '#2A262B',
-      cardHeaderColor: '#2A262B',
-      cardTextColor: '#2A262B',
-      accentGlow: 'rgba(255, 120, 130, 0.35)',
-      badgeBg: '#FFF0F2',
-      badgeText: '#D93B4E',
-    },
-    typography: {
-      headingFont: 'font-serif',
-      bodyFont: 'font-sans',
-    },
-    waxSealInitialDefault: '🎂',
   },
 };
 

@@ -5,14 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Invitation, GuestWithRsvp, HostUser, ThemeId, TimelineItem, FaqItem, RsvpCustomField } from '@/types/database';
 import { DataService, INITIAL_DEMO_INVITATION, getCanonicalOrigin } from '@/lib/data-service';
-import {
-  THEMES,
-  ORDERED_THEME_IDS,
-  WEDDING_THEME_IDS,
-  BIRTHDAY_THEME_IDS,
-  isBirthdayTheme,
-  getThemePriceInr,
-} from '@/lib/themes';
+import { THEMES, ORDERED_THEME_IDS } from '@/lib/themes';
 import { luxuryAudio } from '@/lib/audio';
 import EnvelopeExperience from '@/components/envelope/EnvelopeExperience';
 import { EternalLogoBadge } from '@/components/layout/EternalLoader';
@@ -100,8 +93,6 @@ export default function DashboardPage() {
   const [cardToDelete, setCardToDelete] = useState<Invitation | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeletingCard, setIsDeletingCard] = useState(false);
-  const [showThemeChooser, setShowThemeChooser] = useState(false);
-  const [chooserFilter, setChooserFilter] = useState<'all' | 'wedding' | 'birthday'>('all');
 
   // Detect an auto-saved in-progress card so the host can resume exactly where they left
   useEffect(() => {
@@ -113,13 +104,10 @@ export default function DashboardPage() {
         return;
       }
       const parsed = JSON.parse(raw);
-      const bdayName = parsed?.design_config?.birthday_boy_name?.trim?.() || '';
       const p1 = parsed?.design_config?.couple_names?.partner1?.trim?.() || '';
       const p2 = parsed?.design_config?.couple_names?.partner2?.trim?.() || '';
       const hasVenue = Boolean(parsed?.venue_details?.venue_name?.trim?.());
-      if (isBirthdayTheme(parsed?.theme_id) && bdayName) {
-        setSavedDraftLabel(`🎂 ${bdayName} (Birthday Wishes)`);
-      } else if (p1 || p2 || hasVenue) {
+      if (p1 || p2 || hasVenue) {
         setSavedDraftLabel([p1, p2].filter(Boolean).join(' & ') || 'Your new card');
       } else {
         setSavedDraftLabel(null);
@@ -211,77 +199,6 @@ export default function DashboardPage() {
     });
   };
 
-  const compressBirthdayPhoto = (file: File): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 720;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            reject(new Error('Canvas unavailable'));
-            return;
-          }
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
-        };
-        img.onerror = () => reject(new Error('Invalid image file'));
-        img.src = String(reader.result || '');
-      };
-      reader.onerror = () => reject(new Error('Could not read file'));
-      reader.readAsDataURL(file);
-    });
-
-  const handleUploadBirthdayPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const existing = draftCard.design_config.birthday_photos || [];
-    const remainingSlots = Math.max(0, 6 - existing.length);
-    if (remainingSlots === 0) {
-      setSaveToast('Maximum 6 photos allowed per birthday card (1 cover + 5 framed photos).');
-      setTimeout(() => setSaveToast(null), 3000);
-      return;
-    }
-    try {
-      const compressed: string[] = [];
-      for (const file of files.slice(0, remainingSlots)) {
-        if (!file.type.startsWith('image/')) continue;
-        compressed.push(await compressBirthdayPhoto(file));
-      }
-      if (compressed.length > 0) {
-        setDraftCard({
-          ...draftCard,
-          design_config: {
-            ...draftCard.design_config,
-            birthday_photos: [...existing, ...compressed].slice(0, 6),
-          },
-        });
-        setSaveToast(`${compressed.length} photo(s) added to birthday card!`);
-        setTimeout(() => setSaveToast(null), 2500);
-      }
-    } catch {
-      setSaveToast('Could not process selected photo. Please try a JPG or PNG image.');
-      setTimeout(() => setSaveToast(null), 3000);
-    } finally {
-      e.target.value = '';
-    }
-  };
-
   const loadData = async () => {
     setLoading(true);
     const user = await DataService.getAuthenticatedHost();
@@ -299,8 +216,7 @@ export default function DashboardPage() {
     if (cards.length > 0) {
       const current =
         cards.find((c) => c.id === selectedInvitation?.id) ||
-        cards.find((c) => !isBirthdayTheme(c.theme_id) && guests.some((g) => g.invitation_id === c.id)) ||
-        cards.find((c) => !isBirthdayTheme(c.theme_id)) ||
+        cards.find((c) => guests.some((g) => g.invitation_id === c.id)) ||
         cards[0];
       setSelectedInvitation(current);
     } else {
@@ -324,13 +240,16 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const buildFreshDraftForTheme = (selectedTheme: ThemeId): Invitation => {
-    const isBday = isBirthdayTheme(selectedTheme);
-    return {
+  const handleStartCreateNewCard = (themeOverride?: ThemeId | React.MouseEvent | unknown) => {
+    const selectedTheme =
+      typeof themeOverride === 'string' && THEMES[themeOverride as ThemeId]
+        ? (themeOverride as ThemeId)
+        : 'pearl-veil';
+    const newBlankCard: Invitation = {
       id: `draft-${Date.now()}`,
-      slug: `${isBday ? 'birthday' : 'wedding'}-${Math.random().toString(36).substring(2, 7)}`,
+      slug: `wedding-${Math.random().toString(36).substring(2, 7)}`,
       theme_id: selectedTheme,
-      title: isBday ? 'Happy Birthday Wishes' : '',
+      title: '',
       event_date: '2027-11-20T18:00:00Z',
       venue_details: {
         venue_name: '',
@@ -338,27 +257,18 @@ export default function DashboardPage() {
         address: '',
         maps_url: '',
         city: '',
-        dress_code: isBday ? '' : 'Modest & Traditional Attire',
+        dress_code: 'Modest & Traditional Attire',
       },
       design_config: {
-        card_category: isBday ? 'birthday' : 'wedding',
         couple_names: {
           partner1: '',
-          partner2: isBday ? 'Birthday Wishes' : '',
+          partner2: '',
         },
-        birthday_boy_name: '',
-        birthday_age_label: '18 August • Happy Birthday!',
-        birthday_host_parents: 'With all our love & warm wishes ♥',
-        birthday_wish_note:
-          'Wishing you the happiest birthday filled with sweet smiles, endless laughter, good health, and magical memories! 🎂🎈✨',
-        birthday_photos: [],
-        subtitle: isBday
-          ? 'BLOW OUT ALL CANDLES FOR A PHOTO SURPRISE'
-          : 'TOGETHER WITH THEIR FAMILIES INVITE YOU',
-        wax_seal_initial: isBday ? '🎂' : 'E&V',
+        subtitle: 'TOGETHER WITH THEIR FAMILIES INVITE YOU',
+        wax_seal_initial: 'E&V',
         music_track: '',
         custom_music_url: '',
-        accent_color: isBday ? '#FF7882' : '#D4AF37',
+        accent_color: '#D4AF37',
         font_style: 'cormorant',
         opening_style:
           selectedTheme === 'nawabi-zardozi'
@@ -368,33 +278,30 @@ export default function DashboardPage() {
             : selectedTheme === 'blush-floral'
             ? 'palace-gates'
             : 'lifafa',
-        show_timeline: !isBday,
-        timeline: isBday
-          ? []
-          : [
-              {
-                id: '1',
-                time: '18:00',
-                title: 'NIKAH',
-                location: 'Main Ceremony Hall',
-                description: 'Blessed Nikah ceremony & collective Dua',
-              },
-              {
-                id: '2',
-                time: '20:00',
-                title: 'WALIMA DAWAT',
-                location: 'Grand Banquet Lawn',
-                description: '100% Halal Royal Dinner & Blessings',
-              },
-            ],
-        show_dress_code: !isBday,
+        show_timeline: true,
+        timeline: [
+          {
+            id: '1',
+            time: '18:00',
+            title: 'NIKAH',
+            location: 'Main Ceremony Hall',
+            description: 'Blessed Nikah ceremony & collective Dua',
+          },
+          {
+            id: '2',
+            time: '20:00',
+            title: 'WALIMA DAWAT',
+            location: 'Grand Banquet Lawn',
+            description: '100% Halal Royal Dinner & Blessings',
+          },
+        ],
+        show_dress_code: true,
         ladies_attire: 'Modest Gown / Abaya',
         gents_attire: 'Sherwani / Classic Suit',
-        show_story: !isBday,
-        show_couple_portrait: !isBday,
-        story: isBday
-          ? ''
-          : 'With the blessings of our parents, we warmly invite you and your family to grace our wedding celebration with your prayers and presence.',
+        show_story: true,
+        show_couple_portrait: true,
+        story:
+          'With the blessings of our parents, we warmly invite you and your family to grace our wedding celebration with your prayers and presence.',
         show_menu: false,
         menu_starter_title: 'Zafrani Seekh Kebab & Paneer Tikka',
         menu_starter_desc: 'Charcoal-grilled halal kebabs with mint chutney',
@@ -412,7 +319,7 @@ export default function DashboardPage() {
         accommodation_url: '',
         show_faq: false,
         faqs: [],
-        show_rsvp: !isBday,
+        show_rsvp: true,
         rsvp_config: {
           ask_phone: true,
           ask_email: false,
@@ -426,51 +333,6 @@ export default function DashboardPage() {
       },
       is_published: true,
     };
-  };
-
-  const applySelectedThemeAndOpenForm = (chosenTheme: ThemeId) => {
-    const freshForTheme = buildFreshDraftForTheme(chosenTheme);
-    const switchingCategory =
-      isBirthdayTheme(draftCard.theme_id) !== isBirthdayTheme(chosenTheme);
-
-    if (switchingCategory) {
-      setDraftCard(freshForTheme);
-    } else {
-      setDraftCard({
-        ...draftCard,
-        theme_id: chosenTheme,
-        design_config: {
-          ...draftCard.design_config,
-          card_category: isBirthdayTheme(chosenTheme) ? 'birthday' : 'wedding',
-          opening_style: freshForTheme.design_config.opening_style,
-          ...(isBirthdayTheme(chosenTheme)
-            ? {
-                show_rsvp: false,
-                show_timeline: false,
-                wax_seal_initial: '🎂',
-              }
-            : {}),
-        },
-      });
-    }
-    setShowThemeChooser(false);
-    setReplayTrigger((p) => p + 1);
-  };
-
-  const handleResumeSavedDraft = () => {
-    handleStartCreateNewCard(undefined, true);
-  };
-
-  const handleStartCreateNewCard = (
-    themeOverride?: ThemeId | React.MouseEvent | unknown,
-    resumeDirectly = false
-  ) => {
-    const hasExplicitTheme =
-      typeof themeOverride === 'string' && Boolean(THEMES[themeOverride as ThemeId]);
-    const selectedTheme: ThemeId = hasExplicitTheme
-      ? (themeOverride as ThemeId)
-      : 'pearl-veil';
-    const newBlankCard = buildFreshDraftForTheme(selectedTheme);
 
     setEditingCardId(null);
     let initialCard = newBlankCard;
@@ -481,38 +343,29 @@ export default function DashboardPage() {
         try {
           const parsed = JSON.parse(saved);
           if (parsed && parsed.design_config) {
-            const sameCategory =
-              !hasExplicitTheme ||
-              isBirthdayTheme(parsed.theme_id) === isBirthdayTheme(selectedTheme);
-            if (sameCategory) {
-              initialCard = {
-                ...newBlankCard,
-                ...parsed,
-                id: parsed.id || newBlankCard.id,
-                ...(hasExplicitTheme
-                  ? {
-                      theme_id: newBlankCard.theme_id,
-                      design_config: {
-                        ...parsed.design_config,
-                        card_category: newBlankCard.design_config.card_category,
-                        opening_style: newBlankCard.design_config.opening_style,
-                      },
-                    }
-                  : {}),
-              };
-              restoredDraft = true;
-            }
+            initialCard = {
+              ...newBlankCard,
+              ...parsed,
+              id: parsed.id || newBlankCard.id,
+              // Keep the explicitly chosen theme when arriving from a theme card
+              ...(typeof themeOverride === 'string' && THEMES[themeOverride as ThemeId]
+                ? {
+                    theme_id: newBlankCard.theme_id,
+                    design_config: {
+                      ...parsed.design_config,
+                      opening_style: newBlankCard.design_config.opening_style,
+                    },
+                  }
+                : {}),
+            };
+            restoredDraft = true;
           }
         } catch {}
       }
     }
-
     setDraftCard(initialCard);
-    setChooserFilter('all');
-    // Show Category + Theme Chooser first whenever clicking "+ New Card" without an explicit theme URL param
-    setShowThemeChooser(!hasExplicitTheme && !resumeDirectly);
     setActiveTab('builder');
-    if (restoredDraft && (hasExplicitTheme || resumeDirectly)) {
+    if (restoredDraft) {
       setSaveToast('Welcome back! Your previous progress was restored — continue from where you left.');
       setTimeout(() => setSaveToast(null), 3500);
     }
@@ -541,65 +394,31 @@ export default function DashboardPage() {
 
   const handleEditExistingCard = (card: Invitation) => {
     setEditingCardId(card.id);
-    setShowThemeChooser(false);
     setDraftCard(JSON.parse(JSON.stringify(card)));
     setActiveTab('builder');
   };
 
   const handleSaveCard = async (e: React.FormEvent) => {
     e.preventDefault();
-    const isBday = isBirthdayTheme(draftCard.theme_id);
-    const boyName =
-      draftCard.design_config.birthday_boy_name?.trim() ||
-      draftCard.design_config.couple_names.partner1?.trim() ||
-      '';
-    const ageLabel =
-      draftCard.design_config.birthday_age_label?.trim() || 'Happy Birthday';
     const p1 = draftCard.design_config.couple_names.partner1?.trim() || '';
     const p2 = draftCard.design_config.couple_names.partner2?.trim() || '';
-
-    if (isBday) {
-      if (!boyName) {
-        setSaveToast('Please enter the Birthday Boy / Person Name before continuing.');
-        setTimeout(() => setSaveToast(null), 3000);
-        return;
-      }
-    } else if (!p1 || !p2) {
+    if (!p1 || !p2) {
       setSaveToast('Please enter both Bride Name and Groom Name before continuing.');
       setTimeout(() => setSaveToast(null), 3000);
       return;
     }
 
     const cleanSlug =
-      (isBday ? `birthday-${boyName}` : `${p1}-${p2}`)
+      `${p1}-${p2}`
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '') || `card-${Date.now()}`;
 
-    const normalizedCard: Invitation = isBday
-      ? {
-          ...draftCard,
-          slug: draftCard.slug || cleanSlug,
-          title: `Happy Birthday ${boyName}`,
-          design_config: {
-            ...draftCard.design_config,
-            card_category: 'birthday',
-            birthday_boy_name: boyName,
-            birthday_age_label: ageLabel,
-            couple_names: { partner1: boyName, partner2: 'Birthday Wishes' },
-            wax_seal_initial: '🎂',
-            show_rsvp: false,
-            show_timeline: false,
-          },
-        }
-      : {
-          ...draftCard,
-          slug: draftCard.slug || cleanSlug,
-          title: draftCard.title?.trim() || `Wedding of ${p1} & ${p2}`,
-        };
-
     if (editingCardId) {
-      const updated = await DataService.updateInvitation(editingCardId, normalizedCard);
+      const updated = await DataService.updateInvitation(editingCardId, {
+        ...draftCard,
+        slug: draftCard.slug || cleanSlug,
+      });
       setSelectedInvitation(updated);
       setSaveToast('Card updated. Only filled sections are shown on your invitation.');
       await loadData();
@@ -611,8 +430,9 @@ export default function DashboardPage() {
       // Payment MUST succeed BEFORE a new card is created & published!
       setCheckoutMode('create-new');
       setCheckoutCard({
-        ...normalizedCard,
+        ...draftCard,
         slug: cleanSlug,
+        title: draftCard.title?.trim() || `Wedding of ${p1} & ${p2}`,
       });
     }
   };
@@ -709,35 +529,23 @@ export default function DashboardPage() {
   };
 
   const handleShareCardDirectWhatsApp = (card: Invitation) => {
-    const cardPrice = getThemePriceInr(card.theme_id);
     if (!isCardActive(card)) {
-      setSaveToast(
-        `Please complete ₹${cardPrice} payment first to publish and share this card on WhatsApp.`
-      );
+      setSaveToast('Please complete ₹99 payment first to publish and share this card on WhatsApp.');
       setTimeout(() => setSaveToast(null), 3500);
       setCheckoutMode('pay-existing');
       setCheckoutCard(card);
       return;
     }
-    const isBday = isBirthdayTheme(card.theme_id);
     const cardGuests = allGuests.filter((g) => g.invitation_id === card.id);
-    const firstGuest = !isBday ? cardGuests[0] : undefined;
+    const firstGuest = cardGuests[0];
     const url = firstGuest ? getGuestInviteUrl(firstGuest, card) : getCardPublicUrl(card);
-    const boyName =
-      card.design_config.birthday_boy_name?.trim() ||
-      card.design_config.couple_names.partner1 ||
-      'Birthday Star';
     const couple = `${card.design_config.couple_names.partner1} weds ${card.design_config.couple_names.partner2}`;
 
-    const message = isBday
-      ? `🎂 *Happy Birthday ${boyName}!* 🎉\n\n` +
-        `A special interactive birthday surprise has been made for *${boyName}* — blow out all the candles on the cake to unlock framed photo memories & wishes! ✨\n\n` +
-        `🎁 Tap below to open the birthday card:\n` +
-        `${url}`
-      : `✨ *Royal Wedding Invitation* ✨\n\n` +
-        `With the blessings of our families, we warmly invite you to celebrate the wedding of *${couple}*.\n\n` +
-        `💌 Tap below to unseal your personal invitation:\n` +
-        `${url}`;
+    const message =
+      `✨ *Royal Wedding Invitation* ✨\n\n` +
+      `With the blessings of our families, we warmly invite you to celebrate the wedding of *${couple}*.\n\n` +
+      `💌 Tap below to unseal your personal invitation:\n` +
+      `${url}`;
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -986,7 +794,7 @@ export default function DashboardPage() {
               }`}
             >
               <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span>New Card</span>
+              <span>New Card (₹99)</span>
             </button>
           </div>
 
@@ -1040,7 +848,7 @@ export default function DashboardPage() {
               </div>
               <button
                 type="button"
-                onClick={handleResumeSavedDraft}
+                onClick={handleStartCreateNewCard}
                 className="shrink-0 px-5 py-2.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
               >
                 Continue Editing
@@ -1053,14 +861,14 @@ export default function DashboardPage() {
               <div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6EEDB] border border-[#E2D7BD] text-[11px] font-medium text-[#8B7355] mb-2.5">
                   <Crown className="w-3 h-3 text-[#C9A84C]" />
-                  <span>Host Workspace &bull; Wedding ₹99 &amp; Birthday ₹29</span>
+                  <span>Host Workspace &bull; Flat ₹99 / Card</span>
                 </span>
                 <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[#291418] leading-tight">
-                  Your digital{' '}
-                  <span className="italic text-[#C9A84C]">cards &amp; invites</span>
+                  Your wedding{' '}
+                  <span className="italic text-[#C9A84C]">invitations</span>
                 </h1>
                 <p className="text-sm text-[#8B7355] mt-1">
-                  Every wedding invitation, birthday wishes card &amp; live guest RSVP in one place.
+                  Every wedding card &amp; live guest RSVP you&apos;re managing, in one place.
                 </p>
               </div>
 
@@ -1070,7 +878,7 @@ export default function DashboardPage() {
                 className="button-shine inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer shadow-sm shrink-0"
               >
                 <Plus className="w-4 h-4" />
-                <span>Create New Card</span>
+                <span>Create New Invitation</span>
               </button>
             </div>
 
@@ -1149,10 +957,10 @@ export default function DashboardPage() {
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
                   <h3 className="font-serif text-2xl sm:text-3xl font-normal text-[#291418]">
-                    No digital cards created yet
+                    No wedding invitations yet
                   </h3>
                   <p className="text-sm text-[#8B7355]">
-                    Create a 3D Wedding Invitation (₹99) or an interactive Birthday Wishes Card (₹29) — customize in minutes and share on WhatsApp for 30 days.
+                    Create your first bespoke 3D wedding card — customize your names, venue, and theme, then publish for flat ₹99 (valid 30 days).
                   </p>
                 </div>
                 <div className="pt-2">
@@ -1162,7 +970,7 @@ export default function DashboardPage() {
                     className="button-shine inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer shadow-sm"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Create Your First Card</span>
+                    <span>Create Your First Wedding Card</span>
                   </button>
                 </div>
               </div>
@@ -1203,12 +1011,6 @@ export default function DashboardPage() {
                     !isFrostedBlur &&
                     (card.design_config.opening_style === 'palace-gates' ||
                       (card.theme_id === 'blush-floral' && card.design_config.opening_style !== 'lifafa'));
-                  const isBdayCard = isBirthdayTheme(card.theme_id);
-                  const cardPrice = getThemePriceInr(card.theme_id);
-                  const bdayPersonName =
-                    card.design_config.birthday_boy_name?.trim() ||
-                    card.design_config.couple_names.partner1 ||
-                    'Birthday Star';
                   const createdMs = card.created_at ? new Date(card.created_at).getTime() : Date.now();
                   const expiresMs = card.expires_at
                     ? new Date(card.expires_at).getTime()
@@ -1225,26 +1027,20 @@ export default function DashboardPage() {
                           : 'border-[#E2D7BD]/90 hover:border-[#C9A84C]/70 hover:shadow-xs'
                       }`}
                     >
-                      {/* Left: Crest + Couple/Birthday Name + Active Badge + Event Subline */}
+                      {/* Left: Crest + Couple Name + Active Badge + Event Subline */}
                       <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                         <div
                           className="w-11 h-11 rounded-xl flex items-center justify-center font-serif font-bold text-xs text-white shrink-0 border border-[#D4AF37]/40 shadow-2xs"
                           style={{ backgroundColor: theme.previewColor }}
                         >
-                          {isBdayCard ? '🎂' : card.design_config.wax_seal_initial || 'E&V'}
+                          {card.design_config.wax_seal_initial || 'E&V'}
                         </div>
 
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-serif text-xl font-semibold text-[#291418] leading-none">
-                              {isBdayCard ? (
-                                <>Happy Birthday {bdayPersonName}</>
-                              ) : (
-                                <>
-                                  {card.design_config.couple_names.partner1} &amp;{' '}
-                                  {card.design_config.couple_names.partner2}
-                                </>
-                              )}
+                              {card.design_config.couple_names.partner1} &amp;{' '}
+                              {card.design_config.couple_names.partner2}
                             </h3>
                             {card.is_paid && daysRemaining > 0 && (
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">
@@ -1265,9 +1061,7 @@ export default function DashboardPage() {
                               </span>
                             )}
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#E2D7BD] text-[#5A4636] text-[10px] font-medium">
-                              {isBdayCard ? (
-                                <span>🎂 Birthday Wishes • ₹29</span>
-                              ) : isFarmaan ? (
+                              {isFarmaan ? (
                                 <>
                                   <Crown className="w-3 h-3 text-[#C9A84C]" />
                                   <span>3D Palace Formation</span>
@@ -1291,46 +1085,34 @@ export default function DashboardPage() {
                             </span>
                           </div>
 
-                          {isBdayCard ? (
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8B7355]">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8B7355]">
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="w-3.5 h-3.5 text-[#C9A84C]" />
                               <span>
-                                {card.design_config.birthday_age_label || 'Birthday Surprise'}
+                                {new Date(card.event_date).toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                })}
                               </span>
-                              <span>&bull;</span>
-                              <span>
-                                {(card.design_config.birthday_photos || []).length} photos &middot; Cake Candle Reveal (Wishes Only)
-                              </span>
-                            </div>
-                          ) : (
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8B7355]">
-                              <span className="inline-flex items-center gap-1">
-                                <Calendar className="w-3.5 h-3.5 text-[#C9A84C]" />
-                                <span>
-                                  {new Date(card.event_date).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    year: 'numeric',
-                                  })}
-                                </span>
-                              </span>
-                              <span className="inline-flex items-center gap-1 truncate max-w-[240px]">
-                                <MapPin className="w-3.5 h-3.5 text-[#C9A84C] shrink-0" />
-                                <span className="truncate">{card.venue_details.venue_name}</span>
-                              </span>
-                              <span>&bull;</span>
-                              <span>
-                                {cardGuests.length} invited &middot; {cardOpened} opened &middot;{' '}
-                                <strong className="text-emerald-700 font-semibold">{cardAttending} attending</strong>
-                              </span>
-                              <span className="hidden xl:inline text-[#A5947E]">
-                                ({optionalCount} optional blocks)
-                              </span>
-                            </div>
-                          )}
+                            </span>
+                            <span className="inline-flex items-center gap-1 truncate max-w-[240px]">
+                              <MapPin className="w-3.5 h-3.5 text-[#C9A84C] shrink-0" />
+                              <span className="truncate">{card.venue_details.venue_name}</span>
+                            </span>
+                            <span>&bull;</span>
+                            <span>
+                              {cardGuests.length} invited &middot; {cardOpened} opened &middot;{' '}
+                              <strong className="text-emerald-700 font-semibold">{cardAttending} attending</strong>
+                            </span>
+                            <span className="hidden xl:inline text-[#A5947E]">
+                              ({optionalCount} optional blocks)
+                            </span>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Right: WooowInvites Action Row */}
+                      {/* Right: WooowInvites Action Row (Preview · Edit · Gold Manage) */}
                       <div
                         className="flex flex-wrap items-center gap-2 shrink-0"
                         onClick={(e) => e.stopPropagation()}
@@ -1338,7 +1120,7 @@ export default function DashboardPage() {
                         {isCardActive(card) ? (
                           <Link
                             href={`/invite/${card.slug}${
-                              !isBdayCard && cardGuests[0] ? `?guest=${cardGuests[0].unique_token}` : ''
+                              cardGuests[0] ? `?guest=${cardGuests[0].unique_token}` : ''
                             }`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -1382,7 +1164,7 @@ export default function DashboardPage() {
                             className="px-3.5 py-2 rounded-md bg-[#291418] hover:bg-[#3e1f25] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                           >
                             <CreditCard className="w-3.5 h-3.5 text-[#E6CFA0]" />
-                            <span>Reactivate (₹{cardPrice})</span>
+                            <span>Reactivate (₹99)</span>
                           </button>
                         )}
 
@@ -1396,26 +1178,24 @@ export default function DashboardPage() {
                             className="px-4 py-2 rounded-md bg-[#291418] hover:bg-[#3e1f25] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                           >
                             <CreditCard className="w-3.5 h-3.5 text-[#E6CFA0]" />
-                            <span>Pay ₹{cardPrice} &amp; Publish</span>
+                            <span>Pay ₹99 &amp; Publish</span>
                           </button>
                         )}
 
                         {isCardActive(card) && (
                           <>
-                            {!isBdayCard && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedInvitation(card);
-                                  const el = document.getElementById('rsvp-manager');
-                                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                                }}
-                                className="px-4 py-2 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
-                              >
-                                <Settings className="w-3.5 h-3.5" />
-                                <span>{isSelected ? 'Managing RSVPs' : 'Manage'}</span>
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedInvitation(card);
+                                const el = document.getElementById('rsvp-manager');
+                                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className="px-4 py-2 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                            >
+                              <Settings className="w-3.5 h-3.5" />
+                              <span>{isSelected ? 'Managing RSVPs' : 'Manage'}</span>
+                            </button>
 
                             <button
                               type="button"
@@ -1458,8 +1238,8 @@ export default function DashboardPage() {
             )}
           </section>
 
-          {/* Section 2: RSVP Tracker for Selected Wedding Card */}
-          {selectedInvitation && !isBirthdayTheme(selectedInvitation.theme_id) && (
+          {/* Section 2: RSVP Tracker for Selected Card */}
+          {selectedInvitation && (
           <section id="rsvp-manager" className="space-y-5 pt-8 border-t border-[#E2D7BD]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -1766,252 +1546,17 @@ export default function DashboardPage() {
       )}
 
       {/* =========================================================================
-          TAB 2: 2-STEP CATEGORY/THEME CHOOSER + MINIMALIST SMART CARD BUILDER
+          TAB 2: MINIMALIST SMART CARD BUILDER
       ========================================================================= */}
       {activeTab === 'builder' && (
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-16">
-          {/* STEP A: CATEGORY & VISUAL THEME CHOOSER (Shown first when clicking Create New Card) */}
-          {showThemeChooser && !editingCardId ? (
-            <div className="space-y-7">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E2D7BD]">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6EEDB] border border-[#E2D7BD] text-[11px] font-semibold text-[#8B7355] mb-2">
-                    <span>Step 1 of 2 &bull; Choose Category &amp; Theme</span>
-                  </span>
-                  <h1 className="font-serif text-2xl sm:text-4xl font-normal text-[#291418]">
-                    What would you like to <span className="italic text-[#C9A84C]">create?</span>
-                  </h1>
-                  <p className="text-xs sm:text-sm text-[#8B7355] mt-1">
-                    Select any Wedding Invitation (₹99) or Birthday Wishes Card (₹29) theme below to open the form builder.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {savedDraftLabel && (
-                    <button
-                      type="button"
-                      onClick={() => setShowThemeChooser(false)}
-                      className="px-4 py-2 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold cursor-pointer shadow-xs"
-                    >
-                      Resume Draft ({savedDraftLabel})
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('overview')}
-                    className="px-3.5 py-2 rounded-lg bg-white border border-[#E2D7BD] text-[#5A4636] text-xs font-medium cursor-pointer"
-                  >
-                    Back to Cards
-                  </button>
-                </div>
-              </div>
-
-              {/* Category Filter Cards: All / Birthday Wishes (₹29) / Wedding Invitations (₹99) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setChooserFilter('all')}
-                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    chooserFilter === 'all'
-                      ? 'bg-[#FFFDF8] border-[#C9A84C] ring-2 ring-[#C9A84C]/60 shadow-sm'
-                      : 'bg-white border-[#E2D7BD] hover:border-[#C9A84C]/60'
-                  }`}
-                >
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#C9A84C] block">
-                    View Both Categories
-                  </span>
-                  <span className="font-serif text-xl font-semibold text-[#291418] block mt-0.5">
-                    All Themes ({ORDERED_THEME_IDS.length})
-                  </span>
-                  <span className="text-xs text-[#8B7355] block mt-0.5">
-                    Wedding Invitations &amp; Birthday Wishes
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setChooserFilter('birthday')}
-                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    chooserFilter === 'birthday'
-                      ? 'bg-[#FFF5F6] border-[#FF7882] ring-2 ring-[#FF7882]/60 shadow-sm'
-                      : 'bg-white border-[#E2D7BD] hover:border-[#FF7882]/60'
-                  }`}
-                >
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#D93B4E] block">
-                    🎂 Flat ₹29 &bull; Wishes Only
-                  </span>
-                  <span className="font-serif text-xl font-semibold text-[#291418] block mt-0.5">
-                    Birthday Wishes Card
-                  </span>
-                  <span className="text-xs text-[#8B7355] block mt-0.5">
-                    Blow Cake Candles + 4&ndash;5 Framed Photos
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setChooserFilter('wedding')}
-                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    chooserFilter === 'wedding'
-                      ? 'bg-[#FFFDF8] border-[#C9A84C] ring-2 ring-[#C9A84C]/60 shadow-sm'
-                      : 'bg-white border-[#E2D7BD] hover:border-[#C9A84C]/60'
-                  }`}
-                >
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#C9A84C] block">
-                    💍 Flat ₹99 &bull; Live RSVP
-                  </span>
-                  <span className="font-serif text-xl font-semibold text-[#291418] block mt-0.5">
-                    Wedding Invitations (9)
-                  </span>
-                  <span className="text-xs text-[#8B7355] block mt-0.5">
-                    3D Lifafa, Palace Gates &amp; Frosted Veil
-                  </span>
-                </button>
-              </div>
-
-              {/* 1. Birthday Wishes Themes Grid (₹29) */}
-              {(chooserFilter === 'all' || chooserFilter === 'birthday') && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="font-serif text-2xl font-semibold text-[#291418]">
-                        🎂 Birthday Wishes Themes &bull;{' '}
-                        <span className="text-[#D93B4E]">₹29</span>
-                      </h2>
-                      <p className="text-xs text-[#8B7355]">
-                        Interactive cake candle blow-out, 4&ndash;5 framed &amp; decorated photos, animated wish letter &amp; custom song (No RSVP)
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {BIRTHDAY_THEME_IDS.map((tKey) => {
-                      const t = THEMES[tKey];
-                      return (
-                        <button
-                          key={tKey}
-                          type="button"
-                          onClick={() => applySelectedThemeAndOpenForm(tKey)}
-                          className="group rounded-2xl bg-white border-2 border-[#F5C2C7] hover:border-[#FF7882] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                        >
-                          <div className="relative aspect-[9/16] w-full bg-[#FEECEA] overflow-hidden">
-                            <img
-                              src={`/assets/thumbs/${tKey}.webp`}
-                              alt={t.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                            <div className="absolute top-2 inset-x-2 flex items-center justify-between gap-1">
-                              <span className="px-2 py-0.5 rounded-full bg-[#FF7882] text-white text-[10px] font-bold shadow-xs">
-                                🎂 Birthday
-                              </span>
-                              <span className="px-2 py-0.5 rounded-full bg-white text-[#291418] text-[10px] font-bold border border-[#E2D7BD]">
-                                ₹29
-                              </span>
-                            </div>
-                          </div>
-                          <div className="p-3 bg-white space-y-2">
-                            <div>
-                              <h3 className="font-serif text-base font-semibold text-[#291418] leading-snug">
-                                {t.name}
-                              </h3>
-                              <p className="text-[11px] text-[#8B7355] line-clamp-2 mt-0.5">
-                                Blow candles &rarr; 4&ndash;5 framed photos + wish letter
-                              </p>
-                            </div>
-                            <span className="w-full py-2 px-3 rounded-lg bg-[#FF7882] group-hover:bg-[#ef626d] text-white text-xs font-semibold flex items-center justify-center">
-                              Select &amp; Fill Details &rarr;
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* 2. Wedding Invitation Themes Grid (₹99) */}
-              {(chooserFilter === 'all' || chooserFilter === 'wedding') && (
-                <div className="space-y-3 pt-2">
-                  <div>
-                    <h2 className="font-serif text-2xl font-semibold text-[#291418]">
-                      💍 Wedding Invitation Suites &bull;{' '}
-                      <span className="text-[#C9A84C]">₹99</span>
-                    </h2>
-                    <p className="text-xs text-[#8B7355]">
-                      9 cinematic 3D wedding themes with scratch countdown, venue map, optional schedule/menu &amp; live guest RSVP
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {WEDDING_THEME_IDS.map((tKey) => {
-                      const t = THEMES[tKey];
-                      return (
-                        <button
-                          key={tKey}
-                          type="button"
-                          onClick={() => applySelectedThemeAndOpenForm(tKey)}
-                          className="group rounded-2xl bg-white border border-[#E2D7BD] hover:border-[#C9A84C] overflow-hidden text-left shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
-                        >
-                          <div className="relative aspect-[9/16] w-full bg-[#291418] overflow-hidden">
-                            <img
-                              src={`/assets/thumbs/${tKey}.webp`}
-                              alt={t.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
-                            <div className="absolute top-2 inset-x-2 flex items-center justify-between gap-1">
-                              <span className="px-2 py-0.5 rounded-full bg-[#C9A84C] text-white text-[9px] font-semibold truncate">
-                                {t.badge}
-                              </span>
-                              <span className="px-2 py-0.5 rounded-full bg-white text-[#291418] text-[10px] font-bold border border-[#E2D7BD] shrink-0">
-                                ₹99
-                              </span>
-                            </div>
-                          </div>
-                          <div className="p-3 bg-white space-y-2">
-                            <div>
-                              <h3 className="font-serif text-base font-semibold text-[#291418] leading-snug truncate">
-                                {t.name}
-                              </h3>
-                              <p className="text-[11px] text-[#8B7355] line-clamp-1 mt-0.5">
-                                3D Opening Reveal + Live RSVP
-                              </p>
-                            </div>
-                            <span className="w-full py-2 px-3 rounded-lg bg-[#C9A84C] group-hover:bg-[#B8963B] text-white text-xs font-semibold flex items-center justify-center">
-                              Select &amp; Fill Details &rarr;
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-neutral-200">
             <div>
-              {!editingCardId && (
-                <button
-                  type="button"
-                  onClick={() => setShowThemeChooser(true)}
-                  className="text-xs font-semibold text-[#C9A84C] hover:text-[#9F7E28] inline-flex items-center gap-1 mb-1 cursor-pointer"
-                >
-                  <span>&larr; Change Category / Theme (Wedding or Birthday)</span>
-                </button>
-              )}
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900">
-                {editingCardId
-                  ? `Edit Card: ${draftCard.title}`
-                  : isBirthdayTheme(draftCard.theme_id)
-                  ? 'Create Birthday Wishes Card (₹29)'
-                  : 'Create New Wedding Card (₹99)'}
+                {editingCardId ? `Edit Card: ${draftCard.title}` : 'Create New Wedding Card'}
               </h1>
               <p className="text-xs text-neutral-500 mt-0.5">
-                {isBirthdayTheme(draftCard.theme_id)
-                  ? 'Add Birthday Boy name, 4–5 photos for the cake candle reveal, wish message & optional song.'
-                  : 'Fill the main details below. Optional sections only appear on the card if turned ON.'}
+                Fill the main details below. Optional sections only appear on the card if turned ON.
               </p>
             </div>
 
@@ -2033,17 +1578,14 @@ export default function DashboardPage() {
                 Cancel
               </button>
 
+
               <button
                 type="button"
                 onClick={handleSaveCard}
                 className="px-4 py-2 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 {!editingCardId && <CreditCard className="w-3.5 h-3.5" />}
-                <span>
-                  {editingCardId
-                    ? 'Save Changes'
-                    : `Pay ₹${getThemePriceInr(draftCard.theme_id)} & Publish`}
-                </span>
+                <span>{editingCardId ? 'Save Changes' : 'Pay ₹99 & Publish'}</span>
               </button>
             </div>
           </div>
@@ -2051,222 +1593,17 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
             {/* Left Column: Form */}
             <form onSubmit={handleSaveCard} className="lg:col-span-7 space-y-6">
-              {/* Quick Category Switcher: Wedding (₹99) vs Birthday Wishes (₹29) */}
-              {!editingCardId && (
-                <div className="grid grid-cols-2 gap-2.5 p-1.5 rounded-xl bg-[#F2ECE1] border border-[#E2D7BD]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isBirthdayTheme(draftCard.theme_id)) {
-                        applySelectedThemeAndOpenForm('tuscan-sunset');
-                      }
-                    }}
-                    className={`py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      !isBirthdayTheme(draftCard.theme_id)
-                        ? 'bg-white text-[#291418] shadow-xs border border-[#E2D7BD]'
-                        : 'text-[#8B7355] hover:text-[#291418]'
-                    }`}
-                  >
-                    💍 Wedding Invite &bull; ₹99
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!isBirthdayTheme(draftCard.theme_id)) {
-                        applySelectedThemeAndOpenForm('birthday-little-prince');
-                      }
-                    }}
-                    className={`py-2.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      isBirthdayTheme(draftCard.theme_id)
-                        ? 'bg-[#FF7882] text-white shadow-xs border border-[#E05263]'
-                        : 'text-[#5A4636] hover:text-[#291418]'
-                    }`}
-                  >
-                    🎂 Birthday Wishes &bull; ₹29
-                  </button>
-                </div>
-              )}
-
               {/* Step 1: Required Main Details */}
               <div className="rounded-xl bg-white border border-neutral-200 p-5 sm:p-6 space-y-4">
                 <div className="border-b border-neutral-100 pb-3">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                    {isBirthdayTheme(draftCard.theme_id)
-                      ? 'Birthday Wishes Details (No RSVP)'
-                      : 'Step 1 • Main Details (Required)'}
+                    Step 1 &bull; Main Details (Required)
                   </span>
                   <h2 className="text-base font-semibold text-neutral-900 mt-0.5">
-                    {isBirthdayTheme(draftCard.theme_id)
-                      ? 'Birthday Boy Name, Wish Message & 4–5 Framed Photos'
-                      : 'Couple Names, Date & Venue'}
+                    Couple Names, Date &amp; Venue
                   </h2>
                 </div>
 
-                {isBirthdayTheme(draftCard.theme_id) ? (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Birthday Boy / Person Name *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={
-                            draftCard.design_config.birthday_boy_name ??
-                            draftCard.design_config.couple_names.partner1
-                          }
-                          placeholder="e.g. Little Ayaan"
-                          onChange={(e) => {
-                            const name = e.target.value;
-                            setDraftCard({
-                              ...draftCard,
-                              title: name.trim() ? `Happy Birthday ${name.trim()}` : 'Happy Birthday',
-                              design_config: {
-                                ...draftCard.design_config,
-                                card_category: 'birthday',
-                                birthday_boy_name: name,
-                                couple_names: {
-                                  partner1: name,
-                                  partner2: 'Birthday Wishes',
-                                },
-                              },
-                            });
-                          }}
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-[#FF7882]"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Birthday Date / Age Badge
-                        </label>
-                        <input
-                          type="text"
-                          value={draftCard.design_config.birthday_age_label || ''}
-                          placeholder="e.g. 18 August • Turning 1!"
-                          onChange={(e) =>
-                            setDraftCard({
-                              ...draftCard,
-                              design_config: {
-                                ...draftCard.design_config,
-                                birthday_age_label: e.target.value,
-                              },
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-[#FF7882]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-neutral-700 mb-1">
-                        From / Loving Sign-Off Line
-                      </label>
-                      <input
-                        type="text"
-                        value={draftCard.design_config.birthday_host_parents || ''}
-                        placeholder="e.g. With all our love — Mom, Dad & Family ♥"
-                        onChange={(e) =>
-                          setDraftCard({
-                            ...draftCard,
-                            design_config: {
-                              ...draftCard.design_config,
-                              birthday_host_parents: e.target.value,
-                            },
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-[#FF7882]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-neutral-700 mb-1">
-                        Birthday Wish Letter Message (Shown in Animated Letter &amp; Surprise Card)
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={draftCard.design_config.birthday_wish_note || ''}
-                        placeholder="Write your heartfelt birthday wishes here..."
-                        onChange={(e) =>
-                          setDraftCard({
-                            ...draftCard,
-                            design_config: {
-                              ...draftCard.design_config,
-                              birthday_wish_note: e.target.value,
-                            },
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-[#FF7882]"
-                      />
-                    </div>
-
-                    {/* Birthday Boy Multi-Photo Uploader (4–5 Framed Photos + Cover Photo, up to 6) */}
-                    <div className="p-4 rounded-xl bg-[#FFF5F6] border border-[#F5C2C7] space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div>
-                          <span className="text-xs font-bold text-[#291418] block">
-                            Birthday Boy Photos (Add 4&ndash;5 Photos, Max 6)
-                          </span>
-                          <span className="text-[11px] text-[#7A5C61] block mt-0.5">
-                            1st photo shows on the cover badge &mdash; and after blowing out all cake candles, 4&ndash;5 framed &amp; decorated photos appear!
-                          </span>
-                        </div>
-                        <label className="px-3.5 py-2 rounded-lg bg-[#FF7882] hover:bg-[#ef626d] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs">
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>Add Photos</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            multiple
-                            onChange={handleUploadBirthdayPhotos}
-                            className="hidden"
-                          />
-                        </label>
-                      </div>
-
-                      {(draftCard.design_config.birthday_photos || []).length > 0 && (
-                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1">
-                          {(draftCard.design_config.birthday_photos || []).map((photoUrl, idx) => (
-                            <div
-                              key={idx}
-                              className="relative aspect-square rounded-lg overflow-hidden border-2 border-[#2A262B]/25 bg-white"
-                            >
-                              <img
-                                src={photoUrl}
-                                alt={`Birthday photo ${idx + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                              <span className="absolute bottom-1 left-1 px-1.5 py-0.2 rounded bg-black/65 text-white text-[9px] font-bold">
-                                {idx === 0 ? 'Cover' : `#${idx + 1}`}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const next = (
-                                    draftCard.design_config.birthday_photos || []
-                                  ).filter((_, i) => i !== idx);
-                                  setDraftCard({
-                                    ...draftCard,
-                                    design_config: {
-                                      ...draftCard.design_config,
-                                      birthday_photos: next,
-                                    },
-                                  });
-                                }}
-                                aria-label="Remove photo"
-                                className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white flex items-center justify-center cursor-pointer"
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-neutral-700 mb-1">
@@ -2438,8 +1775,6 @@ export default function DashboardPage() {
                     />
                   </div>
                 </div>
-                  </>
-                )}
 
                 {/* 3D Opening Animation Style Selector (Shown ONLY for the last 3 cards: Kashmir Lotus, Shahi Crimson, Jodhpur Sapphire) */}
                 <div className="pt-3 border-t border-neutral-100">
@@ -2572,19 +1907,14 @@ export default function DashboardPage() {
 
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-xs font-semibold text-neutral-800">
-                      {isBirthdayTheme(draftCard.theme_id)
-                        ? 'Birthday Wishes Card Theme (₹29)'
-                        : 'Card Color & Hero Artwork Theme (9 Signature Designs)'}
+                      Card Color &amp; Hero Artwork Theme (9 Signature Designs)
                     </label>
                     <span className="text-[11px] text-[#8B7355]">
                       Matches Landing Page Samples
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {(isBirthdayTheme(draftCard.theme_id)
-                      ? BIRTHDAY_THEME_IDS
-                      : WEDDING_THEME_IDS
-                    ).map((tKey) => {
+                    {ORDERED_THEME_IDS.map((tKey) => {
                       const t = THEMES[tKey];
                       const active = draftCard.theme_id === tKey;
                       return (
@@ -2649,9 +1979,7 @@ export default function DashboardPage() {
                               {t.name}
                             </div>
                             <div className="text-[9px] text-neutral-500 line-clamp-1">
-                              {tKey === 'birthday-little-prince'
-                                ? 'Cake Candles + 4–5 Framed Photos'
-                                : tKey === 'nawabi-zardozi'
+                              {tKey === 'nawabi-zardozi'
                                 ? '24K Gold Palace Formation'
                                 : tKey === 'shahi-crimson'
                                 ? 'Crimson Velvet & 24K Gold'
@@ -2679,9 +2007,7 @@ export default function DashboardPage() {
                       </div>
                       <div>
                         <h4 className="text-sm font-semibold text-neutral-900">
-                          {isBirthdayTheme(draftCard.theme_id)
-                            ? 'Custom Birthday Song (Optional)'
-                            : 'Custom Wedding Music (Optional)'}
+                          Custom Wedding Music (Optional)
                         </h4>
                         <p className="text-xs text-neutral-500">
                           Silent by default — upload or paste your own song if you want music on card open
@@ -2769,8 +2095,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Step 2: Optional Sections (Wedding Cards Only — Birthday Cards are Wishes-Only without RSVP) */}
-              {!isBirthdayTheme(draftCard.theme_id) && (
+              {/* Step 2: Optional Sections */}
               <div className="space-y-3">
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
@@ -3596,7 +2921,6 @@ export default function DashboardPage() {
                   )}
                 </div>
               </div>
-              )}
 
               <div className="pt-2 space-y-2">
                 <div className="flex flex-col items-center gap-3">
@@ -3614,17 +2938,13 @@ export default function DashboardPage() {
                   >
                     {!editingCardId && <CreditCard className="w-4 h-4" />}
                     <span>
-                      {editingCardId
-                        ? 'Save Updated Card'
-                        : isBirthdayTheme(draftCard.theme_id)
-                        ? 'Pay ₹29 & Publish Birthday Card'
-                        : 'Pay ₹99 & Publish Wedding Card'}
+                      {editingCardId ? 'Save Updated Card' : 'Pay ₹99 & Publish Wedding Card'}
                     </span>
                   </button>
                 </div>
                 {!editingCardId && (
                   <p className="text-[11px] text-center text-[#8B7355]">
-                    Your progress auto-saves — if you go back, you&apos;ll continue from where you left. Complete ₹{getThemePriceInr(draftCard.theme_id)} payment (or apply a coupon) to publish your 30-day card.
+                    Your progress auto-saves — if you go back, you&apos;ll continue from where you left. Complete ₹99 payment (or apply a coupon) to publish your 30-day card.
                   </p>
                 )}
               </div>
@@ -3677,8 +2997,6 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-          </>
-          )}
         </main>
       )}
 
@@ -3844,8 +3162,8 @@ export default function DashboardPage() {
                 <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-900 space-y-1.5 leading-relaxed">
                   <p className="font-semibold">Ye card abhi live hai ({daysLeft} din baaki).</p>
                   <p>
-                    Delete karte hi card link turant band ho jayega, saara data
-                    hamesha ke liye hat jayega, aur ₹{getThemePriceInr(cardToDelete.theme_id)} payment wapas nahi milega. Ye undo nahi ho sakta.
+                    Delete karte hi invitation link turant band ho jayega, saare guest links aur RSVPs
+                    hamesha ke liye hat jayenge, aur ₹99 payment wapas nahi milega. Ye undo nahi ho sakta.
                   </p>
                 </div>
               ) : (
@@ -3909,11 +3227,7 @@ export default function DashboardPage() {
           await loadData();
           if (createdCard) {
             setSelectedInvitation(createdCard);
-            setSaveToast(
-              isBirthdayTheme(createdCard.theme_id)
-                ? 'Payment verified! Your Birthday Wishes card is now live.'
-                : 'Payment verified! Your new 3D wedding card is now live.'
-            );
+            setSaveToast('Payment verified! Your new 3D wedding card is now live.');
             setActiveTab('overview');
             setTimeout(() => setSaveToast(null), 4000);
           }
