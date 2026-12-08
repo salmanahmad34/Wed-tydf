@@ -44,6 +44,10 @@ const THEME_PREVIEW_MAP: Record<string, { name: string; heroImg: string }> = {
     name: 'Nawabi Ivory & Zardozi',
     heroImg: '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
   },
+  'palace-sunset': {
+    name: 'Royal Palace Sunset',
+    heroImg: '/assets/thumbs/palace-sunset.webp',
+  },
 };
 
 export async function generateMetadata({

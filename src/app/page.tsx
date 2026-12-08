@@ -14,6 +14,7 @@ import {
   SEVENTH_DEMO_INVITATION,
   EIGHTH_DEMO_INVITATION,
   NINTH_DEMO_INVITATION,
+  TENTH_DEMO_INVITATION,
 } from '@/lib/data-service';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
 import { Invitation } from '@/types/database';
@@ -184,6 +185,18 @@ const SIGNATURE_CARD_DESIGNS = [
     heroImg: '/assets/thumbs/nawabi-zardozi.webp',
     shortDesc: 'Tap anywhere as a 24K gold zardozi blueprint materializes into a candlelit Lucknowi marble Baradari.',
   },
+  {
+    id: 'palace-sunset',
+    category: '3D Haveli Courtyard',
+    badge: '✨ New 3D Gates',
+    name: 'Royal Palace Sunset',
+    couple: 'Zoya weds Arham',
+    slug: 'arham-zoya-palace',
+    query: '',
+    price: '₹99',
+    heroImg: '/assets/thumbs/palace-sunset.webp',
+    shortDesc: 'Tap anywhere as wrought-iron gold palace gates swing open into a rose-petal sunset sky.',
+  },
 ];
 
 const FILTER_CATEGORIES = [
@@ -263,6 +276,7 @@ const DEMO_INVITATIONS_BY_THEME: Record<string, Invitation> = {
   'shahi-crimson': SEVENTH_DEMO_INVITATION,
   'jodhpur-sapphire': SIXTH_DEMO_INVITATION,
   'nawabi-zardozi': NINTH_DEMO_INVITATION,
+  'palace-sunset': TENTH_DEMO_INVITATION,
 };
 
 export default function LandingPage() {

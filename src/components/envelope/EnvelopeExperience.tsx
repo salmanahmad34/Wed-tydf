@@ -72,6 +72,10 @@ const CINEMA_VIDEO_THEMES: Partial<Record<string, { videoSrc: string; posterSrc:
     videoSrc: '/assets/tuscan-haveli/intro-haveli.mp4',
     posterSrc: '/assets/tuscan-haveli/intro-poster.jpg',
   },
+  'palace-sunset': {
+    videoSrc: '/assets/palace-sunset/intro-palace.mp4',
+    posterSrc: '/assets/palace-sunset/intro-poster.jpg',
+  },
   'royal-emerald': {
     videoSrc: '/assets/mughal-silk/intro-silk.mp4',
     posterSrc: '/assets/mughal-silk/intro-poster.jpg',
@@ -89,6 +93,7 @@ const THEME_DRESSCODE_ART: Record<string, string> = {
   'kashmir-lotus': '/assets/kashmir-lotus/dresscode-kashmir-lotus.jpg?v=3',
   'blush-floral': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'tuscan-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'palace-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
@@ -99,6 +104,7 @@ const THEME_PORTRAIT_ART: Record<string, string> = {
   'pearl-veil': '/assets/pearl-veil/portrait-palace-nikah.jpg?v=3',
   'blush-floral': '/assets/shahi-gold/couple-blush-floral.jpg?v=3',
   'tuscan-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'palace-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
   'royal-emerald': '/assets/mughal-silk/couple-royal-emerald.jpg?v=3',
   'midnight-minimalist': '/assets/celestial-box/couple-midnight-starlight.jpg?v=3',
   'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
@@ -397,6 +403,8 @@ export default function EnvelopeExperience({
       ? '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg'
       : invitation.theme_id === 'kashmir-lotus'
       ? '/assets/kashmir-lotus/hero-kashmir-lotus.gif'
+      : invitation.theme_id === 'palace-sunset'
+      ? '/assets/palace-sunset/hero-palace-sunset.gif'
       : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg';
 
   const isShahiFarmaan =
@@ -809,6 +817,15 @@ export default function EnvelopeExperience({
                     }}
                   />
                 )}
+                {invitation.theme_id === 'palace-sunset' && (
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(255,248,236,0.34) 0%, rgba(255,246,232,0.18) 38%, rgba(255,246,232,0.02) 58%, rgba(244,226,193,0.14) 84%, rgba(244,226,193,0.92) 100%)',
+                    }}
+                  />
+                )}
                 {invitation.theme_id === 'blush-floral' && (
                   <div
                     className="absolute inset-0 pointer-events-none"
@@ -911,7 +928,11 @@ export default function EnvelopeExperience({
                 {stage === 'opened' && (
                   <div
                     className={`relative z-10 px-6 text-center flex flex-col items-center ${
-                      invitation.theme_id === 'midnight-minimalist'
+                      invitation.theme_id === 'palace-sunset'
+                        ? isPreview
+                          ? 'pt-[48px]'
+                          : 'pt-[9vh]'
+                        : invitation.theme_id === 'midnight-minimalist'
                         ? 'pt-[80px]'
                         : invitation.theme_id === 'kashmir-lotus' ||
                           invitation.theme_id === 'shahi-crimson' ||
@@ -934,8 +955,8 @@ export default function EnvelopeExperience({
                     className={`font-serif text-[31px] tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral'
-                        ? 'text-[#2E1A14] drop-shadow-[0_1px_10px_rgba(255,250,238,0.95)]'
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset'
+                        ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
                   />
@@ -949,8 +970,8 @@ export default function EnvelopeExperience({
                     className={`font-great-vibes text-[25px] -my-1 block ${
                       isDarkRoyalTheme
                         ? 'text-[#F0CF7E] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.92)]'
-                        : invitation.theme_id === 'blush-floral'
-                        ? 'text-[#8C5B32] drop-shadow-[0_1px_8px_rgba(255,250,238,0.95)]'
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset'
+                        ? 'text-[#8C5B32] drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]'
                         : 'text-[#7a5c3e]'
                     }`}
                   />
@@ -964,8 +985,8 @@ export default function EnvelopeExperience({
                     className={`font-serif text-[31px] tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral'
-                        ? 'text-[#2E1A14] drop-shadow-[0_1px_10px_rgba(255,250,238,0.95)]'
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset'
+                        ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
                   />
@@ -980,8 +1001,8 @@ export default function EnvelopeExperience({
                       className={`font-serif text-[10.5px] tracking-[0.16em] uppercase mt-2 max-w-[290px] leading-relaxed ${
                         isDarkRoyalTheme
                           ? 'text-[#F5E8C8] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)]'
-                          : invitation.theme_id === 'blush-floral'
-                          ? 'text-[#4A2E20] font-semibold drop-shadow-[0_1px_8px_rgba(255,250,238,0.95)]'
+                          : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset'
+                          ? 'text-[#4A2E20] font-semibold drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]'
                           : 'text-[#5a5044]'
                       }`}
                     />
@@ -996,14 +1017,14 @@ export default function EnvelopeExperience({
                     lineColorClass={
                       isDarkRoyalTheme
                         ? 'bg-[#E5C17B]'
-                        : invitation.theme_id === 'blush-floral'
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset'
                         ? 'bg-[#8C5B32]'
                         : 'bg-[#6e5d4b]'
                     }
                     dotColorClass={
                       isDarkRoyalTheme
                         ? 'bg-[#E5C17B]'
-                        : invitation.theme_id === 'blush-floral'
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset'
                         ? 'bg-[#8C5B32]'
                         : 'bg-[#8c6d46]'
                     }
@@ -1025,8 +1046,8 @@ export default function EnvelopeExperience({
                         className={`font-serif text-[13px] tracking-[0.22em] font-normal uppercase ${
                           isDarkRoyalTheme
                             ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.92)]'
-                            : invitation.theme_id === 'blush-floral'
-                            ? 'text-[#2E1A14] drop-shadow-[0_1px_8px_rgba(255,250,238,0.95)]'
+                            : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset'
+                            ? 'text-[#2E1A14] drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]'
                             : 'text-[#3d342a]'
                         }`}
                       />

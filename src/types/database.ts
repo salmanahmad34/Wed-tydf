@@ -7,7 +7,8 @@ export type ThemeId =
   | 'jodhpur-sapphire'
   | 'shahi-crimson'
   | 'kashmir-lotus'
-  | 'nawabi-zardozi';
+  | 'nawabi-zardozi'
+  | 'palace-sunset';
 
 export type RsvpStatus = 'attending' | 'declined' | 'pending';
 

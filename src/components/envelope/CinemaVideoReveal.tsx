@@ -128,9 +128,13 @@ export default function CinemaVideoReveal({
 
     // Safety fallback timer in case onEnded is ever delayed by a mobile browser
     clearFallbackTimer();
+    const fallbackMs =
+      v && v.duration && Number.isFinite(v.duration) && v.duration > 1
+        ? Math.ceil((v.duration + 2.5) * 1000)
+        : 17500;
     fallbackTimerRef.current = setTimeout(() => {
       finishSequence();
-    }, 10500);
+    }, fallbackMs);
   };
 
   const handleTimeUpdate = () => {

@@ -10,6 +10,7 @@ export const ORDERED_THEME_IDS: ThemeId[] = [
   'shahi-crimson',
   'jodhpur-sapphire',
   'nawabi-zardozi',
+  'palace-sunset',
 ];
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
@@ -273,6 +274,35 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       bodyFont: 'font-sans',
     },
     waxSealInitialDefault: 'R&M',
+  },
+  'palace-sunset': {
+    id: 'palace-sunset',
+    name: 'Royal Palace Sunset',
+    subtitle: 'Grand wrought-iron palace gates swing open into a rose-petal sunset sky above a royal sandstone palace',
+    heroImg: '/assets/thumbs/palace-sunset.webp',
+    badge: '✨ New 3D Gates',
+    previewColor: '#78350F',
+    accentGold: '#D97706',
+    colors: {
+      envelopeExterior: '#66240C',
+      envelopeFlap: '#853216',
+      envelopeInterior: '#451A03',
+      envelopeLiningPattern: 'linear-gradient(135deg, #78350F 0%, #B45309 50%, #451A03 100%)',
+      waxSealBackground: '#8A1C14',
+      waxSealColor: '#FEF3C7',
+      cardBackground: '#F5F0E6',
+      cardBorder: '#D97706',
+      cardHeaderColor: '#2F2A24',
+      cardTextColor: '#2F2A24',
+      accentGlow: 'rgba(217, 119, 6, 0.35)',
+      badgeBg: '#FEF3C7',
+      badgeText: '#92400E',
+    },
+    typography: {
+      headingFont: 'font-serif',
+      bodyFont: 'font-sans',
+    },
+    waxSealInitialDefault: 'A&Z',
   },
 };
 
