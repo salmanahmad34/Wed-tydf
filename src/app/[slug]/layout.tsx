@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DataService } from '@/lib/data-service';
+import { getServerInvitationBySlug } from '@/lib/server-invite';
 import { SITE_CONFIG } from '@/config/site';
 
 interface LayoutProps {
@@ -54,7 +54,7 @@ export async function generateMetadata({
   const slug = params?.slug || 'wedding';
   const baseUrl = SITE_CONFIG.url;
 
-  const inv = await DataService.getInvitationBySlug(slug);
+  const inv = await getServerInvitationBySlug(slug);
 
   if (!inv) {
     return {

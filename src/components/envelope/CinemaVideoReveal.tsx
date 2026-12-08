@@ -177,6 +177,8 @@ export default function CinemaVideoReveal({
         src={isPlaying && heroImageSrc ? heroImageSrc : posterSrc}
         alt=""
         aria-hidden="true"
+        fetchPriority="high"
+        decoding="sync"
         className="absolute inset-0 w-full h-full object-cover pointer-events-none z-0"
       />
 
@@ -188,7 +190,7 @@ export default function CinemaVideoReveal({
           poster={posterSrc}
           muted
           playsInline
-          preload={isPreview ? 'none' : 'auto'}
+          preload={isPreview ? 'none' : 'metadata'}
           controls={false}
           disablePictureInPicture
           disableRemotePlayback

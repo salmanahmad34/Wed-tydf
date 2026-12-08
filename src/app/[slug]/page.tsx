@@ -1,59 +1,20 @@
-'use client';
+import React from 'react';
+import { getServerGuestByToken, getServerInvitationBySlug } from '@/lib/server-invite';
+import InviteClientView from '@/components/invitation/InviteClientView';
 
 export const dynamic = 'force-dynamic';
 
-import React, { useEffect, useState, Suspense } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
-import { DataService } from '@/lib/data-service';
-import { Invitation, GuestWithRsvp } from '@/types/database';
-import EnvelopeExperience from '@/components/envelope/EnvelopeExperience';
-import { Loader2 } from 'lucide-react';
+interface PageProps {
+  params: { slug: string };
+  searchParams?: { guest?: string | string[] };
+}
 
-function GuestInviteContent() {
-  const params = useParams();
-  const searchParams = useSearchParams();
+export default async function DirectCoupleInvitePage({ params, searchParams }: PageProps) {
+  const slug = params?.slug || 'mir-weds-falak';
+  const rawGuest = searchParams?.guest;
+  const guestToken = Array.isArray(rawGuest) ? rawGuest[0] : rawGuest || null;
 
-  const slug = (params?.slug as string) || 'mir-weds-falak';
-  const guestToken = searchParams?.get('guest') || null;
-
-  const [invitation, setInvitation] = useState<Invitation | null>(null);
-  const [guest, setGuest] = useState<GuestWithRsvp | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const inv = await DataService.getInvitationBySlug(slug);
-        setInvitation(inv);
-
-        if (guestToken && inv) {
-          const foundGuest = await DataService.getGuestByToken(guestToken, inv.id);
-          if (foundGuest) {
-            setGuest(foundGuest);
-            // Read receipt: Mark link opened
-            DataService.markLinkOpened(foundGuest.id);
-          }
-        }
-      } catch (err) {
-        console.error('Error loading invite page:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadData();
-  }, [slug, guestToken]);
-
-  if (loading) {
-    return (
-      <div className="w-full min-h-screen flex flex-col items-center justify-center bg-[#FAF8F5] paper-texture">
-        <Loader2 className="w-8 h-8 animate-spin text-[#C5A059] mb-3" />
-        <span className="font-serif italic text-stone-600 text-sm">
-          Preparing your royal invitation...
-        </span>
-      </div>
-    );
-  }
+  const invitation = await getServerInvitationBySlug(slug);
 
   if (!invitation) {
     return (
@@ -73,30 +34,7 @@ function GuestInviteContent() {
     );
   }
 
-  return (
-    <main className="w-full h-[100dvh] overflow-hidden overscroll-none">
-      <EnvelopeExperience
-        invitation={invitation}
-        guest={guest}
-        autoPlayAudio={true}
-      />
-    </main>
-  );
-}
+  const guest = guestToken ? await getServerGuestByToken(guestToken, invitation.id) : null;
 
-export default function DirectCoupleInvitePage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="w-full min-h-screen flex flex-col items-center justify-center bg-[#FAF8F5] paper-texture">
-          <Loader2 className="w-8 h-8 animate-spin text-[#C5A059] mb-3" />
-          <span className="font-serif italic text-stone-600 text-sm">
-            Unsealing envelope...
-          </span>
-        </div>
-      }
-    >
-      <GuestInviteContent />
-    </Suspense>
-  );
+  return <InviteClientView invitation={invitation} guest={guest} />;
 }
