@@ -382,6 +382,8 @@ export default function EnvelopeExperience({
   const isKashmirLotus = invitation.theme_id === 'kashmir-lotus';
   const isNawabiZardozi = invitation.theme_id === 'nawabi-zardozi';
   const isMarblePalace = invitation.theme_id === 'marble-palace';
+  const isPalaceSunset = invitation.theme_id === 'palace-sunset';
+  const skipScratchCountdown = isMarblePalace || isPalaceSunset;
   const isDarkPalace = isPearlVeil || isKashmirLotus || isNawabiZardozi;
   const isDarkRoyalTheme =
     invitation.theme_id === 'midnight-minimalist' ||
@@ -411,7 +413,7 @@ export default function EnvelopeExperience({
       : invitation.theme_id === 'kashmir-lotus'
       ? '/assets/kashmir-lotus/hero-kashmir-lotus.gif'
       : invitation.theme_id === 'palace-sunset'
-      ? '/assets/palace-sunset/hero-palace-sunset.gif'
+      ? '/assets/palace-sunset/hero-palace-sunset.webp'
       : invitation.theme_id === 'marble-palace'
       ? '/assets/marble-palace/hero-marble-palace.webp'
       : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg';
@@ -1066,7 +1068,7 @@ export default function EnvelopeExperience({
                     }
                   />
 
-                  {(isDateRevealed || isMarblePalace) && (
+                  {(isDateRevealed || skipScratchCountdown) && (
                     <motion.div
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -1221,8 +1223,8 @@ export default function EnvelopeExperience({
                     }`}
                   />
 
-                  {/* 3 Interactive Scratchable Countdown Boxes (Days, Hours, Minutes) — Disabled on Marble Palace (clean direct display) */}
-                  {isMarblePalace ? (
+                  {/* 3 Interactive Scratchable Countdown Boxes (Days, Hours, Minutes) — Disabled on Marble Palace & Palace Sunset (clean direct display) */}
+                  {skipScratchCountdown ? (
                     <ScrollRevealBlock
                       direction="up"
                       delay={0.14}
