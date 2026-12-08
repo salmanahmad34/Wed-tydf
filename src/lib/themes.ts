@@ -11,6 +11,7 @@ export const ORDERED_THEME_IDS: ThemeId[] = [
   'jodhpur-sapphire',
   'nawabi-zardozi',
   'palace-sunset',
+  'marble-palace',
 ];
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
@@ -303,6 +304,35 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       bodyFont: 'font-sans',
     },
     waxSealInitialDefault: 'A&Z',
+  },
+  'marble-palace': {
+    id: 'marble-palace',
+    name: 'Royal Marble Palace',
+    subtitle: 'Ivory-gold floral palace doors open into a sunlit white-marble courtyard under a rose-petal sky',
+    heroImg: '/assets/thumbs/marble-palace.webp',
+    badge: '✨ 3D Marble Palace',
+    previewColor: '#A8824B',
+    accentGold: '#C9A84C',
+    colors: {
+      envelopeExterior: '#F9F6F0',
+      envelopeFlap: '#F0EAE0',
+      envelopeInterior: '#E5DDD0',
+      envelopeLiningPattern: 'linear-gradient(135deg, #FFFDF9 0%, #F4EFE6 50%, #E8DFD0 100%)',
+      waxSealBackground: '#B5893D',
+      waxSealColor: '#FFFDF8',
+      cardBackground: '#FAF8F5',
+      cardBorder: '#C9A84C',
+      cardHeaderColor: '#2E1A14',
+      cardTextColor: '#2E1A14',
+      accentGlow: 'rgba(201, 168, 76, 0.35)',
+      badgeBg: '#FAF5EC',
+      badgeText: '#7D5C2B',
+    },
+    typography: {
+      headingFont: 'font-serif',
+      bodyFont: 'font-sans',
+    },
+    waxSealInitialDefault: 'I&A',
   },
 };
 

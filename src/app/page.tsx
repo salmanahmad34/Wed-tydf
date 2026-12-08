@@ -15,6 +15,7 @@ import {
   EIGHTH_DEMO_INVITATION,
   NINTH_DEMO_INVITATION,
   TENTH_DEMO_INVITATION,
+  ELEVENTH_DEMO_INVITATION,
 } from '@/lib/data-service';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
 import { Invitation } from '@/types/database';
@@ -197,6 +198,18 @@ const SIGNATURE_CARD_DESIGNS = [
     heroImg: '/assets/thumbs/palace-sunset.webp',
     shortDesc: 'Tap anywhere as wrought-iron gold palace gates swing open into a rose-petal sunset sky.',
   },
+  {
+    id: 'marble-palace',
+    category: '3D Haveli Courtyard',
+    badge: '✨ 3D Marble Palace',
+    name: 'Royal Marble Palace',
+    couple: 'Inaya weds Ayaan',
+    slug: 'inaya-ayaan-marble',
+    query: '',
+    price: '₹99',
+    heroImg: '/assets/thumbs/marble-palace.webp',
+    shortDesc: 'Tap anywhere as ivory-gold floral doors open into a sunlit white-marble palace under a rose-petal sky.',
+  },
 ];
 
 const FILTER_CATEGORIES = [
@@ -277,6 +290,7 @@ const DEMO_INVITATIONS_BY_THEME: Record<string, Invitation> = {
   'jodhpur-sapphire': SIXTH_DEMO_INVITATION,
   'nawabi-zardozi': NINTH_DEMO_INVITATION,
   'palace-sunset': TENTH_DEMO_INVITATION,
+  'marble-palace': ELEVENTH_DEMO_INVITATION,
 };
 
 export default function LandingPage() {

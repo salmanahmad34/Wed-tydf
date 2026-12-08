@@ -710,6 +710,22 @@ export const TENTH_DEMO_INVITATION: Invitation = {
   },
 };
 
+export const ELEVENTH_DEMO_INVITATION: Invitation = {
+  ...INITIAL_DEMO_INVITATION,
+  id: 'inv-demo-marble-palace',
+  slug: 'inaya-ayaan-marble',
+  theme_id: 'marble-palace',
+  title: 'Wedding of Inaya & Ayaan',
+  design_config: {
+    ...INITIAL_DEMO_INVITATION.design_config,
+    couple_names: {
+      partner1: 'Inaya',
+      partner2: 'Ayaan',
+    },
+    wax_seal_initial: 'I&A',
+  },
+};
+
 // Initial demo guests
 const INITIAL_DEMO_GUESTS: GuestWithRsvp[] = [
   {
@@ -1306,6 +1322,7 @@ export const DataService = {
       EIGHTH_DEMO_INVITATION,
       NINTH_DEMO_INVITATION,
       TENTH_DEMO_INVITATION,
+      ELEVENTH_DEMO_INVITATION,
     ];
     const found = demoSamples.find((inv) => inv.slug === slug);
     if (found) return found;

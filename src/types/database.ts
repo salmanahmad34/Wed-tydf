@@ -8,7 +8,8 @@ export type ThemeId =
   | 'shahi-crimson'
   | 'kashmir-lotus'
   | 'nawabi-zardozi'
-  | 'palace-sunset';
+  | 'palace-sunset'
+  | 'marble-palace';
 
 export type RsvpStatus = 'attending' | 'declined' | 'pending';
 
