@@ -783,7 +783,15 @@ export default function EnvelopeExperience({
             {/* -----------------------------------------------------------------
                 HERO SECTION: UNIQUE THEME-SPECIFIC WATERCOLOR / PALACE SCENE (full viewport height matches video)
             ----------------------------------------------------------------- */}
-            <div className={`relative w-full ${isPreview ? 'h-full' : 'h-[100dvh]'} snap-start snap-always shrink-0 overflow-hidden`}>
+            <div
+              className={`relative w-full ${
+                isPreview
+                  ? allowPageScroll
+                    ? 'h-[500px] sm:h-[640px]'
+                    : 'min-h-[640px] aspect-[9/16]'
+                  : 'h-[100dvh]'
+              } snap-start snap-always shrink-0 overflow-hidden`}
+            >
               <img
                 src={heroImageSrc}
                 alt="Wedding Card Hero Scene"
@@ -930,8 +938,8 @@ export default function EnvelopeExperience({
                     className={`relative z-10 px-6 text-center flex flex-col items-center ${
                       invitation.theme_id === 'palace-sunset'
                         ? isPreview
-                          ? 'pt-[48px]'
-                          : 'pt-[9vh]'
+                          ? 'pt-[64px]'
+                          : 'pt-[10vh]'
                         : invitation.theme_id === 'midnight-minimalist'
                         ? 'pt-[80px]'
                         : invitation.theme_id === 'kashmir-lotus' ||
