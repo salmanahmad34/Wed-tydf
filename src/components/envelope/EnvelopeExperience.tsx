@@ -412,7 +412,7 @@ export default function EnvelopeExperience({
       ? '/assets/kashmir-lotus/hero-kashmir-lotus.gif'
       : invitation.theme_id === 'palace-sunset'
       ? '/assets/palace-sunset/hero-palace-sunset.gif'
-      : isMarblePalace
+      : invitation.theme_id === 'marble-palace'
       ? '/assets/marble-palace/hero-marble-palace.webp'
       : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg';
 
@@ -954,7 +954,11 @@ export default function EnvelopeExperience({
                 {stage === 'opened' && (
                   <div
                     className={`relative z-10 px-6 text-center flex flex-col items-center ${
-                      invitation.theme_id === 'palace-sunset' || invitation.theme_id === 'marble-palace'
+                      isMarblePalace
+                        ? isPreview
+                          ? 'pt-[50px]'
+                          : 'pt-[8vh]'
+                        : invitation.theme_id === 'palace-sunset'
                         ? isPreview
                           ? 'pt-[64px]'
                           : 'pt-[10vh]'
@@ -979,7 +983,7 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner1 || 'ZOYA'}
                     className={`font-serif ${
-                      isMarblePalace ? 'text-[38px] sm:text-[42px]' : 'text-[31px]'
+                      isMarblePalace ? 'text-[39px] sm:text-[42px]' : 'text-[31px]'
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
@@ -1013,7 +1017,7 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner2 || 'AYAAN'}
                     className={`font-serif ${
-                      isMarblePalace ? 'text-[38px] sm:text-[42px]' : 'text-[31px]'
+                      isMarblePalace ? 'text-[39px] sm:text-[42px]' : 'text-[31px]'
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
@@ -1075,7 +1079,9 @@ export default function EnvelopeExperience({
                         delay={0.1}
                         duration={0.8}
                         text={dotDate}
-                        className={`font-serif text-[13px] tracking-[0.22em] font-normal uppercase ${
+                        className={`font-serif ${
+                          isMarblePalace ? 'text-[14px] font-semibold' : 'text-[13px] font-normal'
+                        } tracking-[0.22em] uppercase ${
                           isDarkRoyalTheme
                             ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.92)]'
                             : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace
@@ -1132,8 +1138,8 @@ export default function EnvelopeExperience({
                     ? { backgroundColor: isKashmirLotus ? '#0F0914' : '#1A110B' }
                     : isMarblePalace
                     ? {
-                        backgroundColor: '#FAF7F2',
-                        backgroundImage: "url('/assets/marble-palace/bg-marble-arch.jpg')",
+                        backgroundColor: '#FAF8F5',
+                        backgroundImage: "url('/assets/marble-palace/bg-marble-floral.webp')",
                         backgroundSize: '100% auto',
                         backgroundRepeat: 'repeat-y',
                         backgroundPosition: 'top center',
@@ -1193,86 +1199,77 @@ export default function EnvelopeExperience({
                 />
 
                 {/* ===============================================================
-                    BLOCK 1: LIVE COUNTDOWN & CELEBRATION (Direct on Marble Palace, 3-Box Scratch on others)
+                    BLOCK 1: LIVE 3-BOX SCRATCH COUNTDOWN & CELEBRATION
                 =============================================================== */}
                 <section
                   id="card-section-countdown"
-                  className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-6 text-center`}
-                  style={
-                    isMarblePalace
-                      ? {
-                          backgroundImage: "url('/assets/marble-palace/bg-sky-floral.webp')",
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
-                        }
-                      : undefined
-                  }
+                  className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
                 >
                   <ScrollInkHeading
                     text="Countdown"
-                    className={`font-serif font-semibold tracking-[0.08em] uppercase text-[25px] leading-tight ${
+                    className={`font-serif font-semibold tracking-[0.06em] uppercase text-[24px] leading-tight ${
                       isDarkPalace
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
-                        : isMarblePalace
-                        ? 'text-[#2A1812] drop-shadow-[0_1px_12px_rgba(255,255,255,0.96)]'
                         : 'text-[#2f2a24]'
                     }`}
                   />
                   <ScrollWordReveal
                     text="Counting every moment until we celebrate together"
                     delay={0.12}
-                    className={`font-sans text-[12.5px] tracking-wide mt-1.5 mb-2 ${
-                      isDarkPalace
-                        ? 'text-[#E8D7B9]'
-                        : isMarblePalace
-                        ? 'text-[#432B1E] font-medium drop-shadow-[0_1px_10px_rgba(255,255,255,0.96)]'
-                        : 'text-[#5a4e42]'
+                    className={`font-sans text-[12.5px] tracking-wide mt-1 mb-2 ${
+                      isDarkPalace ? 'text-[#E8D7B9]' : 'text-[#5a4e42]'
                     }`}
                   />
 
+                  {/* 3 Interactive Scratchable Countdown Boxes (Days, Hours, Minutes) — Disabled on Marble Palace (clean direct display) */}
                   {isMarblePalace ? (
-                    <div className="mt-6 flex flex-col items-center">
-                      <ScrollOrnamentDivider
-                        diamond
-                        className="flex items-center justify-center gap-2.5 mb-5 opacity-85"
-                        lineColorClass="bg-[#8C5B32]"
-                        dotColorClass="bg-[#8C5B32]"
-                      />
+                    <ScrollRevealBlock
+                      direction="up"
+                      delay={0.14}
+                      className="mt-6 w-full max-w-[330px] mx-auto flex flex-col items-center"
+                    >
+                      <p className="font-serif italic text-[17px] text-[#3B241A] tracking-wide drop-shadow-[0_1px_6px_rgba(255,253,249,0.95)]">
+                        {readableEventDate}
+                      </p>
+                      <div className="flex items-center justify-center gap-2.5 my-3 opacity-80">
+                        <span className="h-[1px] w-10 bg-[#B68E48]" />
+                        <span className="text-[10px] text-[#B68E48]">✦</span>
+                        <span className="h-[1px] w-10 bg-[#B68E48]" />
+                      </div>
 
-                      <div className="grid grid-cols-4 items-center w-full max-w-[310px] mx-auto">
+                      <div className="w-full grid grid-cols-4 gap-2 py-3">
                         {[
-                          { label: 'Days', value: String(timeLeft.days).padStart(2, '0') },
-                          { label: 'Hours', value: String(timeLeft.hours).padStart(2, '0') },
-                          { label: 'Mins', value: String(timeLeft.minutes).padStart(2, '0') },
-                          { label: 'Secs', value: String(timeLeft.seconds).padStart(2, '0') },
-                        ].map((unit, i) => (
+                          { label: 'Days', value: timeLeft.days },
+                          { label: 'Hours', value: timeLeft.hours },
+                          { label: 'Mins', value: timeLeft.minutes },
+                          { label: 'Secs', value: timeLeft.seconds },
+                        ].map((unit, idx) => (
                           <div
                             key={unit.label}
-                            className={`flex flex-col items-center px-1 ${
-                              i > 0 ? 'border-l border-[#8C5B32]/35' : ''
+                            className={`flex flex-col items-center justify-center py-1 ${
+                              idx < 3 ? 'border-r border-[#C9A84C]/35' : ''
                             }`}
                           >
-                            <span className="font-serif text-[32px] font-semibold leading-none text-[#2A1812] drop-shadow-[0_1px_12px_rgba(255,255,255,0.98)]">
-                              {unit.value}
+                            <span className="font-serif text-[32px] font-semibold leading-none text-[#2B1B15] tabular-nums drop-shadow-[0_1px_8px_rgba(255,253,249,0.95)]">
+                              {String(unit.value).padStart(2, '0')}
                             </span>
-                            <span className="font-sans text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#6B4423] mt-1.5 drop-shadow-[0_1px_8px_rgba(255,255,255,0.98)]">
+                            <span className="mt-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7A5434] drop-shadow-[0_1px_6px_rgba(255,253,249,0.95)]">
                               {unit.label}
                             </span>
                           </div>
                         ))}
                       </div>
 
-                      <div className="mt-7 space-y-1">
-                        <p className="font-serif italic text-[17px] font-medium text-[#2A1812] drop-shadow-[0_1px_12px_rgba(255,255,255,0.98)]">
-                          {readableEventDate}
-                        </p>
-                        <p className="font-serif text-[12px] tracking-[0.24em] uppercase text-[#6B4423] font-semibold drop-shadow-[0_1px_10px_rgba(255,255,255,0.98)]">
-                          {dotDate}
-                        </p>
-                      </div>
-                    </div>
+                      <button
+                        type="button"
+                        onClick={() => scrollToNextSection(hasVenue ? 'card-section-venue' : 'card-section-timeline')}
+                        className="mt-5 inline-flex items-center gap-1.5 px-5 py-2 rounded-full border border-[#C9A84C]/60 bg-[#FAF7F2]/75 text-[#3B241A] font-serif text-[12.5px] tracking-[0.14em] uppercase hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                      >
+                        <span>Explore Invitation</span>
+                        <ChevronDown className="w-3.5 h-3.5 text-[#8C5B32]" />
+                      </button>
+                    </ScrollRevealBlock>
                   ) : (
-                    /* 3 Interactive Scratchable Countdown Boxes (Days, Hours, Minutes) */
                     <ScratchCountdownBoxes
                       timeLeft={timeLeft}
                       invitationSlug={invitation.slug || invitation.id}
@@ -1294,24 +1291,35 @@ export default function EnvelopeExperience({
                 {hasVenue && (
                   <section
                     id="card-section-venue"
-                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-5 text-center`}
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-6 px-4 text-center ${
+                      isMarblePalace ? 'overflow-hidden bg-cover bg-center' : ''
+                    }`}
                     style={
                       isMarblePalace
                         ? {
                             backgroundImage: "url('/assets/marble-palace/bg-sky-floral.webp')",
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
                           }
                         : undefined
                     }
                   >
+                    {isMarblePalace && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          background:
+                            'linear-gradient(180deg, rgba(250,248,245,0.92) 0%, rgba(250,248,245,0.12) 14%, rgba(250,248,245,0.06) 72%, rgba(250,248,245,0.94) 100%)',
+                        }}
+                      />
+                    )}
+                    <div className="relative z-10 flex flex-col items-center">
                     <ScrollInkHeading
                       text="The Venue"
                       className={`font-great-vibes text-[46px] leading-tight mb-3 ${
                         isDarkPalace
                           ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
                           : isMarblePalace
-                          ? 'text-[#2A1812] drop-shadow-[0_1px_12px_rgba(255,255,255,0.98)]'
+                          ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
                           : 'text-[#2f2a24]'
                       }`}
                     />
@@ -1320,17 +1328,17 @@ export default function EnvelopeExperience({
                       direction="scale"
                       delay={0.08}
                       className={`relative mx-auto w-full ${
-                        isMarblePalace
-                          ? 'max-w-[360px]'
-                          : isDarkPalace
-                          ? 'max-w-[345px] rounded-2xl overflow-hidden border border-[#E5C17B]/45 shadow-[0_16px_40px_rgba(0,0,0,0.68)]'
-                          : 'max-w-[345px] rounded-2xl overflow-hidden'
+                        isMarblePalace ? 'max-w-[360px]' : 'max-w-[345px] rounded-2xl overflow-hidden'
+                      } ${
+                        isDarkPalace
+                          ? 'border border-[#E5C17B]/45 shadow-[0_16px_40px_rgba(0,0,0,0.68)]'
+                          : ''
                       }`}
                     >
                       <img
                         src={
                           isMarblePalace
-                            ? '/assets/marble-palace/venue-palace-cutout.png'
+                            ? '/assets/marble-palace/venue-marble-palace.png'
                             : isKashmirLotus
                             ? '/assets/kashmir-lotus/venue-kashmir-lotus.jpg'
                             : invitation.theme_id === 'nawabi-zardozi'
@@ -1342,7 +1350,7 @@ export default function EnvelopeExperience({
                         alt={invitation.venue_details.venue_name}
                         className={`w-full h-auto mx-auto ${
                           isMarblePalace
-                            ? 'object-contain drop-shadow-[0_10px_24px_rgba(42,24,18,0.22)]'
+                            ? 'object-contain drop-shadow-[0_14px_26px_rgba(46,26,20,0.2)]'
                             : isDarkPalace
                             ? 'object-cover'
                             : 'object-contain mix-blend-multiply'
@@ -1357,7 +1365,7 @@ export default function EnvelopeExperience({
                         isDarkPalace
                           ? 'bg-[#22150D]/90 border-[#E5C17B]/75 text-[#E5C17B] shadow-md'
                           : isMarblePalace
-                          ? 'bg-transparent border-[#8C5B32]/70 text-[#6B4423]'
+                          ? 'bg-[#FAF8F5]/85 border-[#B68E48] text-[#7A5434]'
                           : 'bg-[#fbf9f5] border-[#5c724a] text-[#495e38]'
                       }`}
                     >
@@ -1368,11 +1376,11 @@ export default function EnvelopeExperience({
                       <ScrollInkHeading
                         as="h3"
                         text={invitation.venue_details.venue_name}
-                        className={`font-great-vibes text-[33px] leading-snug px-2 ${
+                        className={`font-great-vibes text-[31px] leading-snug px-2 ${
                           isDarkPalace
                             ? 'text-[#FFF4CF] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]'
                             : isMarblePalace
-                            ? 'text-[#2A1812] drop-shadow-[0_1px_12px_rgba(255,255,255,0.98)]'
+                            ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
                             : 'text-[#2f2a24]'
                         }`}
                       />
@@ -1381,11 +1389,11 @@ export default function EnvelopeExperience({
                       <ScrollWordReveal
                         text={invitation.venue_details.hall_name}
                         delay={0.08}
-                        className={`font-serif italic text-[14.5px] font-semibold px-6 mt-0.5 ${
+                        className={`font-serif italic text-[14px] font-semibold px-6 mt-0.5 ${
                           isDarkPalace
                             ? 'text-[#E5C17B]'
                             : isMarblePalace
-                            ? 'text-[#5C3A21] drop-shadow-[0_1px_10px_rgba(255,255,255,0.98)]'
+                            ? 'text-[#5C3A21] drop-shadow-[0_1px_8px_rgba(255,253,249,0.98)]'
                             : 'text-[#6e5d4b]'
                         }`}
                       />
@@ -1398,7 +1406,7 @@ export default function EnvelopeExperience({
                           isDarkPalace
                             ? 'text-[#E8D7B9]'
                             : isMarblePalace
-                            ? 'text-[#2E1A14] font-medium drop-shadow-[0_1px_10px_rgba(255,255,255,0.98)]'
+                            ? 'text-[#2E1E16] font-medium drop-shadow-[0_1px_8px_rgba(255,253,249,0.98)]'
                             : 'text-[#4a4238]'
                         }`}
                       />
@@ -1413,7 +1421,7 @@ export default function EnvelopeExperience({
                           className={`mt-5 mx-auto max-w-[285px] rounded-full px-4 py-2.5 shadow-md flex items-center justify-between gap-3 transition-transform hover:scale-[1.02] ${
                             isDarkPalace
                               ? 'bg-[#22150D]/90 hover:bg-[#2F1E13] text-[#FFF4CF] border border-[#E5C17B]/45 shadow-[0_12px_30px_rgba(0,0,0,0.55)]'
-                              : 'bg-[#fbf9f5] hover:bg-white text-[#2f2a24] border border-[#e6dec8]'
+                              : 'bg-[#fbf9f5]/95 hover:bg-white text-[#2f2a24] border border-[#e6dec8]'
                           }`}
                         >
                           <div
@@ -1449,6 +1457,7 @@ export default function EnvelopeExperience({
                         </a>
                       </ScrollRevealBlock>
                     )}
+                    </div>
                   </section>
                 )}
 
@@ -1483,162 +1492,152 @@ export default function EnvelopeExperience({
                     />
 
                     {isMarblePalace ? (
-                      <div className="max-w-[320px] mx-auto space-y-6 px-3">
+                      <div className="relative max-w-[330px] mx-auto px-3 space-y-6">
                         {scheduleItems.map((item, idx) => (
                           <ScrollRevealBlock
                             key={idx}
                             direction="up"
                             delay={idx * 0.08}
-                            className="flex flex-col items-center text-center"
+                            className={`flex flex-col items-center text-center ${
+                              idx < scheduleItems.length - 1
+                                ? 'pb-6 border-b border-[#C9A84C]/35'
+                                : 'pb-1'
+                            }`}
                           >
-                            <TimelineIllustration
-                              index={idx}
-                              darkPalace={false}
-                              className="w-11 h-11 mb-2"
-                            />
-
-                            <span className="font-sans font-bold text-[11px] tracking-[0.18em] uppercase text-[#8C5B32]">
+                            <span className="font-sans font-bold text-[11px] tracking-[0.2em] uppercase text-[#8C5B32] drop-shadow-[0_1px_6px_rgba(255,253,249,0.95)]">
                               {item.time}
                             </span>
 
                             <ScrollInkHeading
                               as="h3"
                               text={item.title}
-                              delay={0.06}
+                              delay={0.08}
                               duration={0.65}
-                              className="font-serif font-bold text-[19px] tracking-[0.04em] leading-snug mt-1 text-[#2A1812]"
+                              className="font-serif font-semibold text-[21px] tracking-[0.04em] leading-snug mt-1 text-[#2B1B15] drop-shadow-[0_1px_8px_rgba(255,253,249,0.98)]"
                             />
 
                             {item.location && (
                               <ScrollWordReveal
                                 text={item.location}
-                                delay={0.12}
+                                delay={0.14}
                                 stagger={0.03}
-                                className="font-serif italic text-[13.5px] font-medium mt-0.5 text-[#6B4423]"
+                                className="font-serif italic text-[13.5px] font-medium mt-1 text-[#6D4728] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]"
                               />
                             )}
 
                             {item.description && (
                               <ScrollWordReveal
                                 text={item.description}
-                                delay={0.16}
+                                delay={0.18}
                                 stagger={0.03}
-                                className="font-sans text-[12.5px] leading-relaxed mt-1.5 text-[#3F3128] max-w-[280px]"
+                                className="font-sans text-[12.5px] leading-relaxed mt-1.5 max-w-[280px] text-[#3B2A20] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]"
                               />
-                            )}
-
-                            {idx < scheduleItems.length - 1 && (
-                              <div className="flex items-center justify-center gap-2 mt-5 opacity-60">
-                                <span className="h-[1px] w-10 bg-[#C5A059]" />
-                                <span className="w-1.5 h-1.5 rotate-45 bg-[#C5A059]" />
-                                <span className="h-[1px] w-10 bg-[#C5A059]" />
-                              </div>
                             )}
                           </ScrollRevealBlock>
                         ))}
                       </div>
                     ) : (
-                      <div className="relative max-w-[348px] mx-auto pl-6">
-                        {/* Vertical Timeline Rail */}
-                        <motion.div
-                          initial={{ scaleY: 0 }}
-                          whileInView={{ scaleY: 1 }}
-                          viewport={{ once: true, amount: 0.1 }}
-                          transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
-                          style={{ transformOrigin: 'top center' }}
-                          className={`absolute left-[11px] top-6 bottom-6 w-[1.5px] ${
-                            isDarkPalace ? 'bg-[#E5C17B]/55' : 'bg-[#a68f74]/55'
-                          }`}
-                        />
+                    <div className="relative max-w-[348px] mx-auto pl-6">
+                      {/* Vertical Timeline Rail */}
+                      <motion.div
+                        initial={{ scaleY: 0 }}
+                        whileInView={{ scaleY: 1 }}
+                        viewport={{ once: true, amount: 0.1 }}
+                        transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ transformOrigin: 'top center' }}
+                        className={`absolute left-[11px] top-6 bottom-6 w-[1.5px] ${
+                          isDarkPalace ? 'bg-[#E5C17B]/55' : 'bg-[#a68f74]/55'
+                        }`}
+                      />
 
-                        <div className="space-y-4">
-                          {scheduleItems.map((item, idx) => (
-                            <div key={idx} className="relative">
-                              {/* Timeline Node Dot */}
-                              <motion.div
-                                initial={{ scale: 0, opacity: 0 }}
-                                whileInView={{ scale: 1, opacity: 1 }}
-                                viewport={{ once: true, amount: 0.4 }}
-                                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                                className={`absolute -left-[19px] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 z-10 ${
-                                  isDarkPalace
-                                    ? 'bg-[#1A110B] border-[#E5C17B] shadow-[0_0_8px_rgba(229,193,123,0.65)]'
-                                    : 'bg-[#fbf9f5] border-[#6E2E3A]'
-                                }`}
-                              />
+                      <div className="space-y-4">
+                        {scheduleItems.map((item, idx) => (
+                          <div key={idx} className="relative">
+                            {/* Timeline Node Dot */}
+                            <motion.div
+                              initial={{ scale: 0, opacity: 0 }}
+                              whileInView={{ scale: 1, opacity: 1 }}
+                              viewport={{ once: true, amount: 0.4 }}
+                              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                              className={`absolute -left-[19px] top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 z-10 ${
+                                isDarkPalace
+                                  ? 'bg-[#1A110B] border-[#E5C17B] shadow-[0_0_8px_rgba(229,193,123,0.65)]'
+                                  : 'bg-[#fbf9f5] border-[#6E2E3A]'
+                              }`}
+                            />
 
-                              {/* Clean Readable Event Card */}
-                              <ScrollRevealBlock
-                                direction="up"
-                                delay={idx * 0.08}
-                                className={`rounded-2xl p-3.5 flex items-center gap-3 text-left transition-colors ${
+                            {/* Clean Readable Event Card */}
+                            <ScrollRevealBlock
+                              direction="up"
+                              delay={idx * 0.08}
+                              className={`rounded-2xl p-3.5 flex items-center gap-3 text-left transition-colors ${
+                                isDarkPalace
+                                  ? 'bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_12px_30px_rgba(0,0,0,0.55)]'
+                                  : 'bg-[#fbf9f5]/95 backdrop-blur-sm border border-[#e3d7c3] shadow-sm'
+                              }`}
+                            >
+                              <div
+                                className={`w-14 h-14 rounded-xl flex items-center justify-center shrink-0 ${
                                   isDarkPalace
-                                    ? 'bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_12px_30px_rgba(0,0,0,0.55)]'
-                                    : 'bg-[#fbf9f5]/95 backdrop-blur-sm border border-[#e3d7c3] shadow-sm'
+                                    ? 'bg-[#2A1A10] border border-[#E5C17B]/25'
+                                    : 'bg-[#f4ece0] border border-[#e6dec8]'
                                 }`}
                               >
-                                <div
-                                  className={`w-14 h-14 rounded-xl flex items-center justify-center shrink-0 ${
+                                <TimelineIllustration
+                                  index={idx}
+                                  darkPalace={isDarkPalace}
+                                  className="w-12 h-12"
+                                />
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <span
+                                  className={`inline-block px-2.5 py-0.5 rounded-full font-sans font-bold text-[11px] tracking-[0.08em] uppercase ${
                                     isDarkPalace
-                                      ? 'bg-[#2A1A10] border border-[#E5C17B]/25'
-                                      : 'bg-[#f4ece0] border border-[#e6dec8]'
+                                      ? 'bg-[#E5C17B]/20 text-[#F5D88F] border border-[#E5C17B]/35'
+                                      : 'bg-[#6E2E3A]/10 text-[#6E2E3A] border border-[#6E2E3A]/20'
                                   }`}
                                 >
-                                  <TimelineIllustration
-                                    index={idx}
-                                    darkPalace={isDarkPalace}
-                                    className="w-12 h-12"
-                                  />
-                                </div>
+                                  {item.time}
+                                </span>
 
-                                <div className="min-w-0 flex-1">
-                                  <span
-                                    className={`inline-block px-2.5 py-0.5 rounded-full font-sans font-bold text-[11px] tracking-[0.08em] uppercase ${
-                                      isDarkPalace
-                                        ? 'bg-[#E5C17B]/20 text-[#F5D88F] border border-[#E5C17B]/35'
-                                        : 'bg-[#6E2E3A]/10 text-[#6E2E3A] border border-[#6E2E3A]/20'
-                                    }`}
-                                  >
-                                    {item.time}
-                                  </span>
+                                <ScrollInkHeading
+                                  as="h3"
+                                  text={item.title}
+                                  delay={0.08}
+                                  duration={0.65}
+                                  className={`font-serif font-bold text-[15.5px] tracking-[0.03em] leading-snug mt-1.5 ${
+                                    isDarkPalace ? 'text-[#FFF4CF]' : 'text-[#2B221B]'
+                                  }`}
+                                />
 
-                                  <ScrollInkHeading
-                                    as="h3"
-                                    text={item.title}
-                                    delay={0.08}
-                                    duration={0.65}
-                                    className={`font-serif font-bold text-[15.5px] tracking-[0.03em] leading-snug mt-1.5 ${
-                                      isDarkPalace ? 'text-[#FFF4CF]' : 'text-[#2B221B]'
+                                {item.location && (
+                                  <ScrollWordReveal
+                                    text={item.location}
+                                    delay={0.14}
+                                    stagger={0.03}
+                                    className={`font-sans text-[11px] font-medium mt-0.5 ${
+                                      isDarkPalace ? 'text-[#E5C17B]' : 'text-[#7a5c3e]'
                                     }`}
                                   />
+                                )}
 
-                                  {item.location && (
-                                    <ScrollWordReveal
-                                      text={item.location}
-                                      delay={0.14}
-                                      stagger={0.03}
-                                      className={`font-sans text-[11px] font-medium mt-0.5 ${
-                                        isDarkPalace ? 'text-[#E5C17B]' : 'text-[#7a5c3e]'
-                                      }`}
-                                    />
-                                  )}
-
-                                  {item.description && (
-                                    <ScrollWordReveal
-                                      text={item.description}
-                                      delay={0.18}
-                                      stagger={0.03}
-                                      className={`font-sans text-[12px] leading-relaxed mt-1 ${
-                                        isDarkPalace ? 'text-[#E8D7B9]' : 'text-[#4e4338]'
-                                      }`}
-                                    />
-                                  )}
-                                </div>
-                              </ScrollRevealBlock>
-                            </div>
-                          ))}
-                        </div>
+                                {item.description && (
+                                  <ScrollWordReveal
+                                    text={item.description}
+                                    delay={0.18}
+                                    stagger={0.03}
+                                    className={`font-sans text-[12px] leading-relaxed mt-1 ${
+                                      isDarkPalace ? 'text-[#E8D7B9]' : 'text-[#4e4338]'
+                                    }`}
+                                  />
+                                )}
+                              </div>
+                            </ScrollRevealBlock>
+                          </div>
+                        ))}
                       </div>
+                    </div>
                     )}
                   </section>
                 )}
@@ -1667,12 +1666,12 @@ export default function EnvelopeExperience({
 
                     <ScrollRevealBlock
                       direction="up"
-                      className={`p-6 ${
-                        isMarblePalace
-                          ? ''
-                          : isDarkPalace
-                          ? 'rounded-3xl bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
-                          : 'rounded-3xl shadow-md bg-[#fbf8f1]/85 backdrop-blur-xs border border-white/80'
+                      className={`rounded-3xl p-6 ${
+                        isDarkPalace
+                          ? 'bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
+                          : isMarblePalace
+                          ? 'bg-transparent border-0 shadow-none'
+                          : 'bg-[#fbf8f1]/85 backdrop-blur-xs border border-white/80 shadow-md'
                       }`}
                     >
                       <ScrollRevealBlock
@@ -1799,12 +1798,12 @@ export default function EnvelopeExperience({
 
                     <ScrollRevealBlock
                       direction="up"
-                      className={`p-6 ${
-                        isMarblePalace
-                          ? ''
-                          : isDarkPalace
-                          ? 'rounded-3xl bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
-                          : 'rounded-3xl shadow-md bg-[#fbf9f5] border border-[#e6dec8]'
+                      className={`rounded-3xl p-6 ${
+                        isDarkPalace
+                          ? 'bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
+                          : isMarblePalace
+                          ? 'bg-transparent border-0 shadow-none'
+                          : 'bg-[#fbf9f5] border border-[#e6dec8] shadow-md'
                       }`}
                     >
                       <ScrollWordReveal
@@ -1945,14 +1944,12 @@ export default function EnvelopeExperience({
                     <ScrollRevealBlock
                       direction="up"
                       className={`relative mx-auto w-full flex flex-col items-center justify-start ${
-                        isMarblePalace
-                          ? 'py-8 px-6'
-                          : isDarkPalace
+                        isDarkPalace
                           ? 'rounded-[30px] bg-[#1B120C]/90 backdrop-blur-sm border-2 border-[#E5C17B]/50 shadow-[0_20px_50px_rgba(0,0,0,0.7)] py-12 px-8'
                           : 'min-h-[610px] pt-20 pb-28 px-12'
                       }`}
                     >
-                      {isMarblePalace ? null : isDarkPalace ? (
+                      {isDarkPalace ? (
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-3 rounded-[22px] border border-[#E5C17B]/25"
@@ -2103,12 +2100,12 @@ export default function EnvelopeExperience({
 
                     <ScrollRevealBlock
                       direction="up"
-                      className={`relative mx-auto max-w-[310px] p-5 space-y-4 ${
-                        isMarblePalace
-                          ? ''
-                          : isDarkPalace
-                          ? 'rounded-[36px] border-2 shadow-md bg-[#1D120B]/90 backdrop-blur-sm border-[#E5C17B]/55 shadow-[0_18px_48px_rgba(0,0,0,0.68)]'
-                          : 'rounded-[36px] border-2 shadow-md bg-[#fbf8f1]/90 border-[#C5A059]'
+                      className={`relative mx-auto max-w-[310px] rounded-[36px] p-5 space-y-4 ${
+                        isDarkPalace
+                          ? 'bg-[#1D120B]/90 backdrop-blur-sm border-2 border-[#E5C17B]/55 shadow-[0_18px_48px_rgba(0,0,0,0.68)]'
+                          : isMarblePalace
+                          ? 'bg-transparent border-0 shadow-none'
+                          : 'bg-[#fbf8f1]/90 border-2 border-[#C5A059] shadow-md'
                       }`}
                     >
                       {cfg.show_couple_portrait !== false && (
@@ -2199,12 +2196,12 @@ export default function EnvelopeExperience({
 
                     <ScrollRevealBlock
                       direction="up"
-                      className={`p-4 text-left ${
-                        isMarblePalace
-                          ? ''
-                          : isDarkPalace
-                          ? 'rounded-3xl shadow-md bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
-                          : 'rounded-3xl shadow-md bg-[#fbf8f1]/85 border border-[#e6dec8]'
+                      className={`rounded-3xl p-4 text-left ${
+                        isDarkPalace
+                          ? 'bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_18px_45px_rgba(0,0,0,0.65)]'
+                          : isMarblePalace
+                          ? 'bg-transparent border-0 shadow-none'
+                          : 'bg-[#fbf8f1]/85 border border-[#e6dec8] shadow-md'
                       }`}
                     >
                       <ScrollRevealBlock
@@ -2302,12 +2299,10 @@ export default function EnvelopeExperience({
                             key={idx}
                             direction="up"
                             delay={idx * 0.08}
-                            className={`overflow-hidden ${
-                              isMarblePalace
-                                ? 'border-b border-[#C5A059]/35'
-                                : isDarkPalace
-                                ? 'rounded-xl shadow-xs bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/35'
-                                : 'rounded-xl shadow-xs bg-[#fbf9f5] border border-[#e6dec8]'
+                            className={`rounded-xl shadow-xs overflow-hidden ${
+                              isDarkPalace
+                                ? 'bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/35'
+                                : 'bg-[#fbf9f5] border border-[#e6dec8]'
                             }`}
                           >
                             <button
