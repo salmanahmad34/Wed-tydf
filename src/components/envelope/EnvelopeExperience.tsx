@@ -36,6 +36,7 @@ import {
   Copy,
   Check,
   Crown,
+  Phone,
   X,
 } from 'lucide-react';
 
@@ -373,6 +374,15 @@ export default function EnvelopeExperience({
 
   const faqItems = cfg.faqs?.filter((f) => f.q?.trim() && f.a?.trim()) || [];
   const showFaq = cfg.show_faq === true && faqItems.length > 0;
+
+  const DEFAULT_INVITATION_WISHES =
+    'With the blessings of Almighty and our beloved families, we warmly invite you and your loved ones to grace our wedding celebration with your prayers, love, and presence.';
+  const wishesText = cfg.invitation_wishes?.trim() || DEFAULT_INVITATION_WISHES;
+  const showWishes = cfg.show_wishes !== false && Boolean(wishesText);
+
+  const contactItems =
+    cfg.contact_numbers?.filter((c) => c.phone?.trim() || c.name?.trim()) || [];
+  const showContacts = cfg.show_contacts !== false && contactItems.length > 0;
 
   const showRsvp = cfg.show_rsvp !== false;
 
@@ -1201,12 +1211,48 @@ export default function EnvelopeExperience({
                 />
 
                 {/* ===============================================================
-                    BLOCK 1: LIVE 3-BOX SCRATCH COUNTDOWN & CELEBRATION
+                    BLOCK 0 & 1: WARM WEDDING WISHES + COUNTDOWN & CELEBRATION
                 =============================================================== */}
                 <section
                   id="card-section-countdown"
                   className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
                 >
+                  {showWishes && (
+                    <ScrollRevealBlock
+                      direction="up"
+                      delay={0.05}
+                      className="max-w-[330px] mx-auto mb-7 px-3"
+                    >
+                      <ScrollInkHeading
+                        text="With Warm Wishes"
+                        className={`font-great-vibes text-[36px] leading-tight mb-2 ${
+                          isDarkPalace
+                            ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+                            : isMarblePalace
+                            ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
+                            : 'text-[#2f2a24]'
+                        }`}
+                      />
+                      <ScrollWordReveal
+                        text={`“${wishesText}”`}
+                        delay={0.08}
+                        stagger={0.025}
+                        className={`font-serif italic text-[14.5px] leading-relaxed ${
+                          isDarkPalace
+                            ? 'text-[#F3E5C8] drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
+                            : isMarblePalace
+                            ? 'text-[#3B241A] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
+                            : 'text-[#4a3f35]'
+                        }`}
+                      />
+                      <ScrollOrnamentDivider
+                        className="flex items-center justify-center gap-2.5 mt-4 opacity-75"
+                        lineColorClass={isDarkPalace ? 'bg-[#E5C17B]/70' : undefined}
+                        dotColorClass={isDarkPalace ? 'bg-[#E5C17B]' : undefined}
+                      />
+                    </ScrollRevealBlock>
+                  )}
+
                   <ScrollInkHeading
                     text="Countdown"
                     className={`font-serif font-semibold tracking-[0.06em] uppercase text-[24px] leading-tight ${
@@ -2346,6 +2392,122 @@ export default function EnvelopeExperience({
                                 </motion.div>
                               )}
                             </AnimatePresence>
+                          </ScrollRevealBlock>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+
+                {/* ===============================================================
+                    BLOCK 9B: FAMILY CONTACTS (Optional — Shown when host adds contact numbers)
+                =============================================================== */}
+                {showContacts && (
+                  <section
+                    id="card-section-contacts"
+                    className={`relative z-10 snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
+                  >
+                    <ScrollOrnamentDivider
+                      className={`flex items-center justify-center gap-3 mb-4 ${
+                        isDarkPalace ? 'opacity-80' : 'opacity-45'
+                      }`}
+                      lineColorClass={isDarkPalace ? 'bg-[#E5C17B]/70' : undefined}
+                      dotColorClass={isDarkPalace ? 'bg-[#E5C17B]' : undefined}
+                    />
+
+                    <ScrollInkHeading
+                      text="Contact & Assistance"
+                      className={`font-great-vibes text-[40px] leading-tight mb-1 ${
+                        isDarkPalace
+                          ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+                          : isMarblePalace
+                          ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
+                          : 'text-[#2f2a24]'
+                      }`}
+                    />
+                    <ScrollWordReveal
+                      text="For directions or any assistance, feel free to reach out"
+                      delay={0.1}
+                      className={`font-sans text-[12px] mb-5 px-3 ${
+                        isDarkPalace
+                          ? 'text-[#E8D7B9]'
+                          : isMarblePalace
+                          ? 'text-[#5C3A21] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
+                          : 'text-[#5a4e42]'
+                      }`}
+                    />
+
+                    <div className="max-w-[330px] w-full mx-auto space-y-3">
+                      {contactItems.map((contact, idx) => {
+                        const cleanTel = (contact.phone || '').replace(/[^+\d]/g, '');
+                        return (
+                          <ScrollRevealBlock
+                            key={idx}
+                            direction="up"
+                            delay={idx * 0.08}
+                            className={`flex items-center justify-between gap-3 px-4 py-3 text-left ${
+                              isDarkPalace
+                                ? 'rounded-2xl bg-[#1D120B]/90 backdrop-blur-sm border border-[#E5C17B]/40 shadow-[0_10px_28px_rgba(0,0,0,0.55)]'
+                                : isMarblePalace
+                                ? 'bg-transparent border-b border-[#C9A84C]/35 last:border-b-0 px-2'
+                                : 'rounded-2xl bg-[#fbf9f5]/95 border border-[#e6dec8] shadow-xs'
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              {contact.name && (
+                                <p
+                                  className={`font-serif font-semibold text-[15.5px] leading-snug truncate ${
+                                    isDarkPalace
+                                      ? 'text-[#FFF4CF]'
+                                      : isMarblePalace
+                                      ? 'text-[#2B1B15] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
+                                      : 'text-[#2f2a24]'
+                                  }`}
+                                >
+                                  {contact.name}
+                                </p>
+                              )}
+                              {contact.relation && (
+                                <p
+                                  className={`font-sans text-[11px] uppercase tracking-[0.12em] mt-0.5 truncate ${
+                                    isDarkPalace
+                                      ? 'text-[#E5C17B]'
+                                      : isMarblePalace
+                                      ? 'text-[#7A5434] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
+                                      : 'text-[#7a5c3e]'
+                                  }`}
+                                >
+                                  {contact.relation}
+                                </p>
+                              )}
+                              {contact.phone && (
+                                <p
+                                  className={`font-sans text-[12.5px] font-medium mt-0.5 tabular-nums ${
+                                    isDarkPalace
+                                      ? 'text-[#E8D7B9]'
+                                      : isMarblePalace
+                                      ? 'text-[#3B241A] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
+                                      : 'text-[#4a4238]'
+                                  }`}
+                                >
+                                  {contact.phone}
+                                </p>
+                              )}
+                            </div>
+
+                            {cleanTel && (
+                              <a
+                                href={`tel:${cleanTel}`}
+                                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] shrink-0 transition-transform hover:scale-105 ${
+                                  isDarkPalace
+                                    ? 'bg-gradient-to-r from-[#D5AE5C] via-[#E8C97E] to-[#C99B3B] text-[#1A110B]'
+                                    : 'bg-[#291418] hover:bg-[#3d2126] text-white'
+                                }`}
+                              >
+                                <Phone className="w-3.5 h-3.5" />
+                                <span>Call</span>
+                              </a>
+                            )}
                           </ScrollRevealBlock>
                         );
                       })}

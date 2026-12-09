@@ -36,6 +36,12 @@ export interface FaqItem {
   a: string;
 }
 
+export interface ContactPerson {
+  name: string;
+  relation?: string;
+  phone: string;
+}
+
 export interface RsvpCustomField {
   id: string;
   label: string;
@@ -102,6 +108,12 @@ export interface DesignConfig {
 
   show_faq?: boolean;
   faqs?: FaqItem[];
+
+  show_wishes?: boolean;
+  invitation_wishes?: string;
+
+  show_contacts?: boolean;
+  contact_numbers?: ContactPerson[];
 
   show_rsvp?: boolean;
   rsvp_config?: RsvpConfig;

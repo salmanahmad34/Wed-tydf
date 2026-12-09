@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { DataService } from '@/lib/data-service';
-import { Invitation, ThemeId, TimelineItem } from '@/types/database';
+import { Invitation, ThemeId, TimelineItem, ContactPerson } from '@/types/database';
 import { THEMES } from '@/lib/themes';
 import { luxuryAudio } from '@/lib/audio';
 import EnvelopeExperience from '@/components/envelope/EnvelopeExperience';
@@ -545,9 +545,111 @@ export default function InvitationEditorPage() {
                   type="text"
                   value={invitation.venue_details.dress_code || ''}
                   onChange={(e) => handleUpdateVenue({ dress_code: e.target.value })}
-                  placeholder="Black Tie & Royal Elegance (Emerald touches welcomed)"
+                  placeholder="Modest & Traditional Attire"
                   className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
                 />
+              </div>
+
+              {/* Wedding Wishes / Guest Invitation Message */}
+              <div className="space-y-1.5 pt-2 border-t border-stone-200">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600">
+                    Wedding Wishes / Guest Invitation Note
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-stone-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={invitation.design_config.show_wishes !== false}
+                      onChange={(e) => handleUpdateDesign({ show_wishes: e.target.checked })}
+                      className="rounded border-stone-300"
+                    />
+                    <span>Show</span>
+                  </label>
+                </div>
+                {invitation.design_config.show_wishes !== false && (
+                  <textarea
+                    rows={2}
+                    value={invitation.design_config.invitation_wishes || ''}
+                    onChange={(e) => handleUpdateDesign({ invitation_wishes: e.target.value })}
+                    placeholder="With the blessings of Almighty and our beloved families, we warmly invite you..."
+                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 resize-none"
+                  />
+                )}
+              </div>
+
+              {/* Family / Host Contact Numbers */}
+              <div className="space-y-2 pt-2 border-t border-stone-200">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600">
+                    Contact Numbers
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const existing: ContactPerson[] = invitation.design_config.contact_numbers || [];
+                      handleUpdateDesign({
+                        show_contacts: true,
+                        contact_numbers: [...existing, { name: '', relation: '', phone: '' }],
+                      });
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-[11px] font-semibold text-stone-800 cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Contact</span>
+                  </button>
+                </div>
+                {(invitation.design_config.contact_numbers || []).map((contact, cIdx) => (
+                  <div key={cIdx} className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={contact.name}
+                        placeholder="Contact Name"
+                        onChange={(e) => {
+                          const next = [...(invitation.design_config.contact_numbers || [])];
+                          next[cIdx] = { ...next[cIdx], name: e.target.value };
+                          handleUpdateDesign({ contact_numbers: next });
+                        }}
+                        className="flex-1 px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-xs text-stone-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (invitation.design_config.contact_numbers || []).filter((_, i) => i !== cIdx);
+                          handleUpdateDesign({ contact_numbers: next });
+                        }}
+                        className="p-1.5 text-stone-400 hover:text-rose-600 cursor-pointer"
+                        title="Remove contact"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={contact.relation || ''}
+                        placeholder="Role (e.g. Father)"
+                        onChange={(e) => {
+                          const next = [...(invitation.design_config.contact_numbers || [])];
+                          next[cIdx] = { ...next[cIdx], relation: e.target.value };
+                          handleUpdateDesign({ contact_numbers: next });
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-xs text-stone-900"
+                      />
+                      <input
+                        type="tel"
+                        value={contact.phone}
+                        placeholder="+91 98765 43210"
+                        onChange={(e) => {
+                          const next = [...(invitation.design_config.contact_numbers || [])];
+                          next[cIdx] = { ...next[cIdx], phone: e.target.value };
+                          handleUpdateDesign({ contact_numbers: next });
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-xs text-stone-900"
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

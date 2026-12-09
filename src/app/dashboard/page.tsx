@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Invitation, GuestWithRsvp, HostUser, ThemeId, TimelineItem, FaqItem, RsvpCustomField } from '@/types/database';
+import { Invitation, GuestWithRsvp, HostUser, ThemeId, TimelineItem, FaqItem, RsvpCustomField, ContactPerson } from '@/types/database';
 import { DataService, INITIAL_DEMO_INVITATION, getCanonicalOrigin } from '@/lib/data-service';
 import { THEMES, ORDERED_THEME_IDS } from '@/lib/themes';
 import { luxuryAudio } from '@/lib/audio';
@@ -45,6 +45,7 @@ import {
   Volume2,
   Upload,
   CheckSquare,
+  Phone,
 } from 'lucide-react';
 
 const BUILDER_DRAFT_KEY = 'ev_builder_draft_card';
@@ -306,6 +307,10 @@ export default function DashboardPage() {
         accommodation_url: '',
         show_faq: false,
         faqs: [],
+        show_wishes: true,
+        invitation_wishes: '',
+        show_contacts: true,
+        contact_numbers: [],
         show_rsvp: true,
         rsvp_config: {
           ask_phone: true,
@@ -1771,6 +1776,153 @@ export default function DashboardPage() {
                       className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
                     />
                   </div>
+                </div>
+
+                {/* Wedding Wishes / Warm Guest Invitation Note (Shown on all cards) */}
+                <div className="pt-3 border-t border-neutral-100 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-xs font-medium text-neutral-700">
+                      Wedding Wishes / Guest Invitation Message
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-neutral-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={draftCard.design_config.show_wishes !== false}
+                        onChange={(e) =>
+                          setDraftCard({
+                            ...draftCard,
+                            design_config: {
+                              ...draftCard.design_config,
+                              show_wishes: e.target.checked,
+                            },
+                          })
+                        }
+                        className="rounded border-neutral-300 text-neutral-900 focus:ring-0"
+                      />
+                      <span>Show on card</span>
+                    </label>
+                  </div>
+                  {draftCard.design_config.show_wishes !== false && (
+                    <textarea
+                      rows={2}
+                      value={draftCard.design_config.invitation_wishes || ''}
+                      placeholder="With the blessings of Almighty and our beloved families, we warmly invite you and your loved ones to grace our wedding celebration with your prayers, love, and presence."
+                      onChange={(e) =>
+                        setDraftCard({
+                          ...draftCard,
+                          design_config: {
+                            ...draftCard.design_config,
+                            invitation_wishes: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 resize-none"
+                    />
+                  )}
+                </div>
+
+                {/* Family / Host Contact Numbers (Tap-to-Call on Card) */}
+                <div className="pt-3 border-t border-neutral-100 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5 text-[#8B7355]" />
+                      <label className="block text-xs font-medium text-neutral-700">
+                        Contact Numbers (Optional)
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const existing: ContactPerson[] = draftCard.design_config.contact_numbers || [];
+                        setDraftCard({
+                          ...draftCard,
+                          design_config: {
+                            ...draftCard.design_config,
+                            show_contacts: true,
+                            contact_numbers: [...existing, { name: '', relation: '', phone: '' }],
+                          },
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6EE] hover:bg-[#F3E9D6] border border-[#E2D7BD] text-[11px] font-semibold text-[#291418] transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Add Contact</span>
+                    </button>
+                  </div>
+
+                  {(draftCard.design_config.contact_numbers || []).length === 0 ? (
+                    <p className="text-[11px] text-neutral-500">
+                      Add family or host phone numbers so guests can easily call for directions or help.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {(draftCard.design_config.contact_numbers || []).map((contact, cIdx) => (
+                        <div
+                          key={cIdx}
+                          className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2 p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 items-center"
+                        >
+                          <input
+                            type="text"
+                            value={contact.name}
+                            placeholder="Contact Name"
+                            onChange={(e) => {
+                              const next = [...(draftCard.design_config.contact_numbers || [])];
+                              next[cIdx] = { ...next[cIdx], name: e.target.value };
+                              setDraftCard({
+                                ...draftCard,
+                                design_config: { ...draftCard.design_config, contact_numbers: next },
+                              });
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
+                          />
+                          <input
+                            type="text"
+                            value={contact.relation || ''}
+                            placeholder="Role (e.g. Groom's Father)"
+                            onChange={(e) => {
+                              const next = [...(draftCard.design_config.contact_numbers || [])];
+                              next[cIdx] = { ...next[cIdx], relation: e.target.value };
+                              setDraftCard({
+                                ...draftCard,
+                                design_config: { ...draftCard.design_config, contact_numbers: next },
+                              });
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
+                          />
+                          <input
+                            type="tel"
+                            value={contact.phone}
+                            placeholder="+91 98765 43210"
+                            onChange={(e) => {
+                              const next = [...(draftCard.design_config.contact_numbers || [])];
+                              next[cIdx] = { ...next[cIdx], phone: e.target.value };
+                              setDraftCard({
+                                ...draftCard,
+                                design_config: { ...draftCard.design_config, contact_numbers: next },
+                              });
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = (draftCard.design_config.contact_numbers || []).filter(
+                                (_, i) => i !== cIdx
+                              );
+                              setDraftCard({
+                                ...draftCard,
+                                design_config: { ...draftCard.design_config, contact_numbers: next },
+                              });
+                            }}
+                            className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer justify-self-end"
+                            title="Remove contact"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* 3D Opening Animation Style Selector (Shown ONLY for the last 3 cards: Kashmir Lotus, Shahi Crimson, Jodhpur Sapphire) */}
