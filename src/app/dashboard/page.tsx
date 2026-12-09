@@ -240,7 +240,10 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleStartCreateNewCard = (themeOverride?: ThemeId | React.MouseEvent | unknown) => {
+  const handleStartCreateNewCard = (
+    themeOverride?: ThemeId | React.MouseEvent | unknown,
+    resumeSavedDraft = false
+  ) => {
     const selectedTheme =
       typeof themeOverride === 'string' && THEMES[themeOverride as ThemeId]
         ? (themeOverride as ThemeId)
@@ -250,22 +253,22 @@ export default function DashboardPage() {
       slug: `wedding-${Math.random().toString(36).substring(2, 7)}`,
       theme_id: selectedTheme,
       title: '',
-      event_date: '2027-11-20T18:00:00Z',
+      event_date: '',
       venue_details: {
         venue_name: '',
         hall_name: '',
         address: '',
         maps_url: '',
         city: '',
-        dress_code: 'Modest & Traditional Attire',
+        dress_code: '',
       },
       design_config: {
         couple_names: {
           partner1: '',
           partner2: '',
         },
-        subtitle: 'TOGETHER WITH THEIR FAMILIES INVITE YOU',
-        wax_seal_initial: 'E&V',
+        subtitle: '',
+        wax_seal_initial: '',
         music_track: '',
         custom_music_url: '',
         accent_color: '#D4AF37',
@@ -279,38 +282,22 @@ export default function DashboardPage() {
             ? 'palace-gates'
             : 'lifafa',
         show_timeline: true,
-        timeline: [
-          {
-            id: '1',
-            time: '18:00',
-            title: 'NIKAH',
-            location: 'Main Ceremony Hall',
-            description: 'Blessed Nikah ceremony & collective Dua',
-          },
-          {
-            id: '2',
-            time: '20:00',
-            title: 'WALIMA DAWAT',
-            location: 'Grand Banquet Lawn',
-            description: '100% Halal Royal Dinner & Blessings',
-          },
-        ],
-        show_dress_code: true,
-        ladies_attire: 'Modest Gown / Abaya',
-        gents_attire: 'Sherwani / Classic Suit',
-        show_story: true,
-        show_couple_portrait: true,
-        story:
-          'With the blessings of our parents, we warmly invite you and your family to grace our wedding celebration with your prayers and presence.',
+        timeline: [],
+        show_dress_code: false,
+        ladies_attire: '',
+        gents_attire: '',
+        show_story: false,
+        show_couple_portrait: false,
+        story: '',
         show_menu: false,
-        menu_starter_title: 'Zafrani Seekh Kebab & Paneer Tikka',
-        menu_starter_desc: 'Charcoal-grilled halal kebabs with mint chutney',
-        menu_main_title: 'Shahi Dum Biryani & Mutton Rogan Josh',
-        menu_main_desc: 'Fragrant saffron basmati rice & slow-cooked halal cuts',
-        menu_dessert_title: 'Shahi Rose Phirni & Pistachio Baklava',
-        menu_dessert_desc: 'Chilled saffron pudding with crushed pistachios',
+        menu_starter_title: '',
+        menu_starter_desc: '',
+        menu_main_title: '',
+        menu_main_desc: '',
+        menu_dessert_title: '',
+        menu_dessert_desc: '',
         show_gifts: false,
-        gift_note: 'Your duas and presence are our greatest gift.',
+        gift_note: '',
         bank_account_holder: '',
         bank_account_number: '',
         show_accommodation: false,
@@ -338,29 +325,33 @@ export default function DashboardPage() {
     let initialCard = newBlankCard;
     let restoredDraft = false;
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(BUILDER_DRAFT_KEY);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.design_config) {
-            initialCard = {
-              ...newBlankCard,
-              ...parsed,
-              id: parsed.id || newBlankCard.id,
-              // Keep the explicitly chosen theme when arriving from a theme card
-              ...(typeof themeOverride === 'string' && THEMES[themeOverride as ThemeId]
-                ? {
-                    theme_id: newBlankCard.theme_id,
-                    design_config: {
-                      ...parsed.design_config,
-                      opening_style: newBlankCard.design_config.opening_style,
-                    },
-                  }
-                : {}),
-            };
-            restoredDraft = true;
-          }
-        } catch {}
+      if (resumeSavedDraft) {
+        const saved = localStorage.getItem(BUILDER_DRAFT_KEY);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.design_config) {
+              initialCard = {
+                ...newBlankCard,
+                ...parsed,
+                id: parsed.id || newBlankCard.id,
+                ...(typeof themeOverride === 'string' && THEMES[themeOverride as ThemeId]
+                  ? {
+                      theme_id: newBlankCard.theme_id,
+                      design_config: {
+                        ...parsed.design_config,
+                        opening_style: newBlankCard.design_config.opening_style,
+                      },
+                    }
+                  : {}),
+              };
+              restoredDraft = true;
+            }
+          } catch {}
+        }
+      } else {
+        localStorage.removeItem(BUILDER_DRAFT_KEY);
+        setSavedDraftLabel(null);
       }
     }
     setDraftCard(initialCard);
@@ -404,6 +395,11 @@ export default function DashboardPage() {
     const p2 = draftCard.design_config.couple_names.partner2?.trim() || '';
     if (!p1 || !p2) {
       setSaveToast('Please enter both Bride Name and Groom Name before continuing.');
+      setTimeout(() => setSaveToast(null), 3000);
+      return;
+    }
+    if (!draftCard.event_date) {
+      setSaveToast('Please select your Wedding Event Date & Time before continuing.');
       setTimeout(() => setSaveToast(null), 3000);
       return;
     }
@@ -848,7 +844,7 @@ export default function DashboardPage() {
               </div>
               <button
                 type="button"
-                onClick={handleStartCreateNewCard}
+                onClick={() => handleStartCreateNewCard(undefined, true)}
                 className="shrink-0 px-5 py-2.5 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
               >
                 Continue Editing
@@ -1686,13 +1682,14 @@ export default function DashboardPage() {
                     <input
                       type="datetime-local"
                       required
-                      value={draftCard.event_date.slice(0, 16)}
-                      onChange={(e) =>
+                      value={draftCard.event_date ? draftCard.event_date.slice(0, 16) : ''}
+                      onChange={(e) => {
+                        const raw = e.target.value;
                         setDraftCard({
                           ...draftCard,
-                          event_date: new Date(e.target.value).toISOString(),
-                        })
-                      }
+                          event_date: raw && !isNaN(new Date(raw).getTime()) ? new Date(raw).toISOString() : '',
+                        });
+                      }}
                       className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-sm text-neutral-900 focus:outline-none focus:border-neutral-900"
                     />
                   </div>

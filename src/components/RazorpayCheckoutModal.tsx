@@ -630,9 +630,9 @@ export default function RazorpayCheckoutModal({
                       <Tag className="w-4 h-4 text-[#A5947E] absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
-                        value={couponInput}
+                        value={couponInput} autoComplete="off" autoCorrect="off" autoCapitalize="characters" spellCheck={false}
                         onChange={(e) => {
-                          setCouponInput(e.target.value.toUpperCase());
+                          setCouponInput(e.target.value);
                           if (couponError) setCouponError(null);
                         }}
                         onKeyDown={(e) => {
