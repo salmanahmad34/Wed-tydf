@@ -312,6 +312,9 @@ export default function DashboardPage() {
         invitation_wishes: '',
         show_contacts: true,
         contact_numbers: [],
+        bride_family: '',
+        groom_family: '',
+        gallery_images: [],
         show_rsvp: true,
         rsvp_config: {
           ask_phone: true,
@@ -1675,7 +1678,7 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-3">
                     <div>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8B7355]">
-                        Step 1 of 2 &bull; 11 Signature Suites
+                        Step 1 of 2 &bull; 12 Signature Suites
                       </span>
                       <h2 className="text-base font-semibold text-neutral-900 mt-0.5">
                         Select &amp; Preview Your Invitation Theme
@@ -1983,6 +1986,156 @@ export default function DashboardPage() {
                       className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
                     />
                   </div>
+                </div>
+
+                {/* Dulha & Dulhan Family Details (Optional — Auto-hides if left blank) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-neutral-100">
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1">
+                      Bride&apos;s Family Details (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={draftCard.design_config.bride_family || ''}
+                      placeholder="e.g. Daughter of Mr. & Mrs. Tariq Siddiqui"
+                      onChange={(e) =>
+                        setDraftCard({
+                          ...draftCard,
+                          design_config: {
+                            ...draftCard.design_config,
+                            bride_family: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-700 mb-1">
+                      Groom&apos;s Family Details (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={draftCard.design_config.groom_family || ''}
+                      placeholder="e.g. Son of Mr. & Mrs. Imran Qureshi"
+                      onChange={(e) =>
+                        setDraftCard({
+                          ...draftCard,
+                          design_config: {
+                            ...draftCard.design_config,
+                            groom_family: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
+                    />
+                  </div>
+                </div>
+
+                {/* Optional Photo Gallery (Up to 4 Images — Hidden if none uploaded) */}
+                <div className="pt-3 border-t border-neutral-100 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-xs font-medium text-neutral-700">
+                      Wedding Photos (Optional &bull; Up to 4 Images)
+                    </label>
+                    {(draftCard.design_config.gallery_images || []).length < 4 && (
+                      <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6EE] hover:bg-[#F3E9D6] border border-[#E2D7BD] text-[11px] font-semibold text-[#291418] transition-colors cursor-pointer">
+                        <Upload className="w-3 h-3" />
+                        <span>Add Photo</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files || []);
+                            if (!files.length) return;
+                            const existing = draftCard.design_config.gallery_images || [];
+                            const remaining = Math.max(0, 4 - existing.length);
+                            const toProcess = files.slice(0, remaining);
+                            Promise.all(
+                              toProcess.map(
+                                (file) =>
+                                  new Promise<string>((resolve) => {
+                                    const reader = new FileReader();
+                                    reader.onload = () => {
+                                      const img = new Image();
+                                      img.onload = () => {
+                                        const maxW = 720;
+                                        const scale = img.width > maxW ? maxW / img.width : 1;
+                                        const canvas = document.createElement('canvas');
+                                        canvas.width = Math.round(img.width * scale);
+                                        canvas.height = Math.round(img.height * scale);
+                                        const ctx = canvas.getContext('2d');
+                                        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                                      };
+                                      img.onerror = () => resolve('');
+                                      img.src = reader.result as string;
+                                    };
+                                    reader.onerror = () => resolve('');
+                                    reader.readAsDataURL(file);
+                                  })
+                              )
+                            ).then((dataUrls) => {
+                              const valid = dataUrls.filter(Boolean);
+                              if (!valid.length) return;
+                              setDraftCard((prev) => ({
+                                ...prev,
+                                design_config: {
+                                  ...prev.design_config,
+                                  gallery_images: [
+                                    ...(prev.design_config.gallery_images || []),
+                                    ...valid,
+                                  ].slice(0, 4),
+                                },
+                              }));
+                            });
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
+
+                  {(draftCard.design_config.gallery_images || []).length === 0 ? (
+                    <p className="text-[11px] text-neutral-500">
+                      Upload 1 to 4 photos to show a photo gallery on your card. Leave empty to hide this section.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-4 gap-2">
+                      {(draftCard.design_config.gallery_images || []).map((imgSrc, gIdx) => (
+                        <div
+                          key={gIdx}
+                          className="relative aspect-[4/5] rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100"
+                        >
+                          <img
+                            src={imgSrc}
+                            alt={`Photo ${gIdx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDraftCard((prev) => ({
+                                ...prev,
+                                design_config: {
+                                  ...prev.design_config,
+                                  gallery_images: (prev.design_config.gallery_images || []).filter(
+                                    (_, i) => i !== gIdx
+                                  ),
+                                },
+                              }));
+                            }}
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-rose-600 cursor-pointer"
+                            title="Remove photo"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Wedding Wishes / Warm Guest Invitation Note (Shown on all cards) */}

@@ -52,6 +52,10 @@ const THEME_PREVIEW_MAP: Record<string, { name: string; heroImg: string }> = {
     name: 'Royal Marble Palace',
     heroImg: '/assets/thumbs/marble-palace.webp',
   },
+  'ivory-arch': {
+    name: 'Ivory Rose Arch',
+    heroImg: '/assets/thumbs/ivory-arch.webp',
+  },
 };
 
 export async function generateMetadata({

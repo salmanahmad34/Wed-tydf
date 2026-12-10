@@ -9,7 +9,8 @@ export type ThemeId =
   | 'kashmir-lotus'
   | 'nawabi-zardozi'
   | 'palace-sunset'
-  | 'marble-palace';
+  | 'marble-palace'
+  | 'ivory-arch';
 
 export type RsvpStatus = 'attending' | 'declined' | 'pending';
 
@@ -114,6 +115,10 @@ export interface DesignConfig {
 
   show_contacts?: boolean;
   contact_numbers?: ContactPerson[];
+
+  bride_family?: string;
+  groom_family?: string;
+  gallery_images?: string[];
 
   show_rsvp?: boolean;
   rsvp_config?: RsvpConfig;

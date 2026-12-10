@@ -12,6 +12,7 @@ export const ORDERED_THEME_IDS: ThemeId[] = [
   'nawabi-zardozi',
   'palace-sunset',
   'marble-palace',
+  'ivory-arch',
 ];
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
@@ -321,6 +322,35 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       waxSealBackground: '#B5893D',
       waxSealColor: '#FFFDF8',
       cardBackground: '#FAF8F5',
+      cardBorder: '#C9A84C',
+      cardHeaderColor: '#2E1A14',
+      cardTextColor: '#2E1A14',
+      accentGlow: 'rgba(201, 168, 76, 0.35)',
+      badgeBg: '#FAF5EC',
+      badgeText: '#7D5C2B',
+    },
+    typography: {
+      headingFont: 'font-serif',
+      bodyFont: 'font-sans',
+    },
+    waxSealInitialDefault: 'I&A',
+  },
+  'ivory-arch': {
+    id: 'ivory-arch',
+    name: 'Ivory Rose Arch',
+    subtitle: 'Carved marble palace gates open into a blush-rose Mughal arch with an interactive wishes envelope, family details & photo gallery',
+    heroImg: '/assets/thumbs/ivory-arch.webp',
+    badge: '✨ 3D Rose Arch',
+    previewColor: '#D6A4A4',
+    accentGold: '#C9A84C',
+    colors: {
+      envelopeExterior: '#FAF7F2',
+      envelopeFlap: '#F2ECE2',
+      envelopeInterior: '#E8DFD1',
+      envelopeLiningPattern: 'linear-gradient(135deg, #FFFDF9 0%, #F7F1E7 50%, #ECE2D2 100%)',
+      waxSealBackground: '#C9A84C',
+      waxSealColor: '#FFFDF8',
+      cardBackground: '#FAF7F2',
       cardBorder: '#C9A84C',
       cardHeaderColor: '#2E1A14',
       cardTextColor: '#2E1A14',

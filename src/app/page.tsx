@@ -16,6 +16,7 @@ import {
   NINTH_DEMO_INVITATION,
   TENTH_DEMO_INVITATION,
   ELEVENTH_DEMO_INVITATION,
+  TWELFTH_DEMO_INVITATION,
 } from '@/lib/data-service';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
 import { Invitation } from '@/types/database';
@@ -210,6 +211,18 @@ const SIGNATURE_CARD_DESIGNS = [
     heroImg: '/assets/thumbs/marble-palace.webp',
     shortDesc: 'Tap anywhere as ivory-gold floral doors open into a sunlit white-marble palace under a rose-petal sky.',
   },
+  {
+    id: 'ivory-arch',
+    category: '3D Haveli Courtyard',
+    badge: '✨ 3D Rose Arch',
+    name: 'Ivory Rose Arch',
+    couple: 'Inaya weds Ayaan',
+    slug: 'inaya-ayaan-ivory-arch',
+    query: '',
+    price: '₹99',
+    heroImg: '/assets/thumbs/ivory-arch.webp',
+    shortDesc: 'Carved marble palace gates reveal a blush-rose Mughal arch with an interactive wishes envelope, family details & photo gallery.',
+  },
 ];
 
 const FILTER_CATEGORIES = [
@@ -291,6 +304,7 @@ const DEMO_INVITATIONS_BY_THEME: Record<string, Invitation> = {
   'nawabi-zardozi': NINTH_DEMO_INVITATION,
   'palace-sunset': TENTH_DEMO_INVITATION,
   'marble-palace': ELEVENTH_DEMO_INVITATION,
+  'ivory-arch': TWELFTH_DEMO_INVITATION,
 };
 
 export default function LandingPage() {
@@ -374,10 +388,10 @@ export default function LandingPage() {
                   RSVP BUILT-IN &mdash; Effortless guest tracking
                 </p>
                 <p className="sm:hidden text-[14px] text-[#8B7355] leading-snug max-w-md">
-                  Pick from <strong className="text-[#291418] font-medium">11 animated 3D suites</strong> &amp; share instantly on WhatsApp with live RSVP.
+                  Pick from <strong className="text-[#291418] font-medium">12 animated 3D suites</strong> &amp; share instantly on WhatsApp with live RSVP.
                 </p>
                 <p className="hidden sm:block text-base text-[#8B7355] leading-relaxed max-w-lg">
-                  Create cinematic 3D wedding invitations in minutes &mdash; pick from <strong className="text-[#291418] font-medium">11 animated designs</strong>, add your details, and share instantly on WhatsApp.
+                  Create cinematic 3D wedding invitations in minutes &mdash; pick from <strong className="text-[#291418] font-medium">12 animated designs</strong>, add your details, and share instantly on WhatsApp.
                 </p>
               </div>
 
@@ -507,7 +521,7 @@ export default function LandingPage() {
           <div className="max-w-2xl mx-auto text-center mb-6 sm:mb-10 space-y-2.5 sm:space-y-4">
             <span className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1 rounded-full bg-[#F6EEDB] border border-[#E2D7BD] text-[11px] sm:text-xs font-medium text-[#8B7355]">
               <Crown className="w-3.5 h-3.5 text-[#C9A84C]" />
-              <span>11 Signature Suites &bull; Flat ₹99</span>
+              <span>12 Signature Suites &bull; Flat ₹99</span>
             </span>
 
             <h2 className="font-serif text-[1.75rem] sm:text-4xl md:text-5xl font-normal text-[#291418] leading-tight">
@@ -1204,7 +1218,7 @@ export default function LandingPage() {
         <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E2D7BD] px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(41,20,24,0.1)]">
           <div className="min-w-0">
             <span className="text-xs font-bold text-[#291418] block leading-tight">
-              Flat ₹99 &bull; 11 Royal 3D Suites
+              Flat ₹99 &bull; 12 Royal 3D Suites
             </span>
             <span className="text-[10px] text-[#8B7355] block truncate">
               1-Tap Google Login &bull; Live WhatsApp RSVP

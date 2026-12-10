@@ -12,6 +12,7 @@ import ShahiFarmaanReveal from './ShahiFarmaanReveal';
 import CinemaVideoReveal from './CinemaVideoReveal';
 import FloatingParticles from './FloatingParticles';
 import ScratchCountdownBoxes from '../invitation/ScratchCountdownBoxes';
+import WishesEnvelopeCard from '../invitation/WishesEnvelopeCard';
 import RsvpSection from '../invitation/RsvpSection';
 import {
   ScrollInkHeading,
@@ -81,6 +82,10 @@ const CINEMA_VIDEO_THEMES: Partial<Record<string, { videoSrc: string; posterSrc:
     videoSrc: '/assets/marble-palace/intro-marble.mp4',
     posterSrc: '/assets/marble-palace/intro-poster.jpg',
   },
+  'ivory-arch': {
+    videoSrc: '/assets/ivory-arch/intro-ivory-arch.mp4',
+    posterSrc: '/assets/ivory-arch/intro-poster.jpg',
+  },
   'royal-emerald': {
     videoSrc: '/assets/mughal-silk/intro-silk.mp4',
     posterSrc: '/assets/mughal-silk/intro-poster.jpg',
@@ -100,6 +105,7 @@ const THEME_DRESSCODE_ART: Record<string, string> = {
   'tuscan-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'palace-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'marble-palace': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'ivory-arch': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
@@ -112,6 +118,7 @@ const THEME_PORTRAIT_ART: Record<string, string> = {
   'tuscan-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
   'palace-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
   'marble-palace': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'ivory-arch': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
   'royal-emerald': '/assets/mughal-silk/couple-royal-emerald.jpg?v=3',
   'midnight-minimalist': '/assets/celestial-box/couple-midnight-starlight.jpg?v=3',
   'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
@@ -384,6 +391,10 @@ export default function EnvelopeExperience({
     cfg.contact_numbers?.filter((c) => c.phone?.trim() || c.name?.trim()) || [];
   const showContacts = cfg.show_contacts !== false && contactItems.length > 0;
 
+  const showFamilyDetails = Boolean(cfg.bride_family?.trim() || cfg.groom_family?.trim());
+  const galleryImages = (cfg.gallery_images || []).filter((u) => Boolean(u && u.trim())).slice(0, 4);
+  const showGallery = galleryImages.length > 0;
+
   const showRsvp = cfg.show_rsvp !== false;
 
   const cinemaConfig = CINEMA_VIDEO_THEMES[invitation.theme_id];
@@ -393,7 +404,8 @@ export default function EnvelopeExperience({
   const isNawabiZardozi = invitation.theme_id === 'nawabi-zardozi';
   const isMarblePalace = invitation.theme_id === 'marble-palace';
   const isPalaceSunset = invitation.theme_id === 'palace-sunset';
-  const skipScratchCountdown = isMarblePalace || isPalaceSunset;
+  const isIvoryArch = invitation.theme_id === 'ivory-arch';
+  const skipScratchCountdown = isMarblePalace || isPalaceSunset || isIvoryArch;
   const isDarkPalace = isPearlVeil || isKashmirLotus || isNawabiZardozi;
   const isDarkRoyalTheme =
     invitation.theme_id === 'midnight-minimalist' ||
@@ -426,6 +438,8 @@ export default function EnvelopeExperience({
       ? '/assets/palace-sunset/hero-palace-sunset.webp'
       : invitation.theme_id === 'marble-palace'
       ? '/assets/marble-palace/hero-marble-palace.webp'
+      : invitation.theme_id === 'ivory-arch'
+      ? '/assets/ivory-arch/hero-ivory-arch.webp'
       : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg';
 
   const isShahiFarmaan =
@@ -965,8 +979,14 @@ export default function EnvelopeExperience({
                 {/* Couple Names & Wedding Date Overlay — Sequential Ink & Word Reveal on Open */}
                 {stage === 'opened' && (
                   <div
-                    className={`relative z-10 px-6 text-center flex flex-col items-center ${
-                      isMarblePalace
+                    className={`relative z-10 ${
+                      isIvoryArch ? 'px-14' : 'px-6'
+                    } text-center flex flex-col items-center ${
+                      isIvoryArch
+                        ? isPreview
+                          ? 'pt-[138px]'
+                          : 'pt-[23vh]'
+                        : isMarblePalace
                         ? isPreview
                           ? 'pt-[50px]'
                           : 'pt-[8vh]'
@@ -995,11 +1015,15 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner1 || 'ZOYA'}
                     className={`font-serif ${
-                      isMarblePalace ? 'text-[39px] sm:text-[42px]' : 'text-[31px]'
+                      isMarblePalace
+                        ? 'text-[39px] sm:text-[42px]'
+                        : isIvoryArch
+                        ? 'text-[35px] sm:text-[38px]'
+                        : 'text-[31px]'
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
                         ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
@@ -1012,11 +1036,15 @@ export default function EnvelopeExperience({
                     duration={0.65}
                     text="weds"
                     className={`font-great-vibes ${
-                      isMarblePalace ? 'text-[31px] -my-0.5' : 'text-[25px] -my-1'
+                      isMarblePalace
+                        ? 'text-[31px] -my-0.5'
+                        : isIvoryArch
+                        ? 'text-[27px] -my-0.5'
+                        : 'text-[25px] -my-1'
                     } block ${
                       isDarkRoyalTheme
                         ? 'text-[#F0CF7E] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.92)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
                         ? 'text-[#8C5B32] drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]'
                         : 'text-[#7a5c3e]'
                     }`}
@@ -1029,11 +1057,15 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner2 || 'AYAAN'}
                     className={`font-serif ${
-                      isMarblePalace ? 'text-[39px] sm:text-[42px]' : 'text-[31px]'
+                      isMarblePalace
+                        ? 'text-[39px] sm:text-[42px]'
+                        : isIvoryArch
+                        ? 'text-[35px] sm:text-[38px]'
+                        : 'text-[31px]'
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
                         ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
@@ -1156,6 +1188,14 @@ export default function EnvelopeExperience({
                         backgroundRepeat: 'repeat-y',
                         backgroundPosition: 'top center',
                       }
+                    : isIvoryArch
+                    ? {
+                        backgroundColor: '#FAF7F2',
+                        backgroundImage: "url('/assets/ivory-arch/bg-rose-arch.webp')",
+                        backgroundSize: '100% auto',
+                        backgroundRepeat: 'repeat-y',
+                        backgroundPosition: 'top center',
+                      }
                     : {
                         backgroundColor: '#f4e2c1',
                         backgroundImage: "url('/assets/invitecraft/parchment-floral-frame.jpg')",
@@ -1215,38 +1255,99 @@ export default function EnvelopeExperience({
                 =============================================================== */}
                 <section
                   id="card-section-countdown"
-                  className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
+                  className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center ${
+                    isIvoryArch ? 'pt-24 pb-14 px-11' : 'py-8 px-4'
+                  } text-center`}
                 >
                   {showWishes && (
                     <ScrollRevealBlock
                       direction="up"
                       delay={0.05}
-                      className="max-w-[330px] mx-auto mb-7 px-3"
+                      className="max-w-[330px] mx-auto mb-7 px-2"
                     >
-                      <ScrollInkHeading
-                        text="With Warm Wishes"
-                        className={`font-great-vibes text-[36px] leading-tight mb-2 ${
-                          isDarkPalace
-                            ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
-                            : isMarblePalace
-                            ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
-                            : 'text-[#2f2a24]'
-                        }`}
-                      />
-                      <ScrollWordReveal
-                        text={`“${wishesText}”`}
-                        delay={0.08}
-                        stagger={0.025}
-                        className={`font-serif italic text-[14.5px] leading-relaxed ${
-                          isDarkPalace
-                            ? 'text-[#F3E5C8] drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
-                            : isMarblePalace
-                            ? 'text-[#3B241A] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
-                            : 'text-[#4a3f35]'
-                        }`}
-                      />
+                      {isIvoryArch ? (
+                        <WishesEnvelopeCard
+                          wishesText={wishesText}
+                          waxSealInitial={waxSealSymbol}
+                          coupleLabel={
+                            coupleNames.partner1 && coupleNames.partner2
+                              ? `${coupleNames.partner1} & ${coupleNames.partner2}`
+                              : undefined
+                          }
+                        />
+                      ) : (
+                        <>
+                          <ScrollInkHeading
+                            text="With Warm Wishes"
+                            className={`font-great-vibes text-[36px] leading-tight mb-2 ${
+                              isDarkPalace
+                                ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+                                : isMarblePalace
+                                ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
+                                : 'text-[#2f2a24]'
+                            }`}
+                          />
+                          <ScrollWordReveal
+                            text={`“${wishesText}”`}
+                            delay={0.08}
+                            stagger={0.025}
+                            className={`font-serif italic text-[14.5px] leading-relaxed ${
+                              isDarkPalace
+                                ? 'text-[#F3E5C8] drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
+                                : isMarblePalace
+                                ? 'text-[#3B241A] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
+                                : 'text-[#4a3f35]'
+                            }`}
+                          />
+                        </>
+                      )}
                       <ScrollOrnamentDivider
-                        className="flex items-center justify-center gap-2.5 mt-4 opacity-75"
+                        className="flex items-center justify-center gap-2.5 mt-5 opacity-75"
+                        lineColorClass={isDarkPalace ? 'bg-[#E5C17B]/70' : undefined}
+                        dotColorClass={isDarkPalace ? 'bg-[#E5C17B]' : undefined}
+                      />
+                    </ScrollRevealBlock>
+                  )}
+
+                  {showFamilyDetails && (
+                    <ScrollRevealBlock
+                      direction="up"
+                      delay={0.08}
+                      className="max-w-[310px] mx-auto mb-7 space-y-2.5 text-center"
+                    >
+                      <span
+                        className={`font-sans text-[10px] font-semibold uppercase tracking-[0.22em] block ${
+                          isDarkPalace ? 'text-[#E5C17B]' : 'text-[#8C5B32]'
+                        }`}
+                      >
+                        Blessed By Our Families
+                      </span>
+                      {cfg.bride_family?.trim() && (
+                        <p
+                          className={`font-serif text-[13.5px] leading-relaxed ${
+                            isDarkPalace ? 'text-[#FFF4CF]' : 'text-[#2E1A14]'
+                          }`}
+                        >
+                          <strong className="font-semibold">
+                            {coupleNames.partner1 || 'Bride'}:
+                          </strong>{' '}
+                          {cfg.bride_family}
+                        </p>
+                      )}
+                      {cfg.groom_family?.trim() && (
+                        <p
+                          className={`font-serif text-[13.5px] leading-relaxed ${
+                            isDarkPalace ? 'text-[#FFF4CF]' : 'text-[#2E1A14]'
+                          }`}
+                        >
+                          <strong className="font-semibold">
+                            {coupleNames.partner2 || 'Groom'}:
+                          </strong>{' '}
+                          {cfg.groom_family}
+                        </p>
+                      )}
+                      <ScrollOrnamentDivider
+                        className="flex items-center justify-center gap-2.5 pt-2 opacity-70"
                         lineColorClass={isDarkPalace ? 'bg-[#E5C17B]/70' : undefined}
                         dotColorClass={isDarkPalace ? 'bg-[#E5C17B]' : undefined}
                       />
@@ -1285,7 +1386,13 @@ export default function EnvelopeExperience({
                         <span className="h-[1px] w-10 bg-[#B68E48]" />
                       </div>
 
-                      <div className="w-full grid grid-cols-4 gap-2 py-3">
+                      <div
+                        className={
+                          isIvoryArch
+                            ? 'w-full max-w-[230px] grid grid-cols-2 gap-3 py-2'
+                            : 'w-full grid grid-cols-4 gap-2 py-3'
+                        }
+                      >
                         {[
                           { label: 'Days', value: timeLeft.days },
                           { label: 'Hours', value: timeLeft.hours },
@@ -1294,8 +1401,10 @@ export default function EnvelopeExperience({
                         ].map((unit, idx) => (
                           <div
                             key={unit.label}
-                            className={`flex flex-col items-center justify-center py-1 ${
-                              idx < 3 ? 'border-r border-[#C9A84C]/35' : ''
+                            className={`flex flex-col items-center justify-center ${
+                              isIvoryArch
+                                ? 'py-3 px-2 rounded-lg border border-[#C9A84C]/65 bg-[#FFFDF8]/75 shadow-[0_4px_14px_rgba(41,20,24,0.05)]'
+                                : `py-1 ${idx < 3 ? 'border-r border-[#C9A84C]/35' : ''}`
                             }`}
                           >
                             <span className="font-serif text-[32px] font-semibold leading-none text-[#2B1B15] tabular-nums drop-shadow-[0_1px_8px_rgba(255,253,249,0.95)]">
@@ -2395,6 +2504,56 @@ export default function EnvelopeExperience({
                           </ScrollRevealBlock>
                         );
                       })}
+                    </div>
+                  </section>
+                )}
+
+                {/* ===============================================================
+                    BLOCK 9A: OPTIONAL PHOTO GALLERY (1-4 Images — Hidden if none uploaded)
+                =============================================================== */}
+                {showGallery && (
+                  <section
+                    id="card-section-gallery"
+                    className={`relative z-10 snap-start snap-always flex flex-col justify-center ${
+                      isIvoryArch ? 'py-16 px-12 bg-cover bg-center' : 'py-8 px-4'
+                    } text-center`}
+                    style={
+                      isIvoryArch
+                        ? { backgroundImage: "url('/assets/ivory-arch/bg-gold-frame.webp')" }
+                        : undefined
+                    }
+                  >
+                    <ScrollInkHeading
+                      text="Cherished Moments"
+                      className={`font-great-vibes text-[40px] leading-tight mb-4 ${
+                        isDarkPalace
+                          ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+                          : 'text-[#2f2a24]'
+                      }`}
+                    />
+                    <div
+                      className={`max-w-[300px] w-full mx-auto grid ${
+                        galleryImages.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+                      } gap-3`}
+                    >
+                      {galleryImages.map((imgUrl, gIdx) => (
+                        <ScrollRevealBlock
+                          key={gIdx}
+                          direction="scale"
+                          delay={gIdx * 0.08}
+                          className={`rounded-xl overflow-hidden border shadow-sm aspect-[4/5] ${
+                            isDarkPalace
+                              ? 'border-[#E5C17B]/45 bg-[#1D120B]'
+                              : 'border-[#C9A84C]/55 bg-[#FFFDF8]'
+                          }`}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`Wedding Memory ${gIdx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </ScrollRevealBlock>
+                      ))}
                     </div>
                   </section>
                 )}

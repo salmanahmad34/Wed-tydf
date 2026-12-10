@@ -726,6 +726,27 @@ export const ELEVENTH_DEMO_INVITATION: Invitation = {
   },
 };
 
+export const TWELFTH_DEMO_INVITATION: Invitation = {
+  ...INITIAL_DEMO_INVITATION,
+  id: 'inv-demo-ivory-arch',
+  slug: 'inaya-ayaan-ivory-arch',
+  theme_id: 'ivory-arch',
+  title: 'Wedding of Inaya & Ayaan',
+  design_config: {
+    ...INITIAL_DEMO_INVITATION.design_config,
+    couple_names: {
+      partner1: 'Inaya',
+      partner2: 'Ayaan',
+    },
+    wax_seal_initial: 'I&A',
+    bride_family: 'Daughter of Mr. & Mrs. Tariq Siddiqui',
+    groom_family: 'Son of Mr. & Mrs. Imran Qureshi',
+    show_wishes: true,
+    invitation_wishes:
+      'With the blessings of Almighty and our beloved families, we warmly invite you and your loved ones to grace our wedding celebration with your prayers, love, and presence.',
+  },
+};
+
 // Initial demo guests
 const INITIAL_DEMO_GUESTS: GuestWithRsvp[] = [
   {
@@ -1323,6 +1344,7 @@ export const DataService = {
       NINTH_DEMO_INVITATION,
       TENTH_DEMO_INVITATION,
       ELEVENTH_DEMO_INVITATION,
+      TWELFTH_DEMO_INVITATION,
     ];
     const found = demoSamples.find((inv) => inv.slug === slug);
     if (found) return found;
