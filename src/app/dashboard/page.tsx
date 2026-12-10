@@ -81,6 +81,7 @@ export default function DashboardPage() {
   const [newGuestGroup, setNewGuestGroup] = useState('Family');
 
   const [draftCard, setDraftCard] = useState<Invitation>(INITIAL_DEMO_INVITATION);
+  const [builderStep, setBuilderStep] = useState<'theme' | 'details'>('theme');
   const [replayTrigger, setReplayTrigger] = useState(0);
   const [saveToast, setSaveToast] = useState<string | null>(null);
   const [showMobilePreviewModal, setShowMobilePreviewModal] = useState(false);
@@ -360,11 +361,31 @@ export default function DashboardPage() {
       }
     }
     setDraftCard(initialCard);
+    setBuilderStep(restoredDraft ? 'details' : 'theme');
     setActiveTab('builder');
     if (restoredDraft) {
       setSaveToast('Welcome back! Your previous progress was restored — continue from where you left.');
       setTimeout(() => setSaveToast(null), 3500);
     }
+  };
+
+  const handleSelectTheme = (tKey: ThemeId) => {
+    setDraftCard((prev) => ({
+      ...prev,
+      theme_id: tKey,
+      design_config: {
+        ...prev.design_config,
+        opening_style:
+          tKey === 'nawabi-zardozi'
+            ? 'shahi-farmaan'
+            : tKey === 'pearl-veil' || tKey === 'kashmir-lotus'
+            ? 'frosted-blur'
+            : tKey === 'blush-floral'
+            ? 'palace-gates'
+            : 'lifafa',
+      },
+    }));
+    setReplayTrigger((p) => p + 1);
   };
 
   // Auto-save form draft to localStorage on every change (debounced) so back/refresh never loses work
@@ -391,6 +412,7 @@ export default function DashboardPage() {
   const handleEditExistingCard = (card: Invitation) => {
     setEditingCardId(card.id);
     setDraftCard(JSON.parse(JSON.stringify(card)));
+    setBuilderStep('details');
     setActiveTab('builder');
   };
 
@@ -716,6 +738,7 @@ export default function DashboardPage() {
   const previewDraftCard: Invitation = {
     ...draftCard,
     title: draftCard.title?.trim() || 'Wedding Celebration',
+    event_date: draftCard.event_date || '2027-11-20T18:00:00Z',
     venue_details: {
       ...draftCard.venue_details,
       venue_name: draftCard.venue_details.venue_name?.trim() || 'Your Wedding Venue',
@@ -1550,26 +1573,67 @@ export default function DashboardPage() {
           TAB 2: MINIMALIST SMART CARD BUILDER
       ========================================================================= */}
       {activeTab === 'builder' && (
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-16">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-neutral-200">
             <div>
+              <div className="flex items-center gap-2 mb-1.5">
+                <button
+                  type="button"
+                  onClick={() => setBuilderStep('theme')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                    builderStep === 'theme'
+                      ? 'bg-[#291418] text-[#F5DF9B]'
+                      : 'bg-[#F6EEDB] text-[#8B7355] hover:bg-[#EFE3C8]'
+                  }`}
+                >
+                  <span>1. Choose Theme</span>
+                </button>
+                <span className="text-neutral-300 text-xs">&rarr;</span>
+                <button
+                  type="button"
+                  onClick={() => setBuilderStep('details')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                    builderStep === 'details'
+                      ? 'bg-[#291418] text-[#F5DF9B]'
+                      : 'bg-[#F6EEDB] text-[#8B7355] hover:bg-[#EFE3C8]'
+                  }`}
+                >
+                  <span>2. Card Details</span>
+                </button>
+              </div>
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900">
-                {editingCardId ? `Edit Card: ${draftCard.title}` : 'Create New Wedding Card'}
+                {editingCardId
+                  ? `Edit Card: ${draftCard.title}`
+                  : builderStep === 'theme'
+                  ? 'Choose Your Wedding Theme'
+                  : 'Fill Your Wedding Card Details'}
               </h1>
               <p className="text-xs text-neutral-500 mt-0.5">
-                Fill the main details below. Optional sections only appear on the card if turned ON.
+                {builderStep === 'theme'
+                  ? 'Pick a theme and preview how it opens & looks before filling your details.'
+                  : 'Fill the main details below. Optional sections only appear on the card if turned ON.'}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setShowMobilePreviewModal(true)}
-                className="lg:hidden px-3 py-2 rounded-lg bg-white border border-neutral-300 text-neutral-800 text-xs font-medium inline-flex items-center gap-1.5"
+                className="lg:hidden px-3 py-2 rounded-lg bg-white border border-neutral-300 text-neutral-800 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Smartphone className="w-3.5 h-3.5" />
                 <span>Preview</span>
               </button>
+
+              {builderStep === 'details' && (
+                <button
+                  type="button"
+                  onClick={() => setBuilderStep('theme')}
+                  className="px-3.5 py-2 rounded-lg bg-white border border-neutral-300 text-neutral-700 hover:bg-neutral-50 text-xs font-medium cursor-pointer"
+                >
+                  &larr; Change Theme
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1579,20 +1643,163 @@ export default function DashboardPage() {
                 Cancel
               </button>
 
-
-              <button
-                type="button"
-                onClick={handleSaveCard}
-                className="px-4 py-2 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                {!editingCardId && <CreditCard className="w-3.5 h-3.5" />}
-                <span>{editingCardId ? 'Save Changes' : 'Pay ₹99 & Publish'}</span>
-              </button>
+              {builderStep === 'theme' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBuilderStep('details');
+                    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="px-5 py-2 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <span>Next: Fill Details &rarr;</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSaveCard}
+                  className="px-4 py-2 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  {!editingCardId && <CreditCard className="w-3.5 h-3.5" />}
+                  <span>{editingCardId ? 'Save Changes' : 'Pay ₹99 & Publish'}</span>
+                </button>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
-            {/* Left Column: Form */}
+            {/* Left Column: Step 1 Theme Gallery OR Step 2 Details Form */}
+            {builderStep === 'theme' ? (
+              <div className="lg:col-span-7 space-y-5">
+                <div className="rounded-xl bg-white border border-neutral-200 p-4 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-3">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8B7355]">
+                        Step 1 of 2 &bull; 11 Signature Suites
+                      </span>
+                      <h2 className="text-base font-semibold text-neutral-900 mt-0.5">
+                        Select &amp; Preview Your Invitation Theme
+                      </h2>
+                    </div>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF6EE] border border-[#E2D7BD] text-[11px] font-medium text-[#291418]">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full"
+                        style={{ backgroundColor: THEMES[draftCard.theme_id]?.previewColor || '#C9A84C' }}
+                      />
+                      <span>{THEMES[draftCard.theme_id]?.name}</span>
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                    {ORDERED_THEME_IDS.map((tKey) => {
+                      const t = THEMES[tKey];
+                      const active = draftCard.theme_id === tKey;
+                      return (
+                        <div
+                          key={tKey}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => handleSelectTheme(tKey)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleSelectTheme(tKey);
+                            }
+                          }}
+                          className={`group relative p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between overflow-hidden shadow-2xs ${
+                            active
+                              ? 'border-[#C9A84C] bg-[#FAF6EE] ring-2 ring-[#C9A84C]'
+                              : 'border-neutral-200 hover:border-[#C9A84C]/60 bg-white hover:shadow-xs'
+                          }`}
+                        >
+                          <div className="relative aspect-[9/12] w-full rounded-lg overflow-hidden bg-neutral-100 mb-2">
+                            <img
+                              src={t.heroImg || '/assets/tuscan-haveli/hero-haveli-courtyard.jpg'}
+                              alt={t.name}
+                              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                            {t.badge && (
+                              <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-[8.5px] font-semibold text-[#FFF4CF]">
+                                {t.badge}
+                              </div>
+                            )}
+                            {active && (
+                              <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#C9A84C] text-white flex items-center justify-center shadow-xs">
+                                <Check className="w-3 h-3 stroke-[3]" />
+                              </div>
+                            )}
+                            <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center gap-1.5">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full border border-white shadow-xs shrink-0"
+                                style={{ backgroundColor: t.previewColor }}
+                              />
+                              <span className="text-[11px] font-semibold text-white drop-shadow-xs truncate">
+                                {t.name}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="px-0.5 space-y-2">
+                            <div className="text-[10px] text-neutral-500 line-clamp-1">
+                              {t.subtitle || t.name}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectTheme(tKey);
+                                  setShowMobilePreviewModal(true);
+                                }}
+                                className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-neutral-300 bg-white hover:bg-neutral-50 text-[10.5px] font-semibold text-neutral-800 transition-colors cursor-pointer"
+                              >
+                                <Eye className="w-3 h-3 text-[#C9A84C]" />
+                                <span>Preview</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectTheme(tKey);
+                                }}
+                                className={`flex-1 inline-flex items-center justify-center px-2 py-1.5 rounded-lg text-[10.5px] font-semibold transition-colors cursor-pointer ${
+                                  active
+                                    ? 'bg-[#291418] text-[#F5DF9B]'
+                                    : 'bg-[#FAF6EE] hover:bg-[#F2E7CF] text-[#291418] border border-[#E2D7BD]'
+                                }`}
+                              >
+                                {active ? 'Selected' : 'Select'}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Bottom Next CTA */}
+                  <div className="pt-4 border-t border-neutral-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="text-xs text-neutral-600">
+                      Selected:{' '}
+                      <strong className="text-neutral-900">
+                        {THEMES[draftCard.theme_id]?.name || 'Royal Theme'}
+                      </strong>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBuilderStep('details');
+                        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-[0.12em] inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                    >
+                      <span>Next: Fill Card Details &rarr;</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleSaveCard} className="lg:col-span-7 space-y-6">
               {/* Step 1: Required Main Details */}
               <div className="rounded-xl bg-white border border-neutral-200 p-5 sm:p-6 space-y-4">
@@ -2054,96 +2261,45 @@ export default function DashboardPage() {
                     </>
                   )}
 
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="block text-xs font-semibold text-neutral-800">
-                      Card Color &amp; Hero Artwork Theme (9 Signature Designs)
-                    </label>
-                    <span className="text-[11px] text-[#8B7355]">
-                      Matches Landing Page Samples
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {ORDERED_THEME_IDS.map((tKey) => {
-                      const t = THEMES[tKey];
-                      const active = draftCard.theme_id === tKey;
-                      return (
-                        <button
-                          key={tKey}
-                          type="button"
-                          onClick={() => {
-                            setDraftCard({
-                              ...draftCard,
-                              theme_id: tKey,
-                              design_config: {
-                                ...draftCard.design_config,
-                                opening_style:
-                                  tKey === 'nawabi-zardozi'
-                                    ? 'shahi-farmaan'
-                                    : tKey === 'pearl-veil' || tKey === 'kashmir-lotus'
-                                    ? 'frosted-blur'
-                                    : tKey === 'blush-floral'
-                                    ? 'palace-gates'
-                                    : 'lifafa',
-                              },
-                            });
-                            setReplayTrigger((p) => p + 1);
-                          }}
-                          className={`group relative p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between overflow-hidden shadow-2xs ${
-                            active
-                              ? 'border-[#C9A84C] bg-[#FAF6EE] ring-2 ring-[#C9A84C]'
-                              : 'border-neutral-200 hover:border-neutral-300 bg-white hover:shadow-xs'
-                          }`}
-                        >
-                          {/* 3D Visual Card Image Preview */}
-                          <div className="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-neutral-100 mb-2">
-                            <img
-                              src={t.heroImg || '/assets/tuscan-haveli/hero-haveli-courtyard.jpg'}
-                              alt={t.name}
-                              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                            {t.badge && (
-                              <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/65 backdrop-blur-xs text-[8px] font-semibold text-[#FFF4CF]">
-                                {t.badge}
-                              </div>
-                            )}
-                            {active && (
-                              <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#C9A84C] text-white flex items-center justify-center shadow-xs">
-                                <Check className="w-2.5 h-2.5 stroke-[3]" />
-                              </div>
-                            )}
-                            <div className="absolute bottom-1 left-1 flex items-center gap-1 max-w-[90%]">
-                              <span
-                                className="w-2.5 h-2.5 rounded-full border border-white shadow-xs shrink-0"
-                                style={{ backgroundColor: t.previewColor }}
-                              />
-                              <span className="text-[10px] font-semibold text-white drop-shadow-xs truncate">
-                                {t.name}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="px-0.5 space-y-0.5">
-                            <div className="text-[11px] font-semibold text-neutral-900 truncate">
-                              {t.name}
-                            </div>
-                            <div className="text-[9px] text-neutral-500 line-clamp-1">
-                              {tKey === 'nawabi-zardozi'
-                                ? '24K Gold Palace Formation'
-                                : tKey === 'shahi-crimson'
-                                ? 'Crimson Velvet & 24K Gold'
-                                : tKey === 'jodhpur-sapphire'
-                                ? 'Royal Sapphire & Marigold'
-                                : tKey === 'pearl-veil' || tKey === 'kashmir-lotus'
-                                ? '3D Frosted-Blur Reveal'
-                                : tKey === 'blush-floral'
-                                ? '3D Palace Double Gates'
-                                : '3D Embossed Royal Lifafa'}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                  {/* Compact Selected Theme Bar (Full theme picker lives in Step 1) */}
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF6EE] border border-[#E2D7BD]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={
+                          THEMES[draftCard.theme_id]?.heroImg ||
+                          '/assets/tuscan-haveli/hero-haveli-courtyard.jpg'
+                        }
+                        alt={THEMES[draftCard.theme_id]?.name || 'Selected Theme'}
+                        className="w-11 h-14 rounded-lg object-cover border border-[#E2D7BD] shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8B7355] block">
+                          Selected Theme
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{
+                              backgroundColor:
+                                THEMES[draftCard.theme_id]?.previewColor || '#C9A84C',
+                            }}
+                          />
+                          <span className="text-xs font-semibold text-[#291418] truncate">
+                            {THEMES[draftCard.theme_id]?.name || draftCard.theme_id}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBuilderStep('theme');
+                        if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-50 border border-[#E2D7BD] text-xs font-semibold text-[#291418] shrink-0 cursor-pointer"
+                    >
+                      Change Theme
+                    </button>
                   </div>
                 </div>
 
@@ -3098,6 +3254,7 @@ export default function DashboardPage() {
                 )}
               </div>
             </form>
+            )}
 
             {/* Right Column: Live Mobile Preview (Scaled dynamically to fit 100% inside laptop screen) */}
             <div className="hidden lg:block lg:col-span-5">
@@ -3149,9 +3306,9 @@ export default function DashboardPage() {
         </main>
       )}
 
-      {/* Mobile Full-Screen Preview Modal */}
+      {/* Full-Screen Interactive Theme / Card Preview Modal (Mobile & Desktop) */}
       {showMobilePreviewModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex flex-col items-center justify-center p-3 lg:hidden">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex flex-col items-center justify-center p-3">
           <div className="w-full max-w-[380px] flex items-center justify-between text-white mb-2 px-2">
             <span className="text-xs font-medium">Live Card Preview</span>
             <div className="flex items-center gap-3">
