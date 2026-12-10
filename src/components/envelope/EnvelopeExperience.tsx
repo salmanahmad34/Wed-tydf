@@ -2572,31 +2572,36 @@ export default function EnvelopeExperience({
                       }`}
                     />
                     {isIvoryArch ? (
-                      <div className="max-w-[305px] w-full mx-auto flex flex-col px-1">
+                      <div className="max-w-[330px] w-full mx-auto px-2">
                         {galleryImages.map((imgUrl, gIdx) => {
                           const isSingle = galleryImages.length === 1;
-                          const positionClass = isSingle
-                            ? 'self-center rotate-0'
+                          const alignClass = isSingle
+                            ? 'mx-auto w-[62%]'
+                            : galleryImages.length === 2
+                            ? gIdx === 0
+                              ? 'ml-2 mr-auto w-[50%] z-10'
+                              : 'ml-auto mr-2 -mt-6 w-[50%] z-20'
                             : gIdx === 0
-                            ? 'self-start -rotate-[2deg] z-10'
+                            ? 'ml-0 mr-auto w-[45%] z-10'
                             : gIdx === 1
-                            ? 'self-end -mt-8 rotate-[2deg] z-20'
-                            : 'self-start -mt-8 -rotate-[1.5deg] z-30';
+                            ? 'mx-auto -mt-7 w-[45%] z-20'
+                            : 'ml-auto mr-0 -mt-7 w-[45%] z-30';
                           return (
-                            <ScrollRevealBlock
-                              key={gIdx}
-                              direction="up"
-                              delay={gIdx * 0.1}
-                              className={`relative w-[68%] max-w-[205px] bg-white p-2 shadow-[0_12px_28px_rgba(41,20,24,0.18)] border border-stone-200/80 ${positionClass}`}
-                            >
-                              <div className="w-full aspect-[4/5] overflow-hidden bg-stone-100">
-                                <img
-                                  src={imgUrl}
-                                  alt={`Wedding Memory ${gIdx + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                            </ScrollRevealBlock>
+                            <div key={gIdx} className={`relative ${alignClass}`}>
+                              <ScrollRevealBlock
+                                direction="up"
+                                delay={gIdx * 0.1}
+                                className="w-full bg-[#FAF7EE] p-2 pb-6 shadow-[0_10px_26px_rgba(41,20,24,0.18)] border border-[#E6DEC8]"
+                              >
+                                <div className="w-full aspect-square overflow-hidden bg-stone-200">
+                                  <img
+                                    src={imgUrl}
+                                    alt={`Wedding Memory ${gIdx + 1}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                              </ScrollRevealBlock>
+                            </div>
                           );
                         })}
                       </div>
