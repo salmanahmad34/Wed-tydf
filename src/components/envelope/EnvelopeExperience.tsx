@@ -980,12 +980,12 @@ export default function EnvelopeExperience({
                 {stage === 'opened' && (
                   <div
                     className={`relative z-10 ${
-                      isIvoryArch ? 'px-14' : 'px-6'
+                      isIvoryArch ? 'px-16' : 'px-6'
                     } text-center flex flex-col items-center ${
                       isIvoryArch
                         ? isPreview
-                          ? 'pt-[138px]'
-                          : 'pt-[23vh]'
+                          ? 'pt-[186px]'
+                          : 'pt-[30vh]'
                         : isMarblePalace
                         ? isPreview
                           ? 'pt-[50px]'
@@ -1188,14 +1188,6 @@ export default function EnvelopeExperience({
                         backgroundRepeat: 'repeat-y',
                         backgroundPosition: 'top center',
                       }
-                    : isIvoryArch
-                    ? {
-                        backgroundColor: '#FAF7F2',
-                        backgroundImage: "url('/assets/ivory-arch/bg-rose-arch.webp')",
-                        backgroundSize: '100% auto',
-                        backgroundRepeat: 'repeat-y',
-                        backgroundPosition: 'top center',
-                      }
                     : {
                         backgroundColor: '#f4e2c1',
                         backgroundImage: "url('/assets/invitecraft/parchment-floral-frame.jpg')",
@@ -1251,56 +1243,40 @@ export default function EnvelopeExperience({
                 />
 
                 {/* ===============================================================
-                    BLOCK 0 & 1: WARM WEDDING WISHES + COUNTDOWN & CELEBRATION
+                    BLOCK 1: COUNTDOWN & CELEBRATION (Page 2 — Clean Dedicated Page on Ivory Rose Arch)
                 =============================================================== */}
                 <section
                   id="card-section-countdown"
-                  className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center ${
-                    isIvoryArch ? 'pt-24 pb-14 px-11' : 'py-8 px-4'
-                  } text-center`}
+                  className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
                 >
-                  {showWishes && (
+                  {!isIvoryArch && showWishes && (
                     <ScrollRevealBlock
                       direction="up"
                       delay={0.05}
                       className="max-w-[330px] mx-auto mb-7 px-2"
                     >
-                      {isIvoryArch ? (
-                        <WishesEnvelopeCard
-                          wishesText={wishesText}
-                          waxSealInitial={waxSealSymbol}
-                          coupleLabel={
-                            coupleNames.partner1 && coupleNames.partner2
-                              ? `${coupleNames.partner1} & ${coupleNames.partner2}`
-                              : undefined
-                          }
-                        />
-                      ) : (
-                        <>
-                          <ScrollInkHeading
-                            text="With Warm Wishes"
-                            className={`font-great-vibes text-[36px] leading-tight mb-2 ${
-                              isDarkPalace
-                                ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
-                                : isMarblePalace
-                                ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
-                                : 'text-[#2f2a24]'
-                            }`}
-                          />
-                          <ScrollWordReveal
-                            text={`“${wishesText}”`}
-                            delay={0.08}
-                            stagger={0.025}
-                            className={`font-serif italic text-[14.5px] leading-relaxed ${
-                              isDarkPalace
-                                ? 'text-[#F3E5C8] drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
-                                : isMarblePalace
-                                ? 'text-[#3B241A] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
-                                : 'text-[#4a3f35]'
-                            }`}
-                          />
-                        </>
-                      )}
+                      <ScrollInkHeading
+                        text="With Warm Wishes"
+                        className={`font-great-vibes text-[36px] leading-tight mb-2 ${
+                          isDarkPalace
+                            ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
+                            : isMarblePalace
+                            ? 'text-[#2B1B15] drop-shadow-[0_1px_10px_rgba(255,253,249,0.98)]'
+                            : 'text-[#2f2a24]'
+                        }`}
+                      />
+                      <ScrollWordReveal
+                        text={`“${wishesText}”`}
+                        delay={0.08}
+                        stagger={0.025}
+                        className={`font-serif italic text-[14.5px] leading-relaxed ${
+                          isDarkPalace
+                            ? 'text-[#F3E5C8] drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]'
+                            : isMarblePalace
+                            ? 'text-[#3B241A] drop-shadow-[0_1px_6px_rgba(255,253,249,0.98)]'
+                            : 'text-[#4a3f35]'
+                        }`}
+                      />
                       <ScrollOrnamentDivider
                         className="flex items-center justify-center gap-2.5 mt-5 opacity-75"
                         lineColorClass={isDarkPalace ? 'bg-[#E5C17B]/70' : undefined}
@@ -1309,7 +1285,7 @@ export default function EnvelopeExperience({
                     </ScrollRevealBlock>
                   )}
 
-                  {showFamilyDetails && (
+                  {!isIvoryArch && showFamilyDetails && (
                     <ScrollRevealBlock
                       direction="up"
                       delay={0.08}
@@ -1419,7 +1395,15 @@ export default function EnvelopeExperience({
 
                       <button
                         type="button"
-                        onClick={() => scrollToNextSection(hasVenue ? 'card-section-venue' : 'card-section-timeline')}
+                        onClick={() =>
+                          scrollToNextSection(
+                            isIvoryArch && (showWishes || showFamilyDetails)
+                              ? 'card-section-wishes-letter'
+                              : hasVenue
+                              ? 'card-section-venue'
+                              : 'card-section-timeline'
+                          )
+                        }
                         className="mt-5 inline-flex items-center gap-1.5 px-5 py-2 rounded-full border border-[#C9A84C]/60 bg-[#FAF7F2]/75 text-[#3B241A] font-serif text-[12.5px] tracking-[0.14em] uppercase hover:bg-[#FAF7F2] transition-colors cursor-pointer"
                       >
                         <span>Explore Invitation</span>
@@ -1441,6 +1425,69 @@ export default function EnvelopeExperience({
                     />
                   )}
                 </section>
+
+                {/* ===============================================================
+                    BLOCK 1B (IVORY ROSE ARCH): DEDICATED PAGE 3 — INTERACTIVE INVITATION ENVELOPE & FAMILY DETAILS
+                =============================================================== */}
+                {isIvoryArch && (showWishes || showFamilyDetails) && (
+                  <section
+                    id="card-section-wishes-letter"
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-10 px-6 text-center`}
+                  >
+                    <ScrollInkHeading
+                      text="Invitation Letter"
+                      className="font-great-vibes text-[44px] leading-tight text-[#2f2a24] mb-1"
+                    />
+                    <ScrollWordReveal
+                      text="Tap the royal wax seal to open our heartfelt invitation"
+                      delay={0.1}
+                      className="font-sans text-[12px] text-[#5a4e42] mb-6 px-3"
+                    />
+
+                    {showWishes && (
+                      <ScrollRevealBlock direction="up" delay={0.12} className="mb-7">
+                        <WishesEnvelopeCard
+                          wishesText={wishesText}
+                          waxSealInitial={waxSealSymbol}
+                          coupleLabel={
+                            coupleNames.partner1 && coupleNames.partner2
+                              ? `${coupleNames.partner1} & ${coupleNames.partner2}`
+                              : undefined
+                          }
+                        />
+                      </ScrollRevealBlock>
+                    )}
+
+                    {showFamilyDetails && (
+                      <ScrollRevealBlock
+                        direction="up"
+                        delay={0.16}
+                        className="max-w-[310px] mx-auto space-y-2.5 text-center"
+                      >
+                        <ScrollOrnamentDivider className="flex items-center justify-center gap-2.5 mb-3 opacity-60" />
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8C5B32] block">
+                          Blessed By Our Families
+                        </span>
+                        {cfg.bride_family?.trim() && (
+                          <p className="font-serif text-[14px] leading-relaxed text-[#2E1A14]">
+                            <strong className="font-semibold">
+                              {coupleNames.partner1 || 'Bride'}:
+                            </strong>{' '}
+                            {cfg.bride_family}
+                          </p>
+                        )}
+                        {cfg.groom_family?.trim() && (
+                          <p className="font-serif text-[14px] leading-relaxed text-[#2E1A14]">
+                            <strong className="font-semibold">
+                              {coupleNames.partner2 || 'Groom'}:
+                            </strong>{' '}
+                            {cfg.groom_family}
+                          </p>
+                        )}
+                      </ScrollRevealBlock>
+                    )}
+                  </section>
+                )}
 
                 {/* ===============================================================
                     BLOCK 2: THE VENUE (Shown if Venue Name or Address is filled)
@@ -2509,19 +2556,12 @@ export default function EnvelopeExperience({
                 )}
 
                 {/* ===============================================================
-                    BLOCK 9A: OPTIONAL PHOTO GALLERY (1-4 Images — Hidden if none uploaded)
+                    BLOCK 9A: OPTIONAL PHOTO GALLERY (1-4 Images — Dedicated Page, Hidden if none uploaded)
                 =============================================================== */}
                 {showGallery && (
                   <section
                     id="card-section-gallery"
-                    className={`relative z-10 snap-start snap-always flex flex-col justify-center ${
-                      isIvoryArch ? 'py-16 px-12 bg-cover bg-center' : 'py-8 px-4'
-                    } text-center`}
-                    style={
-                      isIvoryArch
-                        ? { backgroundImage: "url('/assets/ivory-arch/bg-gold-frame.webp')" }
-                        : undefined
-                    }
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
                   >
                     <ScrollInkHeading
                       text="Cherished Moments"
