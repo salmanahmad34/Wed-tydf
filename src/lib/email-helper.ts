@@ -3,8 +3,9 @@ import nodemailer from 'nodemailer';
 import { SupabaseClient } from '@supabase/supabase-js';
 
 const COUPON_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const REWARD_DISCOUNT_PERCENT = 25;
+const REWARD_DISCOUNT_PERCENT = 10;
 const REWARD_VALIDITY_DAYS = 30;
+const REWARD_FINAL_INR = 99 - Math.round((99 * REWARD_DISCOUNT_PERCENT) / 100);
 const GENERIC_EMAIL_PREFIXES = new Set([
   'admin',
   'info',
@@ -354,7 +355,7 @@ export async function sendPostPaymentThankYouEmail(
                       ${safeCouponCode}
                     </div>
                     <p style="margin:14px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;color:#8B7355;">
-                      Single-use code &bull; Flat ${REWARD_DISCOUNT_PERCENT}% OFF (&#8377;99 &rarr; &#8377;74) &bull; Valid until ${safeExpiry}
+                      Single-use code &bull; Flat ${REWARD_DISCOUNT_PERCENT}% OFF (&#8377;99 &rarr; &#8377;${REWARD_FINAL_INR}) &bull; Valid until ${safeExpiry}
                     </p>
                   </td>
                 </tr>
@@ -396,7 +397,7 @@ export async function sendPostPaymentThankYouEmail(
             '',
             `--- YOUR EXCLUSIVE THANK-YOU GIFT ---`,
             `Coupon Code: ${rewardCoupon.code}`,
-            `Discount: ${REWARD_DISCOUNT_PERCENT}% OFF (₹99 -> ₹74)`,
+            `Discount: ${REWARD_DISCOUNT_PERCENT}% OFF (₹99 -> ₹${REWARD_FINAL_INR})`,
             `Validity: Single-use, valid until ${expiryDateFormatted}`,
             `Use it on your next card or gift it to a friend/family member!`,
           ]
@@ -418,7 +419,7 @@ export async function sendPostPaymentThankYouEmail(
       to: recipientEmail,
       replyTo: smtpEmail,
       subject: rewardCoupon
-        ? `Thank You from Eternal Vowz! Your Card is Live + Exclusive 25% OFF Code (${rewardCoupon.code})`
+        ? `Thank You from Eternal Vowz! Your Card is Live + Exclusive ${REWARD_DISCOUNT_PERCENT}% OFF Code (${rewardCoupon.code})`
         : `Thank You from Eternal Vowz! Your 3D Wedding Invitation is Live`,
       text,
       html,
