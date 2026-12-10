@@ -44,7 +44,8 @@ export interface CouponValidationResult {
 
 export async function validateCouponServer(
   supabaseAdmin: SupabaseClient,
-  rawCode: string
+  rawCode: string,
+  userId?: string | null
 ): Promise<CouponValidationResult> {
   const code = rawCode.trim().toUpperCase();
   const baseFail: CouponValidationResult = {
@@ -102,6 +103,27 @@ export async function validateCouponServer(
       (couponData.used_count || 0) >= couponData.max_uses)
   ) {
     return { ...baseFail, error: 'Invalid or expired coupon code.' };
+  }
+
+  // Enforce 1 use per user: reject if this user already has a paid order with this coupon
+  if (userId) {
+    const { data: priorRedemption, error: priorErr } = await supabaseAdmin
+      .from('ev_orders')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('coupon_code', couponData.code)
+      .eq('status', 'paid')
+      .limit(1)
+      .maybeSingle();
+
+    if (priorErr) {
+      console.error('[Coupon] Failed checking per-user coupon redemption:', priorErr.message);
+      return { ...baseFail, error: 'Unable to validate coupon right now.' };
+    }
+
+    if (priorRedemption) {
+      return { ...baseFail, error: 'You have already used this coupon code.' };
+    }
   }
 
   let discountPaise = 0;

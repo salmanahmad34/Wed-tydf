@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
     let appliedCouponCode: string | null = null;
 
     if (rawCouponCode) {
-      const couponResult = await validateCouponServer(supabaseAdmin, rawCouponCode);
+      const couponResult = await validateCouponServer(supabaseAdmin, rawCouponCode, authUser.id);
       if (!couponResult.valid) {
         return NextResponse.json(
           { error: couponResult.error || 'Invalid coupon code' },

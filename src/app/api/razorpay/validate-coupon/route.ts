@@ -67,10 +67,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await validateCouponServer(supabaseAdmin, code);
+    const result = await validateCouponServer(supabaseAdmin, code, authUser.id);
     if (!result.valid) {
       return NextResponse.json(
-        { ...result, error: 'Invalid or expired coupon code.' },
+        { ...result, error: result.error || 'Invalid or expired coupon code.' },
         { status: 400 }
       );
     }
