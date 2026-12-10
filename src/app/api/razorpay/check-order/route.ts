@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { incrementCouponUsage } from '@/lib/coupon-helper';
+import { sendPostPaymentThankYouEmail } from '@/lib/email-helper';
 import {
   CardCreatePayload,
   createPaidCardInDb,
@@ -232,7 +233,7 @@ export async function POST(req: NextRequest) {
       .update(claimPayload)
       .eq('id', existingOrder.id)
       .in('status', ['pending', 'failed'])
-      .select('id, card_id, coupon_code, status')
+      .select('id, user_id, card_id, customer_email, coupon_code, amount, status')
       .maybeSingle();
 
     if (claimError) {
@@ -319,6 +320,15 @@ export async function POST(req: NextRequest) {
     if (claimedOrder.coupon_code) {
       await incrementCouponUsage(supabaseAdmin, claimedOrder.coupon_code);
     }
+
+    await sendPostPaymentThankYouEmail(supabaseAdmin, {
+      userId: claimedOrder.user_id || authUser.id,
+      customerEmail: claimedOrder.customer_email || authUser.email,
+      amountPaise: claimedOrder.amount,
+      razorpayOrderId,
+      razorpayPaymentId: capturedPayment?.id || null,
+      card: createdCard,
+    });
 
     return NextResponse.json({
       success: true,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { incrementCouponUsage } from '@/lib/coupon-helper';
+import { sendPostPaymentThankYouEmail } from '@/lib/email-helper';
 import { checkRateLimit, getClientIp } from '@/lib/security';
 
 export const runtime = 'nodejs';
@@ -207,7 +208,7 @@ export async function POST(req: NextRequest) {
         .update(orderUpdatePayload)
         .eq('id', existingOrder.id)
         .in('status', ['pending', 'failed'])
-        .select('id, card_id, coupon_code, status')
+        .select('id, user_id, card_id, customer_email, coupon_code, amount, status')
         .maybeSingle();
 
       if (orderUpdateError) {
@@ -236,19 +237,22 @@ export async function POST(req: NextRequest) {
       }
 
       const targetCardId = claimedOrder.card_id || null;
+      let activatedCard = null;
       if (targetCardId) {
         const freshExpiresAt = new Date(
           Date.now() + CARD_VALIDITY_DAYS * 24 * 60 * 60 * 1000
         ).toISOString();
 
-        const { error: cardUpdateError } = await supabaseAdmin
+        const { data: cardRow, error: cardUpdateError } = await supabaseAdmin
           .from('ev_cards')
           .update({
             is_paid: true,
             is_published: true,
             expires_at: freshExpiresAt,
           })
-          .eq('id', targetCardId);
+          .eq('id', targetCardId)
+          .select('id, slug, title, expires_at, design_config')
+          .maybeSingle();
 
         if (cardUpdateError) {
           console.error(
@@ -260,7 +264,17 @@ export async function POST(req: NextRequest) {
             { status: 500 }
           );
         }
+        activatedCard = cardRow || null;
       }
+
+      await sendPostPaymentThankYouEmail(supabaseAdmin, {
+        userId: claimedOrder.user_id,
+        customerEmail: claimedOrder.customer_email,
+        amountPaise: claimedOrder.amount,
+        razorpayOrderId,
+        razorpayPaymentId,
+        card: activatedCard,
+      });
 
       return NextResponse.json({
         received: true,
