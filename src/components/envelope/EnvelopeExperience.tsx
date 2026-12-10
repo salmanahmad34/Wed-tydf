@@ -392,7 +392,7 @@ export default function EnvelopeExperience({
   const showContacts = cfg.show_contacts !== false && contactItems.length > 0;
 
   const showFamilyDetails = Boolean(cfg.bride_family?.trim() || cfg.groom_family?.trim());
-  const galleryImages = (cfg.gallery_images || []).filter((u) => Boolean(u && u.trim())).slice(0, 4);
+  const galleryImages = (cfg.gallery_images || []).filter((u) => Boolean(u && u.trim())).slice(0, 3);
   const showGallery = galleryImages.length > 0;
 
   const showRsvp = cfg.show_rsvp !== false;
@@ -2556,7 +2556,7 @@ export default function EnvelopeExperience({
                 )}
 
                 {/* ===============================================================
-                    BLOCK 9A: OPTIONAL PHOTO GALLERY (1-4 Images — Dedicated Page, Hidden if none uploaded)
+                    BLOCK 9A: OPTIONAL PHOTO GALLERY (1-3 Images — Dedicated Page, Hidden if none uploaded)
                 =============================================================== */}
                 {showGallery && (
                   <section
@@ -2565,36 +2565,67 @@ export default function EnvelopeExperience({
                   >
                     <ScrollInkHeading
                       text="Cherished Moments"
-                      className={`font-great-vibes text-[40px] leading-tight mb-4 ${
+                      className={`font-great-vibes text-[40px] leading-tight mb-5 ${
                         isDarkPalace
                           ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]'
                           : 'text-[#2f2a24]'
                       }`}
                     />
-                    <div
-                      className={`max-w-[300px] w-full mx-auto grid ${
-                        galleryImages.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
-                      } gap-3`}
-                    >
-                      {galleryImages.map((imgUrl, gIdx) => (
-                        <ScrollRevealBlock
-                          key={gIdx}
-                          direction="scale"
-                          delay={gIdx * 0.08}
-                          className={`rounded-xl overflow-hidden border shadow-sm aspect-[4/5] ${
-                            isDarkPalace
-                              ? 'border-[#E5C17B]/45 bg-[#1D120B]'
-                              : 'border-[#C9A84C]/55 bg-[#FFFDF8]'
-                          }`}
-                        >
-                          <img
-                            src={imgUrl}
-                            alt={`Wedding Memory ${gIdx + 1}`}
-                            className="w-full h-full object-cover"
-                          />
-                        </ScrollRevealBlock>
-                      ))}
-                    </div>
+                    {isIvoryArch ? (
+                      <div className="max-w-[305px] w-full mx-auto flex flex-col px-1">
+                        {galleryImages.map((imgUrl, gIdx) => {
+                          const isSingle = galleryImages.length === 1;
+                          const positionClass = isSingle
+                            ? 'self-center rotate-0'
+                            : gIdx === 0
+                            ? 'self-start -rotate-[2deg] z-10'
+                            : gIdx === 1
+                            ? 'self-end -mt-8 rotate-[2deg] z-20'
+                            : 'self-start -mt-8 -rotate-[1.5deg] z-30';
+                          return (
+                            <ScrollRevealBlock
+                              key={gIdx}
+                              direction="up"
+                              delay={gIdx * 0.1}
+                              className={`relative w-[68%] max-w-[205px] bg-white p-2 shadow-[0_12px_28px_rgba(41,20,24,0.18)] border border-stone-200/80 ${positionClass}`}
+                            >
+                              <div className="w-full aspect-[4/5] overflow-hidden bg-stone-100">
+                                <img
+                                  src={imgUrl}
+                                  alt={`Wedding Memory ${gIdx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            </ScrollRevealBlock>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div
+                        className={`max-w-[300px] w-full mx-auto grid ${
+                          galleryImages.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+                        } gap-3`}
+                      >
+                        {galleryImages.map((imgUrl, gIdx) => (
+                          <ScrollRevealBlock
+                            key={gIdx}
+                            direction="scale"
+                            delay={gIdx * 0.08}
+                            className={`rounded-xl overflow-hidden border shadow-sm aspect-[4/5] ${
+                              isDarkPalace
+                                ? 'border-[#E5C17B]/45 bg-[#1D120B]'
+                                : 'border-[#C9A84C]/55 bg-[#FFFDF8]'
+                            }`}
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={`Wedding Memory ${gIdx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </ScrollRevealBlock>
+                        ))}
+                      </div>
+                    )}
                   </section>
                 )}
 

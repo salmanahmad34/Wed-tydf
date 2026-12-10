@@ -2032,13 +2032,13 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                {/* Optional Photo Gallery (Up to 4 Images — Hidden if none uploaded) */}
+                {/* Optional Photo Gallery (Up to 3 Images — Hidden if none uploaded) */}
                 <div className="pt-3 border-t border-neutral-100 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label className="block text-xs font-medium text-neutral-700">
-                      Wedding Photos (Optional &bull; Up to 4 Images)
+                      Wedding Photos (Optional &bull; Up to 3 Images)
                     </label>
-                    {(draftCard.design_config.gallery_images || []).length < 4 && (
+                    {(draftCard.design_config.gallery_images || []).length < 3 && (
                       <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6EE] hover:bg-[#F3E9D6] border border-[#E2D7BD] text-[11px] font-semibold text-[#291418] transition-colors cursor-pointer">
                         <Upload className="w-3 h-3" />
                         <span>Add Photo</span>
@@ -2051,7 +2051,7 @@ export default function DashboardPage() {
                             const files = Array.from(e.target.files || []);
                             if (!files.length) return;
                             const existing = draftCard.design_config.gallery_images || [];
-                            const remaining = Math.max(0, 4 - existing.length);
+                            const remaining = Math.max(0, 3 - existing.length);
                             const toProcess = files.slice(0, remaining);
                             Promise.all(
                               toProcess.map(
@@ -2087,7 +2087,7 @@ export default function DashboardPage() {
                                   gallery_images: [
                                     ...(prev.design_config.gallery_images || []),
                                     ...valid,
-                                  ].slice(0, 4),
+                                  ].slice(0, 3),
                                 },
                               }));
                             });
@@ -2100,10 +2100,10 @@ export default function DashboardPage() {
 
                   {(draftCard.design_config.gallery_images || []).length === 0 ? (
                     <p className="text-[11px] text-neutral-500">
-                      Upload 1 to 4 photos to show a photo gallery on your card. Leave empty to hide this section.
+                      Upload up to 3 photos to show a staggered Polaroid gallery on your card. Leave empty to hide this section.
                     </p>
                   ) : (
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-3 gap-2">
                       {(draftCard.design_config.gallery_images || []).map((imgSrc, gIdx) => (
                         <div
                           key={gIdx}
