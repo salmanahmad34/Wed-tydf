@@ -13,6 +13,7 @@ export const ORDERED_THEME_IDS: ThemeId[] = [
   'palace-sunset',
   'marble-palace',
   'ivory-arch',
+  'blush-hills',
 ];
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
@@ -363,6 +364,35 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       bodyFont: 'font-sans',
     },
     waxSealInitialDefault: 'I&A',
+  },
+  'blush-hills': {
+    id: 'blush-hills',
+    name: 'Blush Mountain Dawn',
+    subtitle: 'Pastel peach sunrise hills, rectangular venue showcase, rose-gold oval scratch date, watercolor event scenes, blessings & RSVP',
+    heroImg: '/assets/thumbs/blush-hills.webp',
+    badge: '✨ Pastel Watercolor',
+    previewColor: '#D8A2A6',
+    accentGold: '#C9A84C',
+    colors: {
+      envelopeExterior: '#FAF5F2',
+      envelopeFlap: '#F4EAE6',
+      envelopeInterior: '#EADCD7',
+      envelopeLiningPattern: 'linear-gradient(135deg, #FFFDFC 0%, #F7ECE8 50%, #EEDBD5 100%)',
+      waxSealBackground: '#C98F96',
+      waxSealColor: '#FFFDF8',
+      cardBackground: '#FAF6F2',
+      cardBorder: '#D8A2A6',
+      cardHeaderColor: '#3B241A',
+      cardTextColor: '#3B241A',
+      accentGlow: 'rgba(216, 162, 166, 0.35)',
+      badgeBg: '#FAF0F1',
+      badgeText: '#8B5A60',
+    },
+    typography: {
+      headingFont: 'font-serif',
+      bodyFont: 'font-sans',
+    },
+    waxSealInitialDefault: 'S&J',
   },
 };
 

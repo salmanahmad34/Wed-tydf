@@ -56,6 +56,10 @@ const THEME_PREVIEW_MAP: Record<string, { name: string; heroImg: string }> = {
     name: 'Ivory Rose Arch',
     heroImg: '/assets/thumbs/ivory-arch.webp',
   },
+  'blush-hills': {
+    name: 'Blush Mountain Dawn',
+    heroImg: '/assets/thumbs/blush-hills.webp',
+  },
 };
 
 export async function generateMetadata({

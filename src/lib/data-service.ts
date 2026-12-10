@@ -747,6 +747,78 @@ export const TWELFTH_DEMO_INVITATION: Invitation = {
   },
 };
 
+export const THIRTEENTH_DEMO_INVITATION: Invitation = {
+  ...INITIAL_DEMO_INVITATION,
+  id: 'inv-demo-blush-hills',
+  slug: 'sania-md-junaid-hills',
+  theme_id: 'blush-hills',
+  title: 'Wedding of Sania & Md Junaid',
+  venue_details: {
+    ...INITIAL_DEMO_INVITATION.venue_details,
+    venue_name: 'The Heritage Courtyard & Lawn',
+    hall_name: 'Royal Rose Pavilion',
+    address: '450 Palace Promenade, Heritage Hills',
+  },
+  design_config: {
+    ...INITIAL_DEMO_INVITATION.design_config,
+    couple_names: {
+      partner1: 'Sania',
+      partner2: 'Md Junaid',
+    },
+    subtitle: 'TOGETHER WITH THEIR FAMILIES INVITE YOU',
+    wax_seal_initial: 'S&J',
+    bride_family: 'Daughter of Mr. & Mrs. Abdul Rahman',
+    groom_family: 'Son of Mr. & Mrs. Mohammad Irfan',
+    show_wishes: true,
+    invitation_wishes:
+      'Solicit your gracious presence & heartfelt blessings on the auspicious occasion of the wedding of our beloved children.',
+    blessing_note:
+      'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.',
+    timeline: [
+      {
+        id: 'bh-1',
+        time: '05:00 PM',
+        title: 'WELCOME',
+        location: 'Rose Courtyard Entrance',
+        description: 'Warm welcome & traditional refreshments',
+        image_url: '/assets/blush-hills/scene-welcome.webp',
+      },
+      {
+        id: 'bh-2',
+        time: '06:30 PM',
+        title: 'NIKAH',
+        location: 'Royal Rose Pavilion',
+        description: 'Blessed Nikah ceremony & collective Dua',
+        image_url: '/assets/blush-hills/scene-nikah.webp',
+      },
+      {
+        id: 'bh-3',
+        time: '08:30 PM',
+        title: 'DINNER',
+        location: 'Grand Crystal Banquet',
+        description: '100% Certified Halal Royal Dawat',
+        image_url: '/assets/blush-hills/scene-dinner.webp',
+      },
+      {
+        id: 'bh-4',
+        time: '10:00 PM',
+        title: 'PHOTO SESSION',
+        location: 'Floral Stage Terrace',
+        description: 'Cherished family portraits & memories',
+        image_url: '/assets/blush-hills/scene-nikah.webp',
+      },
+      {
+        id: 'bh-5',
+        time: '11:30 PM',
+        title: 'RUKHSATI',
+        location: 'Palace Courtyard Gate',
+        description: 'Warm farewell with prayers & blessings',
+        image_url: '/assets/blush-hills/scene-welcome.webp',
+      },
+    ],
+  },
+};
+
 // Initial demo guests
 const INITIAL_DEMO_GUESTS: GuestWithRsvp[] = [
   {
@@ -1345,6 +1417,7 @@ export const DataService = {
       TENTH_DEMO_INVITATION,
       ELEVENTH_DEMO_INVITATION,
       TWELFTH_DEMO_INVITATION,
+      THIRTEENTH_DEMO_INVITATION,
     ];
     const found = demoSamples.find((inv) => inv.slug === slug);
     if (found) return found;

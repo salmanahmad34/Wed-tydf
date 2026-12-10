@@ -10,7 +10,8 @@ export type ThemeId =
   | 'nawabi-zardozi'
   | 'palace-sunset'
   | 'marble-palace'
-  | 'ivory-arch';
+  | 'ivory-arch'
+  | 'blush-hills';
 
 export type RsvpStatus = 'attending' | 'declined' | 'pending';
 
@@ -30,6 +31,7 @@ export interface TimelineItem {
   location: string;
   description: string;
   icon?: string;
+  image_url?: string;
 }
 
 export interface FaqItem {
@@ -119,6 +121,11 @@ export interface DesignConfig {
   bride_family?: string;
   groom_family?: string;
   gallery_images?: string[];
+
+  custom_hero_bg_url?: string;
+  custom_venue_image_url?: string;
+  custom_scroll_bg_url?: string;
+  blessing_note?: string;
 
   show_rsvp?: boolean;
   rsvp_config?: RsvpConfig;

@@ -391,6 +391,27 @@ export default function DashboardPage() {
     setReplayTrigger((p) => p + 1);
   };
 
+  const compressImageToDataUrl = (file: File, maxW = 820): Promise<string> =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = () => resolve('');
+        img.src = reader.result as string;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+
   // Auto-save form draft to localStorage on every change (debounced) so back/refresh never loses work
   useEffect(() => {
     if (typeof window === 'undefined' || activeTab !== 'builder' || editingCardId) return;
@@ -1678,7 +1699,7 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-3">
                     <div>
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8B7355]">
-                        Step 1 of 2 &bull; 12 Signature Suites
+                        Step 1 of 2 &bull; 13 Signature Suites
                       </span>
                       <h2 className="text-base font-semibold text-neutral-900 mt-0.5">
                         Select &amp; Preview Your Invitation Theme
@@ -2454,6 +2475,119 @@ export default function DashboardPage() {
                       Change Theme
                     </button>
                   </div>
+
+                  {/* Replaceable Card Images & Blessing Note (Optional) */}
+                  <div className="mt-4 pt-4 border-t border-neutral-100 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-semibold text-neutral-800">
+                        Custom Card Images &amp; Blessing Note (Optional)
+                      </label>
+                      <span className="text-[10.5px] text-neutral-500">
+                        Replace any default artwork
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {[
+                        {
+                          key: 'custom_hero_bg_url' as const,
+                          label: 'Hero Background',
+                        },
+                        {
+                          key: 'custom_venue_image_url' as const,
+                          label: 'Venue Photo',
+                        },
+                        {
+                          key: 'custom_scroll_bg_url' as const,
+                          label: 'Pages Background',
+                        },
+                      ].map((slot) => {
+                        const currentVal = draftCard.design_config[slot.key] || '';
+                        return (
+                          <div
+                            key={slot.key}
+                            className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 flex flex-col justify-between gap-2"
+                          >
+                            <span className="text-[11px] font-medium text-neutral-700">
+                              {slot.label}
+                            </span>
+                            {currentVal && (
+                              <img
+                                src={currentVal}
+                                alt={slot.label}
+                                className="w-full h-16 object-cover rounded-lg border border-neutral-200"
+                              />
+                            )}
+                            <div className="flex items-center gap-1.5">
+                              <label className="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-white hover:bg-neutral-100 border border-neutral-300 text-[10.5px] font-semibold text-neutral-800 cursor-pointer">
+                                <Upload className="w-3 h-3" />
+                                <span>{currentVal ? 'Change' : 'Upload'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const f = e.target.files?.[0];
+                                    if (!f) return;
+                                    const dataUrl = await compressImageToDataUrl(f, 820);
+                                    if (dataUrl) {
+                                      setDraftCard((prev) => ({
+                                        ...prev,
+                                        design_config: {
+                                          ...prev.design_config,
+                                          [slot.key]: dataUrl,
+                                        },
+                                      }));
+                                    }
+                                    e.target.value = '';
+                                  }}
+                                />
+                              </label>
+                              {currentVal && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDraftCard((prev) => ({
+                                      ...prev,
+                                      design_config: {
+                                        ...prev.design_config,
+                                        [slot.key]: '',
+                                      },
+                                    }))
+                                  }
+                                  className="px-2 py-1.5 rounded-lg text-[10.5px] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  title="Reset to default"
+                                >
+                                  Reset
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-neutral-700 mb-1">
+                        Blessings &amp; Dua Message (Optional)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={draftCard.design_config.blessing_note || ''}
+                        placeholder="Your warm presence and heartfelt duas are the greatest blessing we could ever ask for..."
+                        onChange={(e) =>
+                          setDraftCard({
+                            ...draftCard,
+                            design_config: {
+                              ...draftCard.design_config,
+                              blessing_note: e.target.value,
+                            },
+                          })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 resize-none"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Custom Wedding Music Upload & URL Only (No preset tracks) */}
@@ -2612,8 +2746,28 @@ export default function DashboardPage() {
                             value={item.description}
                             onChange={(e) => updateTimelineSlot(idx, 'description', e.target.value)}
                             placeholder="Description..."
-                            className="sm:col-span-6 px-2.5 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs"
+                            className="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs"
                           />
+                          <label className="sm:col-span-2 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-[10.5px] font-medium text-neutral-700 cursor-pointer">
+                            <Upload className="w-3 h-3 shrink-0" />
+                            <span className="truncate">
+                              {item.image_url ? 'Change Img' : 'Photo'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const f = e.target.files?.[0];
+                                if (!f) return;
+                                const dataUrl = await compressImageToDataUrl(f, 640);
+                                if (dataUrl) {
+                                  updateTimelineSlot(idx, 'image_url', dataUrl);
+                                }
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
                           <button
                             type="button"
                             onClick={() => removeTimelineSlot(idx)}

@@ -13,6 +13,7 @@ import CinemaVideoReveal from './CinemaVideoReveal';
 import FloatingParticles from './FloatingParticles';
 import ScratchCountdownBoxes from '../invitation/ScratchCountdownBoxes';
 import WishesEnvelopeCard from '../invitation/WishesEnvelopeCard';
+import OvalScratchDateCard from '../invitation/OvalScratchDateCard';
 import RsvpSection from '../invitation/RsvpSection';
 import {
   ScrollInkHeading,
@@ -86,6 +87,10 @@ const CINEMA_VIDEO_THEMES: Partial<Record<string, { videoSrc: string; posterSrc:
     videoSrc: '/assets/ivory-arch/intro-ivory-arch.mp4',
     posterSrc: '/assets/ivory-arch/intro-poster.jpg',
   },
+  'blush-hills': {
+    videoSrc: '/assets/marble-palace/intro-marble.mp4',
+    posterSrc: '/assets/marble-palace/intro-poster.jpg',
+  },
   'royal-emerald': {
     videoSrc: '/assets/mughal-silk/intro-silk.mp4',
     posterSrc: '/assets/mughal-silk/intro-poster.jpg',
@@ -106,6 +111,7 @@ const THEME_DRESSCODE_ART: Record<string, string> = {
   'palace-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'marble-palace': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'ivory-arch': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'blush-hills': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
   'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
@@ -119,6 +125,7 @@ const THEME_PORTRAIT_ART: Record<string, string> = {
   'palace-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
   'marble-palace': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
   'ivory-arch': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'blush-hills': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
   'royal-emerald': '/assets/mughal-silk/couple-royal-emerald.jpg?v=3',
   'midnight-minimalist': '/assets/celestial-box/couple-midnight-starlight.jpg?v=3',
   'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
@@ -405,6 +412,7 @@ export default function EnvelopeExperience({
   const isMarblePalace = invitation.theme_id === 'marble-palace';
   const isPalaceSunset = invitation.theme_id === 'palace-sunset';
   const isIvoryArch = invitation.theme_id === 'ivory-arch';
+  const isBlushHills = invitation.theme_id === 'blush-hills';
   const skipScratchCountdown = isMarblePalace || isPalaceSunset || isIvoryArch;
   const isDarkPalace = isPearlVeil || isKashmirLotus || isNawabiZardozi;
   const isDarkRoyalTheme =
@@ -418,7 +426,8 @@ export default function EnvelopeExperience({
     invitation.theme_id === 'nawabi-zardozi';
 
   const heroImageSrc =
-    invitation.theme_id === 'pearl-veil'
+    cfg.custom_hero_bg_url?.trim() ||
+    (invitation.theme_id === 'pearl-veil'
       ? '/assets/pearl-veil/hero-palace-corridor.jpg'
       : invitation.theme_id === 'royal-emerald'
       ? '/assets/mughal-silk/hero-mughal-courtyard.jpg'
@@ -440,7 +449,9 @@ export default function EnvelopeExperience({
       ? '/assets/marble-palace/hero-marble-palace.webp'
       : invitation.theme_id === 'ivory-arch'
       ? '/assets/ivory-arch/hero-ivory-arch.webp'
-      : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg';
+      : invitation.theme_id === 'blush-hills'
+      ? '/assets/blush-hills/hero-blush-hills.webp'
+      : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg');
 
   const isShahiFarmaan =
     !isCinemaVideo &&
@@ -986,6 +997,10 @@ export default function EnvelopeExperience({
                         ? isPreview
                           ? 'pt-[186px]'
                           : 'pt-[30vh]'
+                        : isBlushHills
+                        ? isPreview
+                          ? 'pt-[175px]'
+                          : 'pt-[29vh]'
                         : isMarblePalace
                         ? isPreview
                           ? 'pt-[50px]'
@@ -1015,15 +1030,15 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner1 || 'ZOYA'}
                     className={`font-serif ${
-                      isMarblePalace
-                        ? 'text-[39px] sm:text-[42px]'
+                      isMarblePalace || isBlushHills
+                        ? 'text-[38px] sm:text-[42px]'
                         : isIvoryArch
                         ? 'text-[35px] sm:text-[38px]'
                         : 'text-[31px]'
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch || isBlushHills
                         ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
@@ -1038,13 +1053,15 @@ export default function EnvelopeExperience({
                     className={`font-great-vibes ${
                       isMarblePalace
                         ? 'text-[31px] -my-0.5'
+                        : isBlushHills
+                        ? 'text-[22px] my-0.5'
                         : isIvoryArch
                         ? 'text-[27px] -my-0.5'
                         : 'text-[25px] -my-1'
                     } block ${
                       isDarkRoyalTheme
                         ? 'text-[#F0CF7E] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.92)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch || isBlushHills
                         ? 'text-[#8C5B32] drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]'
                         : 'text-[#7a5c3e]'
                     }`}
@@ -1057,15 +1074,15 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner2 || 'AYAAN'}
                     className={`font-serif ${
-                      isMarblePalace
-                        ? 'text-[39px] sm:text-[42px]'
+                      isMarblePalace || isBlushHills
+                        ? 'text-[38px] sm:text-[42px]'
                         : isIvoryArch
                         ? 'text-[35px] sm:text-[38px]'
                         : 'text-[31px]'
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch || isBlushHills
                         ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
@@ -1172,9 +1189,377 @@ export default function EnvelopeExperience({
               </div>
 
               {/* -----------------------------------------------------------------
+                  CONTINUOUS SCROLL BODY — DEDICATED 6-SCREEN STORY FOR BLUSH MOUNTAIN DAWN
+              ----------------------------------------------------------------- */}
+              {stage === 'opened' && isBlushHills && (
+                <div className="relative w-full bg-[#FAF5F0] text-[#3B241A]">
+                  {/* SCREEN 2: THE VENUE (Plain pastel background, Venue name on top, rectangular Venue photo in center, NO couple names, NO bottom building) */}
+                  {hasVenue && (
+                    <section
+                      id="card-section-venue"
+                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center`}
+                      style={{
+                        backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
+                      }}
+                    >
+                      <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#8B5A60] mb-1.5">
+                        The Venue
+                      </span>
+                      {invitation.venue_details.venue_name && (
+                        <ScrollInkHeading
+                          as="h2"
+                          text={invitation.venue_details.venue_name}
+                          className="font-serif text-[26px] tracking-[0.06em] uppercase text-[#3B241A] leading-snug mb-1"
+                        />
+                      )}
+                      {invitation.venue_details.hall_name && (
+                        <p className="font-serif italic text-[14px] text-[#7A4950]">
+                          {invitation.venue_details.hall_name}
+                        </p>
+                      )}
+                      {invitation.venue_details.address && (
+                        <p className="font-sans text-[12px] text-[#5C453E] max-w-[290px] mx-auto mt-1 mb-5 leading-relaxed">
+                          {invitation.venue_details.address}
+                        </p>
+                      )}
+
+                      {/* Center Rectangular Framed Venue Image (Replaceable in Builder) */}
+                      <ScrollRevealBlock
+                        direction="scale"
+                        delay={0.08}
+                        className="mx-auto w-full max-w-[310px] aspect-[4/3] rounded-xl overflow-hidden border-2 border-[#E2C5C0] bg-[#FFFDF9] shadow-[0_14px_34px_rgba(59,36,26,0.14)]"
+                      >
+                        <img
+                          src={
+                            cfg.custom_venue_image_url?.trim() ||
+                            '/assets/blush-hills/venue-default.webp'
+                          }
+                          alt={invitation.venue_details.venue_name || 'Wedding Venue'}
+                          className="w-full h-full object-cover"
+                        />
+                      </ScrollRevealBlock>
+
+                      {invitation.venue_details.maps_url && (
+                        <ScrollRevealBlock direction="up" delay={0.14}>
+                          <a
+                            href={safeExternalUrl(invitation.venue_details.maps_url)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-6 mx-auto max-w-[240px] rounded-full px-5 py-2.5 bg-[#FFFDF9]/90 hover:bg-white border border-[#DFC0BC] text-[#3B241A] shadow-sm inline-flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] transition-transform hover:scale-[1.02]"
+                          >
+                            <MapPin className="w-3.5 h-3.5 text-[#9E6B72]" />
+                            <span>Get Directions</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-[#9E6B72]" />
+                          </a>
+                        </ScrollRevealBlock>
+                      )}
+                    </section>
+                  )}
+
+                  {/* SCREEN 3: ROSE-GOLD OVAL SCRATCH-TO-REVEAL WEDDING DATE */}
+                  <section
+                    id="card-section-countdown"
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center`}
+                    style={{
+                      backgroundImage: "url('/assets/blush-hills/bg-scratch-floral.webp')",
+                    }}
+                  >
+                    <ScrollInkHeading
+                      text="A story worth celebrating"
+                      className="font-great-vibes text-[36px] leading-tight text-[#3B241A]"
+                    />
+                    <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#9E6B72] mt-1 mb-6">
+                      Scratch To Unveil The Date
+                    </p>
+
+                    <OvalScratchDateCard
+                      eventDate={invitation.event_date}
+                      readableDate={readableEventDate}
+                      timeLeft={timeLeft}
+                      resetTrigger={replayTrigger}
+                      onRevealed={handleDateRevealed}
+                    />
+
+                    <p className="mt-6 font-great-vibes text-[30px] text-[#3B241A]">
+                      {coupleNames.partner1 || 'Sania'} &amp; {coupleNames.partner2 || 'Md Junaid'}
+                    </p>
+                  </section>
+
+                  {/* SCREEN 4: SIMPLE PASTEL WISHES & FAMILY DETAILS (No buildings at bottom) */}
+                  {(showWishes || showFamilyDetails) && (
+                    <section
+                      id="card-section-wishes"
+                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-12 px-8 text-center bg-cover bg-center`}
+                      style={{
+                        backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
+                      }}
+                    >
+                      <ScrollOrnamentDivider className="flex items-center justify-center gap-2.5 mb-5 opacity-60" />
+
+                      {cfg.bride_family?.trim() && (
+                        <p className="font-serif text-[14.5px] font-semibold text-[#3B241A] leading-relaxed mb-2">
+                          {cfg.bride_family}
+                        </p>
+                      )}
+
+                      {showWishes && (
+                        <ScrollWordReveal
+                          text={wishesText}
+                          delay={0.08}
+                          stagger={0.025}
+                          className="font-serif italic text-[15px] leading-relaxed text-[#5C3A2E] max-w-[300px] mx-auto mb-5"
+                        />
+                      )}
+
+                      <div className="my-2 space-y-1">
+                        <p className="font-great-vibes text-[44px] leading-none text-[#3B241A]">
+                          {coupleNames.partner1 || 'Sania'}
+                        </p>
+                        <p className="font-serif italic text-[15px] text-[#8B5A60]">with</p>
+                        <p className="font-great-vibes text-[44px] leading-none text-[#3B241A]">
+                          {coupleNames.partner2 || 'Md Junaid'}
+                        </p>
+                      </div>
+
+                      {cfg.groom_family?.trim() && (
+                        <div className="mt-5 space-y-1">
+                          <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B5A60] block">
+                            Son Of
+                          </span>
+                          <p className="font-serif text-[14.5px] font-semibold text-[#3B241A] leading-relaxed">
+                            {cfg.groom_family}
+                          </p>
+                        </div>
+                      )}
+                    </section>
+                  )}
+
+                  {/* SCREEN 5: HORIZONTAL SPLIT WATERCOLOR WEDDING ITINERARY (With Top Heading & Replaceable Event Images) */}
+                  {showTimeline && (
+                    <section
+                      id="card-section-timeline"
+                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-0 text-center bg-[#FAF5EB]`}
+                    >
+                      <div className="px-6 mb-5">
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8B5A60] block">
+                          Celebration Schedule
+                        </span>
+                        <ScrollInkHeading
+                          text="Wedding Itinerary"
+                          className="font-serif font-semibold tracking-[0.06em] uppercase text-[23px] text-[#3B241A] mt-1"
+                        />
+                      </div>
+
+                      <div className="w-full divide-y divide-white/90 border-y border-[#EADFD0]">
+                        {scheduleItems.map((item, idx) => {
+                          const defaultScenes = [
+                            '/assets/blush-hills/scene-welcome.webp',
+                            '/assets/blush-hills/scene-nikah.webp',
+                            '/assets/blush-hills/scene-dinner.webp',
+                          ];
+                          const sceneImg =
+                            item.image_url?.trim() || defaultScenes[idx % defaultScenes.length];
+                          return (
+                            <ScrollRevealBlock
+                              key={idx}
+                              direction="up"
+                              delay={idx * 0.06}
+                              className="grid grid-cols-12 items-center bg-[#FAF5EB] min-h-[108px]"
+                            >
+                              <div className="col-span-7 h-full min-h-[108px] overflow-hidden bg-[#F5ECE0]">
+                                <img
+                                  src={sceneImg}
+                                  alt={item.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <div className="col-span-5 px-3 py-3 text-center flex flex-col items-center justify-center">
+                                <h3 className="font-serif font-bold text-[15px] tracking-[0.06em] uppercase text-[#3B241A] leading-tight">
+                                  {item.title}
+                                </h3>
+                                {item.time && (
+                                  <span className="font-sans text-[12px] font-semibold text-[#6E493E] mt-1">
+                                    {item.time}
+                                  </span>
+                                )}
+                                {item.location && (
+                                  <span className="font-serif italic text-[10.5px] text-[#8B5A60] mt-0.5 line-clamp-2">
+                                    {item.location}
+                                  </span>
+                                )}
+                              </div>
+                            </ScrollRevealBlock>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* OPTIONAL PHOTO GALLERY (1-3 Photos — Hidden if none uploaded) */}
+                  {showGallery && (
+                    <section
+                      id="card-section-gallery"
+                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center`}
+                      style={{
+                        backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
+                      }}
+                    >
+                      <ScrollInkHeading
+                        text="Cherished Moments"
+                        className="font-great-vibes text-[40px] leading-tight text-[#3B241A] mb-5"
+                      />
+                      <div className="max-w-[330px] w-full mx-auto px-2">
+                        {galleryImages.map((imgUrl, gIdx) => {
+                          const isSingle = galleryImages.length === 1;
+                          const alignClass = isSingle
+                            ? 'mx-auto w-[62%]'
+                            : galleryImages.length === 2
+                            ? gIdx === 0
+                              ? 'ml-2 mr-auto w-[50%] z-10'
+                              : 'ml-auto mr-2 -mt-6 w-[50%] z-20'
+                            : gIdx === 0
+                            ? 'ml-0 mr-auto w-[45%] z-10'
+                            : gIdx === 1
+                            ? 'mx-auto -mt-7 w-[45%] z-20'
+                            : 'ml-auto mr-0 -mt-7 w-[45%] z-30';
+                          return (
+                            <div key={gIdx} className={`relative ${alignClass}`}>
+                              <ScrollRevealBlock
+                                direction="up"
+                                delay={gIdx * 0.1}
+                                className="w-full bg-[#FFFDF9] p-2 pb-6 shadow-[0_10px_26px_rgba(41,20,24,0.16)] border border-[#E6D5D0]"
+                              >
+                                <div className="w-full aspect-square overflow-hidden bg-stone-100">
+                                  <img
+                                    src={imgUrl}
+                                    alt={`Wedding Memory ${gIdx + 1}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                              </ScrollRevealBlock>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* SCREEN 6: BLESSINGS & DUAS (+ Optional Family Contacts) */}
+                  <section
+                    id="card-section-blessings"
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-12 px-7 text-center bg-cover bg-center`}
+                    style={{
+                      backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
+                    }}
+                  >
+                    <ScrollOrnamentDivider className="flex items-center justify-center gap-2.5 mb-5 opacity-60" />
+                    <ScrollInkHeading
+                      text="Blessings & Duas"
+                      className="font-great-vibes text-[44px] leading-tight text-[#3B241A] mb-3"
+                    />
+                    <ScrollWordReveal
+                      text={`“${
+                        cfg.blessing_note?.trim() ||
+                        cfg.gift_note?.trim() ||
+                        'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.'
+                      }”`}
+                      delay={0.1}
+                      stagger={0.025}
+                      className="font-serif italic text-[15.5px] leading-relaxed text-[#4E352D] max-w-[305px] mx-auto"
+                    />
+
+                    {showContacts && (
+                      <div className="mt-8 max-w-[310px] w-full mx-auto space-y-2.5">
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B5A60] block mb-2">
+                          Contact &amp; Assistance
+                        </span>
+                        {contactItems.map((contact, idx) => {
+                          const cleanTel = (contact.phone || '').replace(/[^+\d]/g, '');
+                          return (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#FFFDF9]/85 border border-[#E5CECA] text-left"
+                            >
+                              <div className="min-w-0 flex-1">
+                                {contact.name && (
+                                  <p className="font-serif font-semibold text-[14.5px] text-[#3B241A] truncate">
+                                    {contact.name}
+                                  </p>
+                                )}
+                                {contact.relation && (
+                                  <p className="font-sans text-[10px] uppercase tracking-[0.12em] text-[#8B5A60] truncate">
+                                    {contact.relation}
+                                  </p>
+                                )}
+                                {contact.phone && (
+                                  <p className="font-sans text-[12px] text-[#5C453E] tabular-nums">
+                                    {contact.phone}
+                                  </p>
+                                )}
+                              </div>
+                              {cleanTel && (
+                                <a
+                                  href={`tel:${cleanTel}`}
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#3B241A] text-white text-[10.5px] font-semibold uppercase tracking-[0.12em] shrink-0"
+                                >
+                                  <Phone className="w-3 h-3" />
+                                  <span>Call</span>
+                                </a>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+
+                  {/* SCREEN 7: RSVP + THANK YOU CLOSING */}
+                  <section
+                    id="rsvp"
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-between py-10 px-4 text-center bg-cover bg-center`}
+                    style={{
+                      backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
+                    }}
+                  >
+                    {showRsvp && (
+                      <RsvpSection
+                        guest={guest}
+                        invitationId={invitation.id}
+                        darkPalace={false}
+                        rsvpConfig={cfg.rsvp_config}
+                        timeline={scheduleItems}
+                        isPreview={isPreview}
+                      />
+                    )}
+
+                    {/* Warm Thank You Tribute at Bottom of Last Screen */}
+                    <div className="pt-8 pb-6 text-center space-y-2 relative z-10">
+                      <ScrollOrnamentDivider className="flex items-center justify-center gap-2.5 mb-3 opacity-60" />
+                      <ScrollInkHeading
+                        text="Thank You"
+                        className="font-great-vibes text-[46px] leading-none text-[#3B241A]"
+                      />
+                      <p className="font-serif italic text-[14px] text-[#5C3A2E]">
+                        With love &amp; gratitude, {coupleNames.partner1 || 'Sania'} &amp;{' '}
+                        {coupleNames.partner2 || 'Md Junaid'}
+                      </p>
+                      <div className="pt-3 space-y-1">
+                        <span className="font-serif text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8B5A60]">
+                          E&amp;V
+                        </span>
+                        <p className="font-sans text-[11px] text-[#7A6158]">
+                          Crafted with Love &bull; Eternal Vowz
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* -----------------------------------------------------------------
                   CONTINUOUS SCROLL BODY (Mounted once opened for crisp performance)
               ----------------------------------------------------------------- */}
-              {stage === 'opened' && (
+              {stage === 'opened' && !isBlushHills && (
               <div
                 className="relative w-full"
                 style={
