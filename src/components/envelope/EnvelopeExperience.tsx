@@ -14,6 +14,7 @@ import FloatingParticles from './FloatingParticles';
 import ScratchCountdownBoxes from '../invitation/ScratchCountdownBoxes';
 import WishesEnvelopeCard from '../invitation/WishesEnvelopeCard';
 import OvalScratchDateCard from '../invitation/OvalScratchDateCard';
+import { BlushReveal, FallingPetals, InviteMessageBox } from '../invitation/BlushHillsHelpers';
 import RsvpSection from '../invitation/RsvpSection';
 import {
   ScrollInkHeading,
@@ -693,7 +694,9 @@ export default function EnvelopeExperience({
         className={`relative w-full ${
           isPreview
             ? stage === 'opened'
-              ? `h-full overflow-y-auto overflow-x-hidden ${previewOverscrollClass} scroll-smooth`
+              ? `h-full overflow-y-auto overflow-x-hidden ${previewOverscrollClass} ${
+                  isBlushHills && !allowPageScroll ? 'snap-y snap-mandatory' : ''
+                } scroll-smooth`
               : `h-full overflow-hidden ${previewOverscrollClass} ${previewClosedTouchClass}`
             : stage === 'opened'
             ? 'md:max-w-[390px] mx-auto md:shadow-2xl h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-none snap-y snap-mandatory scroll-smooth'
@@ -710,7 +713,10 @@ export default function EnvelopeExperience({
           overscrollBehavior: isPreview && allowPageScroll ? 'auto' : 'none',
           overscrollBehaviorY: isPreview && allowPageScroll ? 'auto' : 'none',
           touchAction: isPreview && allowPageScroll && stage !== 'opened' ? 'pan-y' : undefined,
-          scrollSnapType: !isPreview && stage === 'opened' ? 'y mandatory' : undefined,
+          scrollSnapType:
+            stage === 'opened' && (!isPreview || (isBlushHills && !allowPageScroll))
+              ? 'y mandatory'
+              : undefined,
           scrollBehavior: 'smooth',
           WebkitOverflowScrolling: 'touch',
         }}
@@ -1161,7 +1167,15 @@ export default function EnvelopeExperience({
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 1.35, duration: 0.7 }}
-                    onClick={() => scrollToNextSection('card-section-countdown')}
+                    onClick={() =>
+                      scrollToNextSection(
+                        isBlushHills
+                          ? hasVenue
+                            ? 'card-section-venue'
+                            : 'card-section-scratch'
+                          : 'card-section-countdown'
+                      )
+                    }
                     className="absolute bottom-5 inset-x-0 z-20 flex flex-col items-center cursor-pointer pointer-events-auto"
                   >
                     <span
@@ -1189,166 +1203,243 @@ export default function EnvelopeExperience({
               </div>
 
               {/* -----------------------------------------------------------------
-                  CONTINUOUS SCROLL BODY — DEDICATED 6-SCREEN STORY FOR BLUSH MOUNTAIN DAWN
+                  CONTINUOUS SCROLL BODY — DEDICATED 9:16 FULL-SNAP ANIMATED STORY FOR BLUSH MOUNTAIN DAWN
               ----------------------------------------------------------------- */}
-              {stage === 'opened' && isBlushHills && (
+              {stage === 'opened' && isBlushHills && (() => {
+                const blushPageH = isPreview
+                  ? allowPageScroll
+                    ? 'min-h-[600px]'
+                    : 'h-[640px]'
+                  : 'h-[100dvh]';
+                const plainBg = cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp';
+
+                return (
                 <div className="relative w-full bg-[#FAF5F0] text-[#3B241A]">
-                  {/* SCREEN 2: THE VENUE (Plain pastel background, Venue name on top, rectangular Venue photo in center, NO couple names, NO bottom building) */}
+                  {/* Ambient Slowly Falling Rose Petals from Top */}
+                  <FallingPetals isPreview={isPreview} />
+
+                  {/* SCREEN 2: THE VENUE (Strict 9:16 Full Page, Plain Pastel Backdrop, Rectangular Venue Photo, NO couple names) */}
                   {hasVenue && (
                     <section
                       id="card-section-venue"
-                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center`}
-                      style={{
-                        backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
-                      }}
+                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-8 px-6 text-center bg-cover bg-center overflow-hidden`}
+                      style={{ backgroundImage: `url('${plainBg}')` }}
                     >
-                      <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#8B5A60] mb-1.5">
-                        The Venue
-                      </span>
+                      <BlushReveal delay={0.05}>
+                        <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#8B5A60] block mb-1.5">
+                          The Venue
+                        </span>
+                      </BlushReveal>
+
                       {invitation.venue_details.venue_name && (
-                        <ScrollInkHeading
-                          as="h2"
-                          text={invitation.venue_details.venue_name}
-                          className="font-serif text-[26px] tracking-[0.06em] uppercase text-[#3B241A] leading-snug mb-1"
-                        />
+                        <BlushReveal delay={0.14}>
+                          <h2 className="font-serif text-[25px] tracking-[0.06em] uppercase text-[#3B241A] leading-snug mb-1">
+                            {invitation.venue_details.venue_name}
+                          </h2>
+                        </BlushReveal>
                       )}
+
                       {invitation.venue_details.hall_name && (
-                        <p className="font-serif italic text-[14px] text-[#7A4950]">
-                          {invitation.venue_details.hall_name}
-                        </p>
+                        <BlushReveal delay={0.22}>
+                          <p className="font-serif italic text-[14px] text-[#7A4950]">
+                            {invitation.venue_details.hall_name}
+                          </p>
+                        </BlushReveal>
                       )}
+
                       {invitation.venue_details.address && (
-                        <p className="font-sans text-[12px] text-[#5C453E] max-w-[290px] mx-auto mt-1 mb-5 leading-relaxed">
-                          {invitation.venue_details.address}
-                        </p>
+                        <BlushReveal delay={0.28}>
+                          <p className="font-sans text-[12px] text-[#5C453E] max-w-[290px] mx-auto mt-1 mb-5 leading-relaxed">
+                            {invitation.venue_details.address}
+                          </p>
+                        </BlushReveal>
                       )}
 
                       {/* Center Rectangular Framed Venue Image (Replaceable in Builder) */}
-                      <ScrollRevealBlock
-                        direction="scale"
-                        delay={0.08}
-                        className="mx-auto w-full max-w-[310px] aspect-[4/3] rounded-xl overflow-hidden border-2 border-[#E2C5C0] bg-[#FFFDF9] shadow-[0_14px_34px_rgba(59,36,26,0.14)]"
-                      >
-                        <img
-                          src={
-                            cfg.custom_venue_image_url?.trim() ||
-                            '/assets/blush-hills/venue-default.webp'
-                          }
-                          alt={invitation.venue_details.venue_name || 'Wedding Venue'}
-                          className="w-full h-full object-cover"
-                        />
-                      </ScrollRevealBlock>
+                      <BlushReveal direction="scale" delay={0.34}>
+                        <div className="mx-auto w-full max-w-[305px] aspect-[4/3] rounded-xl overflow-hidden border-2 border-[#E2C5C0] bg-[#FFFDF9] shadow-[0_14px_34px_rgba(59,36,26,0.14)]">
+                          <img
+                            src={
+                              cfg.custom_venue_image_url?.trim() ||
+                              '/assets/blush-hills/venue-default.webp'
+                            }
+                            alt={invitation.venue_details.venue_name || 'Wedding Venue'}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </BlushReveal>
 
                       {invitation.venue_details.maps_url && (
-                        <ScrollRevealBlock direction="up" delay={0.14}>
+                        <BlushReveal delay={0.44}>
                           <a
                             href={safeExternalUrl(invitation.venue_details.maps_url)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-6 mx-auto max-w-[240px] rounded-full px-5 py-2.5 bg-[#FFFDF9]/90 hover:bg-white border border-[#DFC0BC] text-[#3B241A] shadow-sm inline-flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] transition-transform hover:scale-[1.02]"
+                            className="mt-5 mx-auto max-w-[240px] rounded-full px-5 py-2.5 bg-[#FFFDF9]/90 hover:bg-white border border-[#DFC0BC] text-[#3B241A] shadow-sm inline-flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] transition-transform hover:scale-[1.02]"
                           >
                             <MapPin className="w-3.5 h-3.5 text-[#9E6B72]" />
                             <span>Get Directions</span>
                             <ExternalLink className="w-3.5 h-3.5 text-[#9E6B72]" />
                           </a>
-                        </ScrollRevealBlock>
+                        </BlushReveal>
                       )}
                     </section>
                   )}
 
-                  {/* SCREEN 3: ROSE-GOLD OVAL SCRATCH-TO-REVEAL WEDDING DATE */}
+                  {/* SCREEN 3: ROSE-GOLD OVAL SCRATCH-TO-REVEAL WEDDING DATE (Strict 9:16 Full Page) */}
                   <section
-                    id="card-section-countdown"
-                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center`}
+                    id="card-section-scratch"
+                    className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-8 px-6 text-center bg-cover bg-center overflow-hidden`}
                     style={{
                       backgroundImage: "url('/assets/blush-hills/bg-scratch-floral.webp')",
                     }}
                   >
-                    <ScrollInkHeading
-                      text="A story worth celebrating"
-                      className="font-great-vibes text-[36px] leading-tight text-[#3B241A]"
-                    />
-                    <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#9E6B72] mt-1 mb-6">
-                      Scratch To Unveil The Date
-                    </p>
+                    <BlushReveal delay={0.05}>
+                      <h2 className="font-great-vibes text-[36px] leading-tight text-[#3B241A]">
+                        A story worth celebrating
+                      </h2>
+                    </BlushReveal>
+                    <BlushReveal delay={0.14}>
+                      <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#9E6B72] mt-1 mb-5">
+                        Scratch To Unveil The Date
+                      </p>
+                    </BlushReveal>
 
-                    <OvalScratchDateCard
-                      eventDate={invitation.event_date}
-                      readableDate={readableEventDate}
-                      timeLeft={timeLeft}
-                      resetTrigger={replayTrigger}
-                      onRevealed={handleDateRevealed}
-                    />
+                    <BlushReveal direction="scale" delay={0.22}>
+                      <OvalScratchDateCard
+                        eventDate={invitation.event_date}
+                        readableDate={readableEventDate}
+                        timeLeft={timeLeft}
+                        resetTrigger={replayTrigger}
+                        onRevealed={handleDateRevealed}
+                      />
+                    </BlushReveal>
 
-                    <p className="mt-6 font-great-vibes text-[30px] text-[#3B241A]">
-                      {coupleNames.partner1 || 'Sania'} &amp; {coupleNames.partner2 || 'Md Junaid'}
-                    </p>
+                    <BlushReveal delay={0.34}>
+                      <p className="mt-5 font-great-vibes text-[28px] text-[#3B241A]">
+                        {coupleNames.partner1 || 'Sania'} &amp; {coupleNames.partner2 || 'Md Junaid'}
+                      </p>
+                    </BlushReveal>
                   </section>
 
-                  {/* SCREEN 4: SIMPLE PASTEL WISHES & FAMILY DETAILS (No buildings at bottom) */}
+                  {/* SCREEN 4 (NEW): DEDICATED COUNTDOWN SCREEN RIGHT AFTER SCRATCH (Strict 9:16 Full Page) */}
+                  <section
+                    id="card-section-countdown"
+                    className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center overflow-hidden`}
+                    style={{ backgroundImage: `url('${plainBg}')` }}
+                  >
+                    <BlushReveal delay={0.05}>
+                      <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.26em] text-[#8B5A60] block mb-1.5">
+                        Save The Date
+                      </span>
+                    </BlushReveal>
+                    <BlushReveal delay={0.14}>
+                      <h2 className="font-great-vibes text-[44px] leading-tight text-[#3B241A]">
+                        Countdown
+                      </h2>
+                    </BlushReveal>
+                    <BlushReveal delay={0.22}>
+                      <p className="font-serif italic text-[15px] text-[#5C3A2E] mt-1">
+                        Counting every moment until we celebrate together
+                      </p>
+                    </BlushReveal>
+
+                    <BlushReveal delay={0.3}>
+                      <div className="flex items-center justify-center gap-2.5 my-4 opacity-75">
+                        <span className="h-[1px] w-10 bg-[#C98F96]" />
+                        <span className="text-[10px] text-[#C98F96]">✦</span>
+                        <span className="h-[1px] w-10 bg-[#C98F96]" />
+                      </div>
+                      <p className="font-serif font-semibold text-[16px] tracking-wide text-[#3B241A] mb-6">
+                        {readableEventDate}
+                      </p>
+                    </BlushReveal>
+
+                    <BlushReveal direction="scale" delay={0.38} className="w-full max-w-[270px] mx-auto">
+                      <div className="grid grid-cols-2 gap-3.5">
+                        {[
+                          { label: 'Days', value: timeLeft.days },
+                          { label: 'Hours', value: timeLeft.hours },
+                          { label: 'Minutes', value: timeLeft.minutes },
+                          { label: 'Seconds', value: timeLeft.seconds },
+                        ].map((unit) => (
+                          <div
+                            key={unit.label}
+                            className="py-4 px-3 rounded-2xl bg-[#FFFDF9]/88 border border-[#E5C5C8] shadow-[0_8px_22px_rgba(92,58,64,0.1)] flex flex-col items-center justify-center"
+                          >
+                            <span className="font-serif text-[34px] font-semibold leading-none text-[#3B241A] tabular-nums">
+                              {String(unit.value).padStart(2, '0')}
+                            </span>
+                            <span className="mt-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8B5A60]">
+                              {unit.label}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </BlushReveal>
+                  </section>
+
+                  {/* SCREEN 5: CLICKABLE INVITE MESSAGE BOX & FAMILY DETAILS (Strict 9:16 Full Page) */}
                   {(showWishes || showFamilyDetails) && (
                     <section
                       id="card-section-wishes"
-                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-12 px-8 text-center bg-cover bg-center`}
-                      style={{
-                        backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
-                      }}
+                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-10 px-7 text-center bg-cover bg-center overflow-hidden`}
+                      style={{ backgroundImage: `url('${plainBg}')` }}
                     >
-                      <ScrollOrnamentDivider className="flex items-center justify-center gap-2.5 mb-5 opacity-60" />
-
                       {cfg.bride_family?.trim() && (
-                        <p className="font-serif text-[14.5px] font-semibold text-[#3B241A] leading-relaxed mb-2">
-                          {cfg.bride_family}
-                        </p>
+                        <BlushReveal delay={0.08}>
+                          <p className="font-serif text-[14px] font-semibold text-[#3B241A] leading-relaxed mb-3">
+                            {cfg.bride_family}
+                          </p>
+                        </BlushReveal>
                       )}
 
                       {showWishes && (
-                        <ScrollWordReveal
-                          text={wishesText}
-                          delay={0.08}
-                          stagger={0.025}
-                          className="font-serif italic text-[15px] leading-relaxed text-[#5C3A2E] max-w-[300px] mx-auto mb-5"
-                        />
+                        <BlushReveal direction="scale" delay={0.18} className="my-2">
+                          <InviteMessageBox
+                            message={wishesText}
+                            waxSealInitial={waxSealSymbol}
+                          />
+                        </BlushReveal>
                       )}
 
-                      <div className="my-2 space-y-1">
-                        <p className="font-great-vibes text-[44px] leading-none text-[#3B241A]">
+                      <BlushReveal delay={0.3} className="my-4 space-y-0.5">
+                        <p className="font-great-vibes text-[40px] leading-none text-[#3B241A]">
                           {coupleNames.partner1 || 'Sania'}
                         </p>
-                        <p className="font-serif italic text-[15px] text-[#8B5A60]">with</p>
-                        <p className="font-great-vibes text-[44px] leading-none text-[#3B241A]">
+                        <p className="font-serif italic text-[14px] text-[#8B5A60]">with</p>
+                        <p className="font-great-vibes text-[40px] leading-none text-[#3B241A]">
                           {coupleNames.partner2 || 'Md Junaid'}
                         </p>
-                      </div>
+                      </BlushReveal>
 
                       {cfg.groom_family?.trim() && (
-                        <div className="mt-5 space-y-1">
-                          <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B5A60] block">
+                        <BlushReveal delay={0.4}>
+                          <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B5A60] block mb-0.5">
                             Son Of
                           </span>
-                          <p className="font-serif text-[14.5px] font-semibold text-[#3B241A] leading-relaxed">
+                          <p className="font-serif text-[14px] font-semibold text-[#3B241A] leading-relaxed">
                             {cfg.groom_family}
                           </p>
-                        </div>
+                        </BlushReveal>
                       )}
                     </section>
                   )}
 
-                  {/* SCREEN 5: HORIZONTAL SPLIT WATERCOLOR WEDDING ITINERARY (With Top Heading & Replaceable Event Images) */}
+                  {/* SCREEN 6: HORIZONTAL SPLIT WATERCOLOR WEDDING ITINERARY (Strict 9:16 Full Page) */}
                   {showTimeline && (
                     <section
                       id="card-section-timeline"
-                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-0 text-center bg-[#FAF5EB]`}
+                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-6 px-0 text-center bg-[#FAF5EB] overflow-y-auto`}
                     >
-                      <div className="px-6 mb-5">
+                      <BlushReveal delay={0.05} className="px-6 mb-4">
                         <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8B5A60] block">
                           Celebration Schedule
                         </span>
-                        <ScrollInkHeading
-                          text="Wedding Itinerary"
-                          className="font-serif font-semibold tracking-[0.06em] uppercase text-[23px] text-[#3B241A] mt-1"
-                        />
-                      </div>
+                        <h2 className="font-serif font-semibold tracking-[0.06em] uppercase text-[22px] text-[#3B241A] mt-0.5">
+                          Wedding Itinerary
+                        </h2>
+                      </BlushReveal>
 
                       <div className="w-full divide-y divide-white/90 border-y border-[#EADFD0]">
                         {scheduleItems.map((item, idx) => {
@@ -1360,54 +1451,52 @@ export default function EnvelopeExperience({
                           const sceneImg =
                             item.image_url?.trim() || defaultScenes[idx % defaultScenes.length];
                           return (
-                            <ScrollRevealBlock
+                            <BlushReveal
                               key={idx}
-                              direction="up"
-                              delay={idx * 0.06}
-                              className="grid grid-cols-12 items-center bg-[#FAF5EB] min-h-[108px]"
+                              delay={0.08 + idx * 0.1}
+                              className="grid grid-cols-12 items-center bg-[#FAF5EB] h-[96px]"
                             >
-                              <div className="col-span-7 h-full min-h-[108px] overflow-hidden bg-[#F5ECE0]">
+                              <div className="col-span-7 h-full overflow-hidden bg-[#F5ECE0]">
                                 <img
                                   src={sceneImg}
                                   alt={item.title}
                                   className="w-full h-full object-cover"
                                 />
                               </div>
-                              <div className="col-span-5 px-3 py-3 text-center flex flex-col items-center justify-center">
-                                <h3 className="font-serif font-bold text-[15px] tracking-[0.06em] uppercase text-[#3B241A] leading-tight">
+                              <div className="col-span-5 px-2.5 py-2 text-center flex flex-col items-center justify-center">
+                                <h3 className="font-serif font-bold text-[14px] tracking-[0.06em] uppercase text-[#3B241A] leading-tight">
                                   {item.title}
                                 </h3>
                                 {item.time && (
-                                  <span className="font-sans text-[12px] font-semibold text-[#6E493E] mt-1">
+                                  <span className="font-sans text-[11.5px] font-semibold text-[#6E493E] mt-1">
                                     {item.time}
                                   </span>
                                 )}
                                 {item.location && (
-                                  <span className="font-serif italic text-[10.5px] text-[#8B5A60] mt-0.5 line-clamp-2">
+                                  <span className="font-serif italic text-[10px] text-[#8B5A60] mt-0.5 line-clamp-1">
                                     {item.location}
                                   </span>
                                 )}
                               </div>
-                            </ScrollRevealBlock>
+                            </BlushReveal>
                           );
                         })}
                       </div>
                     </section>
                   )}
 
-                  {/* OPTIONAL PHOTO GALLERY (1-3 Photos — Hidden if none uploaded) */}
+                  {/* OPTIONAL PHOTO GALLERY (1-3 Photos — Strict 9:16 Full Page, Hidden if none uploaded) */}
                   {showGallery && (
                     <section
                       id="card-section-gallery"
-                      className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center`}
-                      style={{
-                        backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
-                      }}
+                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-8 px-6 text-center bg-cover bg-center overflow-hidden`}
+                      style={{ backgroundImage: `url('${plainBg}')` }}
                     >
-                      <ScrollInkHeading
-                        text="Cherished Moments"
-                        className="font-great-vibes text-[40px] leading-tight text-[#3B241A] mb-5"
-                      />
+                      <BlushReveal delay={0.05}>
+                        <h2 className="font-great-vibes text-[40px] leading-tight text-[#3B241A] mb-5">
+                          Cherished Moments
+                        </h2>
+                      </BlushReveal>
                       <div className="max-w-[330px] w-full mx-auto px-2">
                         {galleryImages.map((imgUrl, gIdx) => {
                           const isSingle = galleryImages.length === 1;
@@ -1424,9 +1513,8 @@ export default function EnvelopeExperience({
                             : 'ml-auto mr-0 -mt-7 w-[45%] z-30';
                           return (
                             <div key={gIdx} className={`relative ${alignClass}`}>
-                              <ScrollRevealBlock
-                                direction="up"
-                                delay={gIdx * 0.1}
+                              <BlushReveal
+                                delay={0.12 + gIdx * 0.14}
                                 className="w-full bg-[#FFFDF9] p-2 pb-6 shadow-[0_10px_26px_rgba(41,20,24,0.16)] border border-[#E6D5D0]"
                               >
                                 <div className="w-full aspect-square overflow-hidden bg-stone-100">
@@ -1436,7 +1524,7 @@ export default function EnvelopeExperience({
                                     className="w-full h-full object-cover"
                                   />
                                 </div>
-                              </ScrollRevealBlock>
+                              </BlushReveal>
                             </div>
                           );
                         })}
@@ -1444,32 +1532,32 @@ export default function EnvelopeExperience({
                     </section>
                   )}
 
-                  {/* SCREEN 6: BLESSINGS & DUAS (+ Optional Family Contacts) */}
+                  {/* SCREEN 7: BLESSINGS & DUAS (+ Optional Family Contacts — Strict 9:16 Full Page) */}
                   <section
                     id="card-section-blessings"
-                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-12 px-7 text-center bg-cover bg-center`}
-                    style={{
-                      backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
-                    }}
+                    className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-10 px-7 text-center bg-cover bg-center overflow-hidden`}
+                    style={{ backgroundImage: `url('${plainBg}')` }}
                   >
-                    <ScrollOrnamentDivider className="flex items-center justify-center gap-2.5 mb-5 opacity-60" />
-                    <ScrollInkHeading
-                      text="Blessings & Duas"
-                      className="font-great-vibes text-[44px] leading-tight text-[#3B241A] mb-3"
-                    />
-                    <ScrollWordReveal
-                      text={`“${
-                        cfg.blessing_note?.trim() ||
-                        cfg.gift_note?.trim() ||
-                        'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.'
-                      }”`}
-                      delay={0.1}
-                      stagger={0.025}
-                      className="font-serif italic text-[15.5px] leading-relaxed text-[#4E352D] max-w-[305px] mx-auto"
-                    />
+                    <BlushReveal delay={0.05}>
+                      <div className="flex items-center justify-center gap-2.5 mb-4 opacity-70">
+                        <span className="h-[1px] w-10 bg-[#C98F96]" />
+                        <span className="text-[10px] text-[#C98F96]">✦</span>
+                        <span className="h-[1px] w-10 bg-[#C98F96]" />
+                      </div>
+                      <h2 className="font-great-vibes text-[44px] leading-tight text-[#3B241A] mb-3">
+                        Blessings &amp; Duas
+                      </h2>
+                    </BlushReveal>
+                    <BlushReveal delay={0.2}>
+                      <p className="font-serif italic text-[15.5px] leading-relaxed text-[#4E352D] max-w-[305px] mx-auto">
+                        “{cfg.blessing_note?.trim() ||
+                          cfg.gift_note?.trim() ||
+                          'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.'}”
+                      </p>
+                    </BlushReveal>
 
                     {showContacts && (
-                      <div className="mt-8 max-w-[310px] w-full mx-auto space-y-2.5">
+                      <BlushReveal delay={0.34} className="mt-7 max-w-[310px] w-full mx-auto space-y-2.5">
                         <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B5A60] block mb-2">
                           Contact &amp; Assistance
                         </span>
@@ -1509,52 +1597,56 @@ export default function EnvelopeExperience({
                             </div>
                           );
                         })}
-                      </div>
+                      </BlushReveal>
                     )}
                   </section>
 
-                  {/* SCREEN 7: RSVP + THANK YOU CLOSING */}
+                  {/* SCREEN 8: RSVP + THANK YOU CLOSING (Strict 9:16 Full Page) */}
                   <section
                     id="rsvp"
-                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-between py-10 px-4 text-center bg-cover bg-center`}
-                    style={{
-                      backgroundImage: `url('${cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp'}')`,
-                    }}
+                    className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-between py-8 px-4 text-center bg-cover bg-center overflow-y-auto`}
+                    style={{ backgroundImage: `url('${plainBg}')` }}
                   >
-                    {showRsvp && (
-                      <RsvpSection
-                        guest={guest}
-                        invitationId={invitation.id}
-                        darkPalace={false}
-                        rsvpConfig={cfg.rsvp_config}
-                        timeline={scheduleItems}
-                        isPreview={isPreview}
-                      />
-                    )}
+                    <BlushReveal delay={0.08}>
+                      {showRsvp && (
+                        <RsvpSection
+                          guest={guest}
+                          invitationId={invitation.id}
+                          darkPalace={false}
+                          rsvpConfig={cfg.rsvp_config}
+                          timeline={scheduleItems}
+                          isPreview={isPreview}
+                        />
+                      )}
+                    </BlushReveal>
 
                     {/* Warm Thank You Tribute at Bottom of Last Screen */}
-                    <div className="pt-8 pb-6 text-center space-y-2 relative z-10">
-                      <ScrollOrnamentDivider className="flex items-center justify-center gap-2.5 mb-3 opacity-60" />
-                      <ScrollInkHeading
-                        text="Thank You"
-                        className="font-great-vibes text-[46px] leading-none text-[#3B241A]"
-                      />
-                      <p className="font-serif italic text-[14px] text-[#5C3A2E]">
+                    <BlushReveal delay={0.24} className="pt-6 pb-4 text-center space-y-1.5 relative z-10">
+                      <div className="flex items-center justify-center gap-2.5 mb-2 opacity-65">
+                        <span className="h-[1px] w-9 bg-[#C98F96]" />
+                        <span className="text-[10px] text-[#C98F96]">✦</span>
+                        <span className="h-[1px] w-9 bg-[#C98F96]" />
+                      </div>
+                      <h2 className="font-great-vibes text-[44px] leading-none text-[#3B241A]">
+                        Thank You
+                      </h2>
+                      <p className="font-serif italic text-[13.5px] text-[#5C3A2E]">
                         With love &amp; gratitude, {coupleNames.partner1 || 'Sania'} &amp;{' '}
                         {coupleNames.partner2 || 'Md Junaid'}
                       </p>
-                      <div className="pt-3 space-y-1">
-                        <span className="font-serif text-[11px] font-semibold tracking-[0.2em] uppercase text-[#8B5A60]">
+                      <div className="pt-2 space-y-0.5">
+                        <span className="font-serif text-[10.5px] font-semibold tracking-[0.2em] uppercase text-[#8B5A60]">
                           E&amp;V
                         </span>
-                        <p className="font-sans text-[11px] text-[#7A6158]">
+                        <p className="font-sans text-[10.5px] text-[#7A6158]">
                           Crafted with Love &bull; Eternal Vowz
                         </p>
                       </div>
-                    </div>
+                    </BlushReveal>
                   </section>
                 </div>
-              )}
+                );
+              })()}
 
               {/* -----------------------------------------------------------------
                   CONTINUOUS SCROLL BODY (Mounted once opened for crisp performance)
