@@ -418,9 +418,7 @@ export async function sendPostPaymentThankYouEmail(
       from: `"${smtpFromName}" <${smtpEmail}>`,
       to: recipientEmail,
       replyTo: smtpEmail,
-      subject: rewardCoupon
-        ? `Thank You from Eternal Vowz! Your Card is Live + Exclusive ${REWARD_DISCOUNT_PERCENT}% OFF Code (${rewardCoupon.code})`
-        : `Thank You from Eternal Vowz! Your 3D Wedding Invitation is Live`,
+      subject: 'Thank You from Eternal Vowz! Your Card is Live',
       text,
       html,
     });
