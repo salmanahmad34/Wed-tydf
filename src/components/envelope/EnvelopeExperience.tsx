@@ -89,8 +89,8 @@ const CINEMA_VIDEO_THEMES: Partial<Record<string, { videoSrc: string; posterSrc:
     posterSrc: '/assets/ivory-arch/intro-poster.jpg',
   },
   'blush-hills': {
-    videoSrc: '/assets/marble-palace/intro-marble.mp4',
-    posterSrc: '/assets/marble-palace/intro-poster.jpg',
+    videoSrc: '/assets/blush-hills/intro-blush-hills.mp4',
+    posterSrc: '/assets/blush-hills/intro-poster.jpg',
   },
   'royal-emerald': {
     videoSrc: '/assets/mughal-silk/intro-silk.mp4',
@@ -451,7 +451,7 @@ export default function EnvelopeExperience({
       : invitation.theme_id === 'ivory-arch'
       ? '/assets/ivory-arch/hero-ivory-arch.webp'
       : invitation.theme_id === 'blush-hills'
-      ? '/assets/blush-hills/hero-blush-hills.webp'
+      ? '/assets/blush-hills/hero-blush-hills.webp?v=2'
       : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg');
 
   const isShahiFarmaan =
@@ -1022,7 +1022,9 @@ export default function EnvelopeExperience({
                           ? 'pt-[186px]'
                           : 'pt-[30vh]'
                         : isBlushHills
-                        ? 'h-full justify-center pt-0 pb-10'
+                        ? isPreview
+                          ? 'pt-[68px]'
+                          : 'pt-[12vh]'
                         : isMarblePalace
                         ? isPreview
                           ? 'pt-[50px]'
@@ -1262,10 +1264,10 @@ export default function EnvelopeExperience({
                     : 'h-[calc(100dvh-56px)] lg:h-[640px]'
                   : 'h-[100dvh]';
                 const customBg = cfg.custom_scroll_bg_url?.trim() || '';
-                const bgPlain = customBg || '/assets/blush-hills/bg-pastel-plain.webp';
-                const bgFloral = customBg || '/assets/blush-hills/bg-scratch-floral.webp';
-                const bgChampagne = customBg || '/assets/blush-hills/bg-champagne-sage.webp';
-                const bgLavender = customBg || '/assets/blush-hills/bg-lavender-dusk.webp';
+                const bgPlain = customBg || '/assets/blush-hills/bg-pastel-plain.webp?v=2';
+                const bgFloral = customBg || '/assets/blush-hills/bg-scratch-floral.webp?v=2';
+                const bgChampagne = customBg || '/assets/blush-hills/bg-champagne-sage.webp?v=2';
+                const bgLavender = customBg || '/assets/blush-hills/bg-lavender-dusk.webp?v=2';
                 const defaultScenes = [
                   '/assets/blush-hills/scene-welcome.webp',
                   '/assets/blush-hills/scene-nikah.webp',

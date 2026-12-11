@@ -233,7 +233,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'sania-md-junaid-hills',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/blush-hills.webp',
+    heroImg: '/assets/thumbs/blush-hills.webp?v=2',
     shortDesc: 'Pastel peach mountain sunrise, rectangular venue showcase, rose-gold oval scratch date, watercolor event scenes, blessings & RSVP.',
   },
 ];

@@ -369,7 +369,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     id: 'blush-hills',
     name: 'Blush Mountain Dawn',
     subtitle: 'Pastel peach sunrise hills, rectangular venue showcase, rose-gold oval scratch date, watercolor event scenes, blessings & RSVP',
-    heroImg: '/assets/thumbs/blush-hills.webp',
+    heroImg: '/assets/thumbs/blush-hills.webp?v=2',
     badge: '✨ Pastel Watercolor',
     previewColor: '#D8A2A6',
     accentGold: '#C9A84C',
