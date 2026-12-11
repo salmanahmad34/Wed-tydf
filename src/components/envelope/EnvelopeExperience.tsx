@@ -828,8 +828,12 @@ export default function EnvelopeExperience({
             }`}
           >
             {/* Ambient Shimmering Golden Bokeh Particles */}
-            {stage === 'opened' && (
+            {stage === 'opened' && !isBlushHills && (
               <FloatingParticles count={isPreview ? 10 : 18} color="#E6B85C" />
+            )}
+            {/* Slowly Falling Rose Petals starting right from Hero on Blush Mountain Dawn */}
+            {stage === 'opened' && isBlushHills && (
+              <FallingPetals isPreview={isPreview} />
             )}
 
             {/* -----------------------------------------------------------------
@@ -840,6 +844,8 @@ export default function EnvelopeExperience({
                 isPreview
                   ? allowPageScroll
                     ? 'h-[500px] sm:h-[640px]'
+                    : isBlushHills
+                    ? 'h-[calc(100dvh-56px)] lg:h-[640px]'
                     : 'min-h-[640px] aspect-[9/16]'
                   : 'h-[100dvh]'
               } snap-start snap-always shrink-0 overflow-hidden`}
@@ -892,6 +898,17 @@ export default function EnvelopeExperience({
                     style={{
                       background:
                         'linear-gradient(180deg, rgba(255,248,236,0.34) 0%, rgba(255,246,232,0.18) 38%, rgba(255,246,232,0.02) 58%, rgba(244,226,193,0.14) 84%, rgba(244,226,193,0.92) 100%)',
+                    }}
+                  />
+                )}
+                {isBlushHills && (
+                  <motion.div
+                    animate={{ opacity: [0.55, 0.85, 0.55], scale: [1, 1.04, 1] }}
+                    transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse 72% 42% at 50% 42%, rgba(255,248,242,0.72) 0%, rgba(247,212,216,0.28) 52%, transparent 85%)',
                     }}
                   />
                 )}
@@ -1209,15 +1226,12 @@ export default function EnvelopeExperience({
                 const blushPageH = isPreview
                   ? allowPageScroll
                     ? 'min-h-[600px]'
-                    : 'h-[640px]'
+                    : 'h-[calc(100dvh-56px)] lg:h-[640px]'
                   : 'h-[100dvh]';
                 const plainBg = cfg.custom_scroll_bg_url?.trim() || '/assets/blush-hills/bg-pastel-plain.webp';
 
                 return (
                 <div className="relative w-full bg-[#FAF5F0] text-[#3B241A]">
-                  {/* Ambient Slowly Falling Rose Petals from Top */}
-                  <FallingPetals isPreview={isPreview} />
-
                   {/* SCREEN 2: THE VENUE (Strict 9:16 Full Page, Plain Pastel Backdrop, Rectangular Venue Photo, NO couple names) */}
                   {hasVenue && (
                     <section
@@ -1322,7 +1336,7 @@ export default function EnvelopeExperience({
                     </BlushReveal>
                   </section>
 
-                  {/* SCREEN 4 (NEW): DEDICATED COUNTDOWN SCREEN RIGHT AFTER SCRATCH (Strict 9:16 Full Page) */}
+                  {/* SCREEN 4: DEDICATED COUNTDOWN SCREEN RIGHT AFTER SCRATCH (Strict 9:16 Full Page) */}
                   <section
                     id="card-section-countdown"
                     className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-10 px-6 text-center bg-cover bg-center overflow-hidden`}
@@ -1379,69 +1393,52 @@ export default function EnvelopeExperience({
                     </BlushReveal>
                   </section>
 
-                  {/* SCREEN 5: CLICKABLE INVITE MESSAGE BOX & FAMILY DETAILS (Strict 9:16 Full Page) */}
+                  {/* SCREEN 5: DEDICATED INTERACTIVE INVITATION BOX PAGE (ONLY the box — tap to open & reveal invite message!) */}
                   {(showWishes || showFamilyDetails) && (
                     <section
                       id="card-section-wishes"
-                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-10 px-7 text-center bg-cover bg-center overflow-hidden`}
+                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-8 px-6 text-center bg-cover bg-center overflow-hidden`}
                       style={{ backgroundImage: `url('${plainBg}')` }}
                     >
-                      {cfg.bride_family?.trim() && (
-                        <BlushReveal delay={0.08}>
-                          <p className="font-serif text-[14px] font-semibold text-[#3B241A] leading-relaxed mb-3">
-                            {cfg.bride_family}
-                          </p>
-                        </BlushReveal>
-                      )}
-
-                      {showWishes && (
-                        <BlushReveal direction="scale" delay={0.18} className="my-2">
-                          <InviteMessageBox
-                            message={wishesText}
-                            waxSealInitial={waxSealSymbol}
-                          />
-                        </BlushReveal>
-                      )}
-
-                      <BlushReveal delay={0.3} className="my-4 space-y-0.5">
-                        <p className="font-great-vibes text-[40px] leading-none text-[#3B241A]">
-                          {coupleNames.partner1 || 'Sania'}
-                        </p>
-                        <p className="font-serif italic text-[14px] text-[#8B5A60]">with</p>
-                        <p className="font-great-vibes text-[40px] leading-none text-[#3B241A]">
-                          {coupleNames.partner2 || 'Md Junaid'}
-                        </p>
+                      <BlushReveal delay={0.06} className="mb-6">
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8B5A60] block mb-1">
+                          A Special Note For You
+                        </span>
+                        <h2 className="font-great-vibes text-[40px] leading-tight text-[#3B241A]">
+                          Invitation Message
+                        </h2>
                       </BlushReveal>
 
-                      {cfg.groom_family?.trim() && (
-                        <BlushReveal delay={0.4}>
-                          <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B5A60] block mb-0.5">
-                            Son Of
-                          </span>
-                          <p className="font-serif text-[14px] font-semibold text-[#3B241A] leading-relaxed">
-                            {cfg.groom_family}
-                          </p>
-                        </BlushReveal>
-                      )}
+                      <BlushReveal direction="scale" delay={0.2}>
+                        <InviteMessageBox
+                          message={wishesText}
+                          waxSealInitial={waxSealSymbol}
+                          brideName={coupleNames.partner1 || 'Sania'}
+                          groomName={coupleNames.partner2 || 'Md Junaid'}
+                          brideFamily={cfg.bride_family}
+                          groomFamily={cfg.groom_family}
+                        />
+                      </BlushReveal>
                     </section>
                   )}
 
-                  {/* SCREEN 6: HORIZONTAL SPLIT WATERCOLOR WEDDING ITINERARY (Strict 9:16 Full Page) */}
+                  {/* SCREEN 6: REDESIGNED ATTRACTIVE CELEBRATION SCHEDULE (Strict 9:16 Full Page) */}
                   {showTimeline && (
                     <section
                       id="card-section-timeline"
-                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-6 px-0 text-center bg-[#FAF5EB] overflow-y-auto`}
+                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-7 px-4 text-center bg-cover bg-center overflow-y-auto`}
+                      style={{ backgroundImage: `url('${plainBg}')` }}
                     >
-                      <BlushReveal delay={0.05} className="px-6 mb-4">
-                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8B5A60] block">
+                      <BlushReveal delay={0.05} className="mb-4">
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8B5A60] block">
                           Celebration Schedule
                         </span>
-                        <h2 className="font-serif font-semibold tracking-[0.06em] uppercase text-[22px] text-[#3B241A] mt-0.5">
+                        <h2 className="font-great-vibes text-[38px] leading-tight text-[#3B241A] mt-0.5">
                           Wedding Itinerary
                         </h2>
                       </BlushReveal>
 
-                      <div className="w-full divide-y divide-white/90 border-y border-[#EADFD0]">
+                      <div className="max-w-[340px] w-full mx-auto space-y-2.5">
                         {scheduleItems.map((item, idx) => {
                           const defaultScenes = [
                             '/assets/blush-hills/scene-welcome.webp',
@@ -1453,29 +1450,29 @@ export default function EnvelopeExperience({
                           return (
                             <BlushReveal
                               key={idx}
-                              delay={0.08 + idx * 0.1}
-                              className="grid grid-cols-12 items-center bg-[#FAF5EB] h-[96px]"
+                              delay={0.08 + idx * 0.09}
+                              className="rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-xs border border-[#E6CBC6] shadow-[0_8px_22px_rgba(92,58,64,0.09)] p-2 flex items-center gap-3 text-left"
                             >
-                              <div className="col-span-7 h-full overflow-hidden bg-[#F5ECE0]">
+                              <div className="w-[92px] h-[68px] rounded-xl overflow-hidden bg-[#F5ECE0] border border-[#EED9D5] shrink-0">
                                 <img
                                   src={sceneImg}
                                   alt={item.title}
                                   className="w-full h-full object-cover"
                                 />
                               </div>
-                              <div className="col-span-5 px-2.5 py-2 text-center flex flex-col items-center justify-center">
-                                <h3 className="font-serif font-bold text-[14px] tracking-[0.06em] uppercase text-[#3B241A] leading-tight">
-                                  {item.title}
-                                </h3>
+                              <div className="min-w-0 flex-1 pr-1">
                                 {item.time && (
-                                  <span className="font-sans text-[11.5px] font-semibold text-[#6E493E] mt-1">
+                                  <span className="inline-block px-2 py-0.5 rounded-full bg-[#FAF0F1] border border-[#E5C5C8] font-sans text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#8B5A60]">
                                     {item.time}
                                   </span>
                                 )}
+                                <h3 className="font-serif font-bold text-[15px] tracking-[0.04em] uppercase text-[#3B241A] leading-snug mt-1 truncate">
+                                  {item.title}
+                                </h3>
                                 {item.location && (
-                                  <span className="font-serif italic text-[10px] text-[#8B5A60] mt-0.5 line-clamp-1">
+                                  <p className="font-serif italic text-[11px] text-[#7A4950] truncate">
                                     {item.location}
-                                  </span>
+                                  </p>
                                 )}
                               </div>
                             </BlushReveal>
@@ -1485,7 +1482,7 @@ export default function EnvelopeExperience({
                     </section>
                   )}
 
-                  {/* OPTIONAL PHOTO GALLERY (1-3 Photos — Strict 9:16 Full Page, Hidden if none uploaded) */}
+                  {/* OPTIONAL COUPLE PHOTO GALLERY PAGE (1-3 Photos — Auto-hides if none uploaded) */}
                   {showGallery && (
                     <section
                       id="card-section-gallery"
@@ -1493,6 +1490,9 @@ export default function EnvelopeExperience({
                       style={{ backgroundImage: `url('${plainBg}')` }}
                     >
                       <BlushReveal delay={0.05}>
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8B5A60] block mb-1">
+                          Together Forever
+                        </span>
                         <h2 className="font-great-vibes text-[40px] leading-tight text-[#3B241A] mb-5">
                           Cherished Moments
                         </h2>
@@ -1520,7 +1520,7 @@ export default function EnvelopeExperience({
                                 <div className="w-full aspect-square overflow-hidden bg-stone-100">
                                   <img
                                     src={imgUrl}
-                                    alt={`Wedding Memory ${gIdx + 1}`}
+                                    alt={`Couple Memory ${gIdx + 1}`}
                                     className="w-full h-full object-cover"
                                   />
                                 </div>
@@ -1588,7 +1588,7 @@ export default function EnvelopeExperience({
                               {cleanTel && (
                                 <a
                                   href={`tel:${cleanTel}`}
-                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#3B241A] text-white text-[10.5px] font-semibold uppercase tracking-[0.12em] shrink-0"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#B5727A] text-white text-[10.5px] font-semibold uppercase tracking-[0.12em] shrink-0"
                                 >
                                   <Phone className="w-3 h-3" />
                                   <span>Call</span>
@@ -1601,44 +1601,63 @@ export default function EnvelopeExperience({
                     )}
                   </section>
 
-                  {/* SCREEN 8: RSVP + THANK YOU CLOSING (Strict 9:16 Full Page) */}
-                  <section
-                    id="rsvp"
-                    className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-between py-8 px-4 text-center bg-cover bg-center overflow-y-auto`}
-                    style={{ backgroundImage: `url('${plainBg}')` }}
-                  >
-                    <BlushReveal delay={0.08}>
-                      {showRsvp && (
+                  {/* SCREEN 8: DEDICATED RSVP PAGE (Blush-Themed, Full 9:16 Screen) */}
+                  {showRsvp && (
+                    <section
+                      id="rsvp"
+                      className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center py-6 px-4 text-center bg-cover bg-center overflow-y-auto`}
+                      style={{ backgroundImage: `url('${plainBg}')` }}
+                    >
+                      <BlushReveal delay={0.08}>
                         <RsvpSection
                           guest={guest}
                           invitationId={invitation.id}
                           darkPalace={false}
+                          blushTheme={true}
                           rsvpConfig={cfg.rsvp_config}
                           timeline={scheduleItems}
                           isPreview={isPreview}
                         />
-                      )}
-                    </BlushReveal>
+                      </BlushReveal>
+                    </section>
+                  )}
 
-                    {/* Warm Thank You Tribute at Bottom of Last Screen */}
-                    <BlushReveal delay={0.24} className="pt-6 pb-4 text-center space-y-1.5 relative z-10">
-                      <div className="flex items-center justify-center gap-2.5 mb-2 opacity-65">
-                        <span className="h-[1px] w-9 bg-[#C98F96]" />
-                        <span className="text-[10px] text-[#C98F96]">✦</span>
-                        <span className="h-[1px] w-9 bg-[#C98F96]" />
+                  {/* SCREEN 9: SEPARATE DEDICATED THANK YOU CLOSING PAGE (Full 9:16 Screen) */}
+                  <section
+                    id="card-section-thankyou"
+                    className={`relative z-10 ${blushPageH} shrink-0 snap-start snap-always flex flex-col justify-center items-center py-10 px-7 text-center bg-cover bg-center overflow-hidden`}
+                    style={{ backgroundImage: `url('${plainBg}')` }}
+                  >
+                    <BlushReveal delay={0.08}>
+                      <div className="flex items-center justify-center gap-2.5 mb-4 opacity-70">
+                        <span className="h-[1px] w-10 bg-[#C98F96]" />
+                        <span className="text-[11px] text-[#C98F96]">✦</span>
+                        <span className="h-[1px] w-10 bg-[#C98F96]" />
                       </div>
-                      <h2 className="font-great-vibes text-[44px] leading-none text-[#3B241A]">
+                      <h2 className="font-great-vibes text-[56px] leading-none text-[#3B241A]">
                         Thank You
                       </h2>
-                      <p className="font-serif italic text-[13.5px] text-[#5C3A2E]">
-                        With love &amp; gratitude, {coupleNames.partner1 || 'Sania'} &amp;{' '}
-                        {coupleNames.partner2 || 'Md Junaid'}
+                    </BlushReveal>
+
+                    <BlushReveal delay={0.22}>
+                      <p className="mt-4 font-serif italic text-[16px] leading-relaxed text-[#5C3A2E] max-w-[290px] mx-auto">
+                        We look forward to celebrating this joyous occasion with you and your family.
                       </p>
-                      <div className="pt-2 space-y-0.5">
-                        <span className="font-serif text-[10.5px] font-semibold tracking-[0.2em] uppercase text-[#8B5A60]">
-                          E&amp;V
-                        </span>
-                        <p className="font-sans text-[10.5px] text-[#7A6158]">
+                    </BlushReveal>
+
+                    <BlushReveal delay={0.34}>
+                      <p className="mt-5 font-great-vibes text-[34px] text-[#3B241A]">
+                        {coupleNames.partner1 || 'Sania'} &amp; {coupleNames.partner2 || 'Md Junaid'}
+                      </p>
+                      <div className="mt-8 space-y-1">
+                        <div className="flex items-center justify-center gap-2 opacity-70">
+                          <span className="h-[1px] w-8 bg-[#C98F96]" />
+                          <span className="font-serif text-[11px] font-semibold tracking-[0.22em] uppercase text-[#8B5A60]">
+                            E&amp;V
+                          </span>
+                          <span className="h-[1px] w-8 bg-[#C98F96]" />
+                        </div>
+                        <p className="font-sans text-[11px] text-[#7A6158]">
                           Crafted with Love &bull; Eternal Vowz
                         </p>
                       </div>

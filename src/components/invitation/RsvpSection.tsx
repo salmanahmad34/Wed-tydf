@@ -18,6 +18,7 @@ interface RsvpSectionProps {
   invitationId?: string;
   accentColor?: string;
   darkPalace?: boolean;
+  blushTheme?: boolean;
   rsvpConfig?: RsvpConfig;
   timeline?: TimelineItem[];
   isPreview?: boolean;
@@ -35,6 +36,7 @@ export default function RsvpSection({
   guest,
   invitationId,
   darkPalace = false,
+  blushTheme = false,
   rsvpConfig,
   timeline = [],
   isPreview = false,
@@ -207,32 +209,36 @@ export default function RsvpSection({
 
   const inputCls = darkPalace
     ? 'w-full px-3.5 py-2 rounded-lg bg-[#281A12] border border-[#E5C17B]/35 text-[#FFF4CF] placeholder:text-[#A99272] focus:outline-none focus:border-[#E5C17B] text-sm font-serif italic'
+    : blushTheme
+    ? 'w-full px-3.5 py-2 rounded-xl bg-[#FFFDFB] border border-[#E5C9C6] text-[#3B241A] placeholder:text-[#B49794] focus:outline-none focus:border-[#C47C84] text-sm font-serif italic'
     : 'w-full px-3.5 py-2 rounded-lg bg-white border border-[#dfd7c8] text-[#2f2a24] placeholder:text-[#a89f91] focus:outline-none focus:border-[#b3989b] text-sm font-serif italic';
 
   const labelCls = darkPalace
     ? 'block text-xs uppercase tracking-wider font-sans not-italic text-[#E5C17B]'
+    : blushTheme
+    ? 'block text-[11px] uppercase tracking-wider font-sans not-italic font-semibold text-[#8B5A60]'
     : 'block text-xs uppercase tracking-wider font-sans not-italic text-[#6e5d4b]';
 
   return (
-    <div className="w-full py-8 px-3 relative" id="rsvp">
+    <div className={`w-full ${blushTheme ? 'py-2 px-2' : 'py-8 px-3'} relative`} id="rsvp">
       {/* Compact Section Header */}
-      <div className="text-center mb-5">
+      <div className={`text-center ${blushTheme ? 'mb-3' : 'mb-5'}`}>
         <ScrollOrnamentDivider
-          className={`flex items-center justify-center gap-3 mb-3 ${darkPalace ? 'opacity-80' : 'opacity-50'}`}
-          lineColorClass={darkPalace ? 'bg-[#E5C17B]/70' : undefined}
-          dotColorClass={darkPalace ? 'bg-[#E5C17B]' : undefined}
+          className={`flex items-center justify-center gap-3 ${blushTheme ? 'mb-1.5 opacity-65' : darkPalace ? 'mb-3 opacity-80' : 'mb-3 opacity-50'}`}
+          lineColorClass={darkPalace ? 'bg-[#E5C17B]/70' : blushTheme ? 'bg-[#C98F96]' : undefined}
+          dotColorClass={darkPalace ? 'bg-[#E5C17B]' : blushTheme ? 'bg-[#C98F96]' : undefined}
         />
         <ScrollInkHeading
           text="RSVP"
           className={`font-display text-[24px] tracking-[0.1em] uppercase font-normal ${
-            darkPalace ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]' : 'text-[#2f2a24]'
+            darkPalace ? 'text-[#FFF4CF] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]' : blushTheme ? 'text-[#3B241A]' : 'text-[#2f2a24]'
           }`}
         />
         <ScrollWordReveal
           text="Kindly confirm your presence"
           delay={0.12}
           className={`font-great-vibes text-[22px] mt-0.5 ${
-            darkPalace ? 'text-[#E5C17B]' : 'text-[#4a4238]'
+            darkPalace ? 'text-[#E5C17B]' : blushTheme ? 'text-[#8B5A60]' : 'text-[#4a4238]'
           }`}
         />
       </div>
@@ -241,9 +247,11 @@ export default function RsvpSection({
       <ScrollRevealBlock
         direction="up"
         delay={0.06}
-        className={`relative rounded-2xl p-5 text-left overflow-hidden ${
+        className={`relative rounded-2xl ${blushTheme ? 'p-4' : 'p-5'} text-left overflow-hidden ${
           darkPalace
             ? 'bg-[#1B120C]/90 backdrop-blur-sm shadow-[0_18px_48px_rgba(0,0,0,0.68)] border border-[#E5C17B]/40 text-[#FFF4CF]'
+            : blushTheme
+            ? 'bg-[#FFFDF9]/92 backdrop-blur-sm shadow-[0_12px_32px_rgba(92,58,64,0.12)] border border-[#E5C5C8] text-[#3B241A]'
             : 'bg-[#fbf9f5] shadow-lg border border-[#e6dec8] text-[#2f2a24]'
         }`}
       >
@@ -261,6 +269,11 @@ export default function RsvpSection({
               }}
             />
           </>
+        ) : blushTheme ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 rounded-xl border border-[#EED7D5]/70 z-0"
+          />
         ) : (
           <>
             <img
@@ -418,9 +431,13 @@ export default function RsvpSection({
                     status === 'attending'
                       ? darkPalace
                         ? 'bg-[#E5C17B]/20 border-[#E5C17B] text-[#FFF4CF]'
+                        : blushTheme
+                        ? 'bg-[#C47C84] border-[#C47C84] text-white'
                         : 'bg-[#6E2E3A] border-[#6E2E3A] text-white'
                       : darkPalace
                       ? 'bg-[#281A12] border-[#E5C17B]/25 text-[#D8C398]'
+                      : blushTheme
+                      ? 'bg-[#FFFDFB] border-[#E5C9C6] text-[#6E493E]'
                       : 'bg-white border-[#dfd7c8] text-[#5c5246]'
                   }`}
                 >
@@ -433,9 +450,13 @@ export default function RsvpSection({
                     status === 'declined'
                       ? darkPalace
                         ? 'bg-[#E5C17B]/20 border-[#E5C17B] text-[#FFF4CF]'
+                        : blushTheme
+                        ? 'bg-[#C47C84] border-[#C47C84] text-white'
                         : 'bg-[#6E2E3A] border-[#6E2E3A] text-white'
                       : darkPalace
                       ? 'bg-[#281A12] border-[#E5C17B]/25 text-[#D8C398]'
+                      : blushTheme
+                      ? 'bg-[#FFFDFB] border-[#E5C9C6] text-[#6E493E]'
                       : 'bg-white border-[#dfd7c8] text-[#5c5246]'
                   }`}
                 >
@@ -641,6 +662,8 @@ export default function RsvpSection({
                 className={`w-full py-2.5 rounded-xl font-sans text-sm tracking-wide shadow-sm transition-all cursor-pointer disabled:opacity-60 ${
                   darkPalace
                     ? 'bg-gradient-to-r from-[#D5AE5C] via-[#E8C97E] to-[#C99B3B] hover:brightness-105 text-[#1A110B] font-semibold shadow-[0_8px_22px_rgba(201,155,59,0.32)]'
+                    : blushTheme
+                    ? 'bg-gradient-to-r from-[#C8828A] via-[#B9727B] to-[#A9626C] hover:brightness-105 text-white font-semibold shadow-[0_8px_20px_rgba(185,114,123,0.28)]'
                     : 'bg-[#6E2E3A] hover:bg-[#58222C] text-white font-medium'
                 }`}
               >

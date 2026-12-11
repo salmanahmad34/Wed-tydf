@@ -2057,7 +2057,7 @@ export default function DashboardPage() {
                 <div className="pt-3 border-t border-neutral-100 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label className="block text-xs font-medium text-neutral-700">
-                      Wedding Photos (Optional &bull; Up to 3 Images)
+                      Couple / Wedding Photos (Optional &bull; Up to 3 Images &mdash; Dedicated Photo Page)
                     </label>
                     {(draftCard.design_config.gallery_images || []).length < 3 && (
                       <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6EE] hover:bg-[#F3E9D6] border border-[#E2D7BD] text-[11px] font-semibold text-[#291418] transition-colors cursor-pointer">

@@ -47,7 +47,7 @@ const PETALS = [
 ];
 
 /**
- * Gentle falling rose petals drifting slowly from top of the viewport.
+ * Gentle falling rose petals drifting slowly from top across Hero & all screens.
  */
 export function FallingPetals({ isPreview = false }: { isPreview?: boolean }) {
   return (
@@ -55,7 +55,7 @@ export function FallingPetals({ isPreview = false }: { isPreview?: boolean }) {
       aria-hidden="true"
       className={
         isPreview
-          ? 'pointer-events-none sticky top-0 left-0 w-full h-[640px] -mb-[640px] z-30 overflow-hidden'
+          ? 'pointer-events-none absolute inset-0 w-full h-full z-30 overflow-hidden'
           : 'pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full md:max-w-[390px] h-[100dvh] z-30 overflow-hidden'
       }
     >
@@ -97,58 +97,105 @@ export function FallingPetals({ isPreview = false }: { isPreview?: boolean }) {
 }
 
 /**
- * Clickable Royal Invitation Message Box:
- * Shows a sealed pastel-gold box that expands smoothly on click to reveal the invite message.
+ * Interactive 3D Luxury Gift/Invitation Box:
+ * Tap the ribbon-sealed rose-gold box -> lid flips open & the full invitation message card
+ * rises smoothly out of the box!
  */
 export function InviteMessageBox({
   message,
   waxSealInitial = 'S&J',
+  brideName,
+  groomName,
+  brideFamily,
+  groomFamily,
 }: {
   message: string;
   waxSealInitial?: string;
+  brideName?: string;
+  groomName?: string;
+  brideFamily?: string;
+  groomFamily?: string;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="w-full max-w-[300px] mx-auto">
+    <div className="w-full max-w-[300px] mx-auto flex flex-col items-center select-none">
+      {/* Invitation Message Card that rises UP out of the box on tap */}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="invite-box-card"
+            initial={{ opacity: 0, y: 70, scale: 0.86 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 60, scale: 0.86 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full mb-[-18px] relative z-20 rounded-2xl bg-[#FFFDF9] border border-[#E2C2BC] shadow-[0_18px_40px_rgba(92,58,64,0.16)] px-5 py-5 text-center space-y-2.5"
+          >
+            <div className="flex items-center justify-center gap-2 text-[#C98F96]">
+              <span className="h-[1px] w-7 bg-[#DFB6BA]" />
+              <span className="text-[10px]">✦</span>
+              <span className="h-[1px] w-7 bg-[#DFB6BA]" />
+            </div>
+
+            {brideFamily?.trim() && (
+              <p className="font-serif text-[12.5px] font-semibold text-[#5C3A2E]">
+                {brideFamily}
+              </p>
+            )}
+
+            <p className="font-serif italic text-[14px] leading-relaxed text-[#4E352D]">
+              “{message}”
+            </p>
+
+            {(brideName || groomName) && (
+              <p className="font-great-vibes text-[32px] leading-tight text-[#3B241A] pt-1">
+                {brideName || 'Sania'} &amp; {groomName || 'Md Junaid'}
+              </p>
+            )}
+
+            {groomFamily?.trim() && (
+              <p className="font-serif text-[12.5px] font-semibold text-[#5C3A2E]">
+                {groomFamily}
+              </p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 3D Rose-Gold Ribbon Gift Box */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="w-full rounded-2xl border border-[#DFBEB9] bg-[#FFFDF9]/90 hover:bg-white shadow-[0_10px_28px_rgba(92,58,64,0.12)] px-5 py-4 text-center transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D8A2A6]/60"
+        className="group relative w-[250px] flex flex-col items-center cursor-pointer focus:outline-none"
       >
-        <div className="flex flex-col items-center">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#E7BDC2] via-[#C98F96] to-[#A66B73] border border-[#FFF8F6] shadow-sm flex items-center justify-center mb-2">
-            <span className="font-serif text-[11px] font-bold tracking-wider text-white">
-              {waxSealInitial}
-            </span>
+        {/* Animated Box Lid */}
+        <motion.div
+          animate={
+            open
+              ? { y: -14, rotate: -6, opacity: 0.85 }
+              : { y: 0, rotate: 0, opacity: 1 }
+          }
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-30 w-[264px] h-[38px] rounded-t-xl rounded-b-md bg-gradient-to-b from-[#FFFDF9] via-[#F7E9E6] to-[#EED7D2] border border-[#D8A9A4] shadow-[0_6px_16px_rgba(92,58,64,0.14)] flex items-center justify-center"
+        >
+          {/* Horizontal ribbon accent */}
+          <div className="absolute inset-y-0 w-7 bg-gradient-to-r from-[#D59AA2] via-[#E8BEC4] to-[#C98F96] opacity-90" />
+          {/* Bow emblem */}
+          <div className="relative z-10 px-3 py-0.5 rounded-full bg-[#FFFDF9] border border-[#D8A2A6] text-[10px] font-serif font-bold text-[#8B5A60] shadow-xs">
+            {waxSealInitial}
           </div>
-          <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8B5A60]">
-            {open ? 'Invitation Message' : 'Tap to Open Invitation Message'}
+        </motion.div>
+
+        {/* Box Base */}
+        <div className="relative z-10 w-[244px] h-[116px] -mt-1 rounded-b-2xl bg-gradient-to-b from-[#FAF0EC] via-[#F4E3DE] to-[#EAD3CD] border-x border-b border-[#D8A9A4] shadow-[0_14px_30px_rgba(92,58,64,0.16)] flex flex-col items-center justify-center overflow-hidden">
+          {/* Vertical Satin Ribbon */}
+          <div className="absolute inset-y-0 w-7 bg-gradient-to-r from-[#D59AA2] via-[#E8BEC4] to-[#C98F96] opacity-85" />
+          {/* Tap Prompt Pill */}
+          <span className="relative z-10 px-4 py-1.5 rounded-full bg-[#FFFDF9]/95 border border-[#D8A2A6] shadow-sm font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-[#7A4950] group-hover:scale-105 transition-transform">
+            {open ? 'Tap to Close Box' : 'Tap to Open Box'}
           </span>
         </div>
-
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              key="invite-msg-content"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden"
-            >
-              <div className="pt-3 mt-3 border-t border-[#EEDBD7]">
-                <p className="font-serif italic text-[14.5px] leading-relaxed text-[#4E352D]">
-                  “{message}”
-                </p>
-                <span className="mt-2.5 inline-block font-sans text-[9.5px] uppercase tracking-[0.18em] text-[#9E6B72]">
-                  Tap to Close
-                </span>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </button>
     </div>
   );

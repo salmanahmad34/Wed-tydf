@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import confetti from 'canvas-confetti';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface OvalScratchDateCardProps {
   eventDate: string;
@@ -12,10 +11,21 @@ interface OvalScratchDateCardProps {
   onRevealed?: () => void;
 }
 
+const BURST_PETALS = Array.from({ length: 28 }, (_, i) => ({
+  id: i,
+  left: `${4 + ((i * 37) % 92)}%`,
+  size: 10 + (i % 4) * 3,
+  delay: (i % 7) * 0.14,
+  duration: 3.6 + (i % 5) * 0.45,
+  drift: (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10),
+  rotate: (i % 2 === 0 ? 1 : -1) * (150 + (i % 5) * 35),
+  color: ['#F2B8C1', '#EAA6B2', '#F7CFD4', '#E498A6', '#FAD7DC'][i % 5],
+}));
+
 /**
  * Ornate Mughal Oval Rose-Gold Scratch-to-Reveal Date Card (Blush Mountain Dawn):
- * Guests scratch the shimmering rose-gold oval to unveil the wedding date,
- * after which the full formatted date & live countdown appear cleanly underneath.
+ * - Animated gliding hand cue before scratching so guests immediately know to scratch.
+ * - Scratching unveils the wedding date and triggers a lush shower of falling rose petals.
  */
 export default function OvalScratchDateCard({
   eventDate,
@@ -27,7 +37,9 @@ export default function OvalScratchDateCard({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
   const strokeCountRef = useRef(0);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [showPetalShower, setShowPetalShower] = useState(false);
 
   const dateObj = new Date(eventDate);
   const isValidDate = !isNaN(dateObj.getTime());
@@ -61,7 +73,6 @@ export default function OvalScratchDateCard({
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle silk-brushed shimmer texture
     for (let i = 0; i < 90; i++) {
       ctx.strokeStyle =
         i % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(138,76,84,0.08)';
@@ -76,6 +87,8 @@ export default function OvalScratchDateCard({
 
   useEffect(() => {
     setRevealed(false);
+    setHasInteracted(false);
+    setShowPetalShower(false);
     strokeCountRef.current = 0;
     paintFoil();
   }, [resetTrigger]);
@@ -87,15 +100,10 @@ export default function OvalScratchDateCard({
   const triggerReveal = () => {
     if (revealed) return;
     setRevealed(true);
+    setHasInteracted(true);
+    setShowPetalShower(true);
     if (onRevealed) onRevealed();
-    try {
-      confetti({
-        particleCount: 38,
-        spread: 60,
-        origin: { y: 0.58 },
-        colors: ['#E5BFC2', '#C9A84C', '#FAF7F2', '#D4969E'],
-      });
-    } catch {}
+    setTimeout(() => setShowPetalShower(false), 6200);
   };
 
   const checkProgress = () => {
@@ -110,7 +118,7 @@ export default function OvalScratchDateCard({
     for (let i = 3; i < data.length; i += 4 * step) {
       if (data[i] < 40) cleared++;
     }
-    if (totalSamples > 0 && cleared / totalSamples >= 0.3) {
+    if (totalSamples > 0 && cleared / totalSamples >= 0.28) {
       triggerReveal();
     }
   };
@@ -118,6 +126,7 @@ export default function OvalScratchDateCard({
   const scratchAt = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas || revealed) return;
+    if (!hasInteracted) setHasInteracted(true);
     const rect = canvas.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * canvas.width;
     const y = ((clientY - rect.top) / rect.height) * canvas.height;
@@ -126,7 +135,7 @@ export default function OvalScratchDateCard({
 
     ctx.globalCompositeOperation = 'destination-out';
     ctx.beginPath();
-    ctx.arc(x, y, 24, 0, Math.PI * 2);
+    ctx.arc(x, y, 25, 0, Math.PI * 2);
     ctx.fill();
 
     strokeCountRef.current += 1;
@@ -136,10 +145,54 @@ export default function OvalScratchDateCard({
   };
 
   return (
-    <div className="w-full flex flex-col items-center">
+    <div className="relative w-full flex flex-col items-center">
+      {/* Lush Rose-Petal Shower Burst on Scratch Reveal */}
+      <AnimatePresence>
+        {showPetalShower && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+          >
+            {BURST_PETALS.map((p) => (
+              <motion.div
+                key={p.id}
+                initial={{ y: '-8vh', x: 0, opacity: 0, rotate: 0, scale: 0.85 }}
+                animate={{
+                  y: '112vh',
+                  x: [0, p.drift, -p.drift * 0.7, p.drift * 0.5],
+                  opacity: [0, 0.95, 0.92, 0],
+                  rotate: p.rotate,
+                  scale: [0.85, 1.05, 0.95],
+                }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: p.duration,
+                  delay: p.delay,
+                  ease: 'easeOut',
+                }}
+                style={{ left: p.left, top: 0 }}
+                className="absolute"
+              >
+                <svg
+                  width={p.size}
+                  height={p.size * 1.3}
+                  viewBox="0 0 20 26"
+                  fill="none"
+                >
+                  <path
+                    d="M10 1C15.5 4.5 19 11 16.5 18.5C14.8 23.2 11.5 25 10 25C8.5 25 5.2 23.2 3.5 18.5C1 11 4.5 4.5 10 1Z"
+                    fill={p.color}
+                    fillOpacity="0.92"
+                  />
+                </svg>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* Ornate Ivory & Gold Mughal Oval Frame */}
       <div className="relative p-3.5 rounded-[999px] bg-gradient-to-b from-[#FFFDF9] via-[#F7EFE3] to-[#EDE2D0] border-2 border-[#C9A84C]/65 shadow-[0_14px_34px_rgba(92,58,64,0.14)]">
-        {/* Top Mughal Finial Ornament */}
         <div
           aria-hidden="true"
           className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-[#FFFDF9] border border-[#C9A84C]/70 flex items-center justify-center shadow-xs text-[#C9A84C] text-[11px]"
@@ -189,14 +242,48 @@ export default function OvalScratchDateCard({
               className="absolute inset-0 w-full h-full cursor-pointer touch-none"
             />
           )}
+
+          {/* Animated Gliding Scratch Hint Hand (disappears as soon as guest touches foil) */}
+          {!revealed && !hasInteracted && (
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                x: [-24, 24, -18, 22, -24],
+                y: [-14, 10, 18, -10, -14],
+              }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-20"
+            >
+              <div className="w-11 h-11 rounded-full bg-white/85 shadow-md border border-[#C9A84C]/60 flex items-center justify-center">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#7A4950"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" />
+                  <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" />
+                  <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" />
+                  <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.8-5.9-2.2L3.3 17a2 2 0 0 1 2.8-2.8L8 16" />
+                </svg>
+              </div>
+              <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-[#FFFDF9]/90 text-[9px] font-sans font-bold uppercase tracking-[0.16em] text-[#7A4950] shadow-xs">
+                Scratch Here
+              </span>
+            </motion.div>
+          )}
         </div>
       </div>
 
-      {/* Prompt Before Scratch OR Full Revealed Date & Countdown Below */}
+      {/* Prompt Before Scratch OR Full Revealed Date Below */}
       {!revealed ? (
         <div className="mt-4 flex flex-col items-center gap-1.5">
           <p className="font-serif italic text-[13.5px] text-[#7A4950]">
-            Gently scratch the rose-gold oval above to reveal the date
+            Rub the rose-gold oval above to reveal the wedding date
           </p>
           <button
             type="button"
@@ -210,29 +297,15 @@ export default function OvalScratchDateCard({
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           className="mt-5 w-full max-w-[300px] flex flex-col items-center"
         >
-          <p className="font-serif text-[16px] font-semibold text-[#3B241A]">
-            Save The Date &bull; {readableDate}
+          <p className="font-serif text-[16.5px] font-semibold text-[#3B241A]">
+            {readableDate}
           </p>
-          <div className="mt-3 w-full grid grid-cols-4 gap-2 py-2.5 px-2 rounded-xl bg-[#FFFDF9]/85 border border-[#E5C5C8]">
-            {[
-              { label: 'Days', value: timeLeft.days },
-              { label: 'Hours', value: timeLeft.hours },
-              { label: 'Mins', value: timeLeft.minutes },
-              { label: 'Secs', value: timeLeft.seconds },
-            ].map((u) => (
-              <div key={u.label} className="flex flex-col items-center">
-                <span className="font-serif text-[22px] font-semibold text-[#3B241A] tabular-nums leading-none">
-                  {String(u.value).padStart(2, '0')}
-                </span>
-                <span className="font-sans text-[9px] uppercase tracking-[0.16em] text-[#8B5A60] mt-1">
-                  {u.label}
-                </span>
-              </div>
-            ))}
-          </div>
+          <p className="font-sans text-[10.5px] uppercase tracking-[0.2em] text-[#9E6B72] mt-1">
+            {timeLeft.days} Days To Go &bull; Scroll For Countdown ↓
+          </p>
         </motion.div>
       )}
     </div>
