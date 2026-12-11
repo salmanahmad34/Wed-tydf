@@ -774,6 +774,24 @@ export const THIRTEENTH_DEMO_INVITATION: Invitation = {
       'Solicit your gracious presence & heartfelt blessings on the auspicious occasion of the wedding of our beloved children.',
     blessing_note:
       'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.',
+    gallery_images: [
+      '/assets/blush-hills/couple-1.webp',
+      '/assets/blush-hills/couple-2.webp',
+      '/assets/blush-hills/couple-3.webp',
+    ],
+    show_contacts: true,
+    contact_numbers: [
+      {
+        name: 'Mr. Abdul Rahman',
+        relation: "Bride's Father",
+        phone: '+91 91111 11111',
+      },
+      {
+        name: 'Mr. Mohammad Irfan',
+        relation: "Groom's Father",
+        phone: '+91 91111 11111',
+      },
+    ],
     timeline: [
       {
         id: 'bh-1',

@@ -20,6 +20,7 @@ import {
   THIRTEENTH_DEMO_INVITATION,
 } from '@/lib/data-service';
 import { trackMetaViewContent } from '@/lib/meta-pixel';
+import { getCardBasePriceInr } from '@/lib/coupon-helper';
 import { Invitation } from '@/types/database';
 import { WeddingNavbar, WeddingFooter } from '@/components/layout/WeddingSiteChrome';
 import { SITE_CONFIG } from '@/config/site';
@@ -227,14 +228,14 @@ const SIGNATURE_CARD_DESIGNS = [
   {
     id: 'blush-hills',
     category: '3D Haveli Courtyard',
-    badge: '✨ Pastel Watercolor',
+    badge: '✨ Signature • ₹150',
     name: 'Blush Mountain Dawn',
     couple: 'Sania weds Md Junaid',
     slug: 'sania-md-junaid-hills',
     query: '',
-    price: '₹99',
+    price: '₹150',
     heroImg: '/assets/thumbs/blush-hills.webp?v=2',
-    shortDesc: 'Pastel peach mountain sunrise, rectangular venue showcase, rose-gold oval scratch date, watercolor event scenes, blessings & RSVP.',
+    shortDesc: 'Golden palace cinema intro, interactive oval scratch-to-unlock date, 3D gift box, couple gallery, blessings & RSVP.',
   },
 ];
 
@@ -653,7 +654,7 @@ export default function LandingPage() {
                       href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + design.id)}`}
                       className="w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-md bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors shadow-2xs"
                     >
-                      <span>Create @ ₹99</span>
+                      <span>Create @ {design.price}</span>
                       <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                     </Link>
                   </div>
@@ -1206,7 +1207,7 @@ export default function LandingPage() {
                 href={`/login?mode=signup&next=${encodeURIComponent('/dashboard?new=true&theme=' + sampleThemeId)}`}
                 className="button-shine px-4 py-1.5 rounded-full bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md transition-colors"
               >
-                <span>Use This Card &bull; ₹99</span>
+                <span>Use This Card &bull; ₹{getCardBasePriceInr(sampleThemeId)}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

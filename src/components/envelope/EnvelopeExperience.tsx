@@ -1371,9 +1371,20 @@ export default function EnvelopeExperience({
                         {n1} &amp; {n2}
                       </p>
                     </BlushReveal>
-                    <ScrollHint />
+                    {isDateRevealed ? (
+                      <ScrollHint label="Scroll to Continue" />
+                    ) : (
+                      <div className="absolute bottom-3.5 inset-x-0 flex justify-center pointer-events-none z-20">
+                        <span className="px-3.5 py-1 rounded-full bg-[#FFFDF9]/85 border border-[#DFC0BC] font-sans text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#8B5A60] shadow-2xs">
+                          Scratch above to unlock invitation
+                        </span>
+                      </div>
+                    )}
                   </section>
 
+                  {/* SCREENS 4–9 UNLOCK ONLY AFTER SCRATCHING THE DATE OVAL */}
+                  {isDateRevealed && (
+                    <>
                   {/* SCREEN 4: DEDICATED COUNTDOWN SCREEN */}
                   <section
                     id="card-section-countdown"
@@ -1569,13 +1580,13 @@ export default function EnvelopeExperience({
                     </section>
                   )}
 
-                  {/* SCREEN 7: BLESSINGS & DUAS — framed floral sanctuary card (balanced top-to-bottom, zero empty void) */}
+                  {/* SCREEN 7: BLESSINGS & DUAS — clean open layout directly on floral marble backdrop (no blurry box) */}
                   <section
                     id="card-section-blessings"
                     className={`${pageCls} py-10 px-6`}
                     style={{ backgroundImage: `url('${bgFloral}')` }}
                   >
-                    <div className="max-w-[320px] w-full mx-auto rounded-3xl bg-[#FFFDF9]/82 backdrop-blur-sm border border-[#E5C5C8]/85 shadow-[0_14px_36px_rgba(92,58,64,0.1)] px-5 py-7">
+                    <div className="max-w-[320px] w-full mx-auto px-2 py-4">
                       <BlushDivider className="mb-3" />
                       <BlushReveal delay={0.06}>
                         <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8B5A60] block mb-1">
@@ -1725,6 +1736,8 @@ export default function EnvelopeExperience({
                       </div>
                     </BlushReveal>
                   </section>
+                    </>
+                  )}
                 </div>
                 );
               })()}

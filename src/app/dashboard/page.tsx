@@ -4,8 +4,9 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Invitation, GuestWithRsvp, HostUser, ThemeId, TimelineItem, FaqItem, RsvpCustomField, ContactPerson } from '@/types/database';
-import { DataService, INITIAL_DEMO_INVITATION, getCanonicalOrigin } from '@/lib/data-service';
+import { DataService, INITIAL_DEMO_INVITATION, THIRTEENTH_DEMO_INVITATION, getCanonicalOrigin } from '@/lib/data-service';
 import { THEMES, ORDERED_THEME_IDS } from '@/lib/themes';
+import { getCardBasePriceInr } from '@/lib/coupon-helper';
 import { luxuryAudio } from '@/lib/audio';
 import EnvelopeExperience from '@/components/envelope/EnvelopeExperience';
 import { EternalLogoBadge } from '@/components/layout/EternalLoader';
@@ -759,24 +760,32 @@ export default function DashboardPage() {
     });
   };
 
-  const previewDraftCard: Invitation = {
-    ...draftCard,
-    title: draftCard.title?.trim() || 'Wedding Celebration',
-    event_date: draftCard.event_date || '2027-11-20T18:00:00Z',
-    venue_details: {
-      ...draftCard.venue_details,
-      venue_name: draftCard.venue_details.venue_name?.trim() || 'Your Wedding Venue',
-      address: draftCard.venue_details.address?.trim() || 'Venue Address',
-    },
-    design_config: {
-      ...draftCard.design_config,
-      couple_names: {
-        partner1: draftCard.design_config.couple_names.partner1?.trim() || 'BRIDE',
-        partner2: draftCard.design_config.couple_names.partner2?.trim() || 'GROOM',
-      },
-      wax_seal_initial: draftCard.design_config.wax_seal_initial?.trim() || 'E&V',
-    },
-  };
+  const isBlushHillsBlankThemePreview =
+    builderStep === 'theme' &&
+    draftCard.theme_id === 'blush-hills' &&
+    !draftCard.design_config.couple_names.partner1?.trim() &&
+    !draftCard.design_config.couple_names.partner2?.trim();
+
+  const previewDraftCard: Invitation = isBlushHillsBlankThemePreview
+    ? THIRTEENTH_DEMO_INVITATION
+    : {
+        ...draftCard,
+        title: draftCard.title?.trim() || 'Wedding Celebration',
+        event_date: draftCard.event_date || '2027-11-20T18:00:00Z',
+        venue_details: {
+          ...draftCard.venue_details,
+          venue_name: draftCard.venue_details.venue_name?.trim() || 'Your Wedding Venue',
+          address: draftCard.venue_details.address?.trim() || 'Venue Address',
+        },
+        design_config: {
+          ...draftCard.design_config,
+          couple_names: {
+            partner1: draftCard.design_config.couple_names.partner1?.trim() || 'BRIDE',
+            partner2: draftCard.design_config.couple_names.partner2?.trim() || 'GROOM',
+          },
+          wax_seal_initial: draftCard.design_config.wax_seal_initial?.trim() || 'E&V',
+        },
+      };
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#291418] font-sans flex flex-col justify-between">
@@ -1212,7 +1221,7 @@ export default function DashboardPage() {
                             className="px-3.5 py-2 rounded-md bg-[#291418] hover:bg-[#3e1f25] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                           >
                             <CreditCard className="w-3.5 h-3.5 text-[#E6CFA0]" />
-                            <span>Reactivate (₹99)</span>
+                            <span>Reactivate (₹{getCardBasePriceInr(card.theme_id)})</span>
                           </button>
                         )}
 
@@ -1226,7 +1235,7 @@ export default function DashboardPage() {
                             className="px-4 py-2 rounded-md bg-[#291418] hover:bg-[#3e1f25] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                           >
                             <CreditCard className="w-3.5 h-3.5 text-[#E6CFA0]" />
-                            <span>Pay ₹99 &amp; Publish</span>
+                            <span>Pay ₹{getCardBasePriceInr(card.theme_id)} &amp; Publish</span>
                           </button>
                         )}
 
@@ -1685,7 +1694,7 @@ export default function DashboardPage() {
                   className="px-4 py-2 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   {!editingCardId && <CreditCard className="w-3.5 h-3.5" />}
-                  <span>{editingCardId ? 'Save Changes' : 'Pay ₹99 & Publish'}</span>
+                  <span>{editingCardId ? 'Save Changes' : `Pay ₹${getCardBasePriceInr(draftCard.theme_id)} & Publish`}</span>
                 </button>
               )}
             </div>
@@ -1748,6 +1757,15 @@ export default function DashboardPage() {
                                 {t.badge}
                               </div>
                             )}
+                            <div
+                              className={`absolute bottom-7 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold shadow-xs ${
+                                getCardBasePriceInr(tKey) > 99
+                                  ? 'bg-[#C9A84C] text-white'
+                                  : 'bg-black/65 text-[#FFF4CF]'
+                              }`}
+                            >
+                              ₹{getCardBasePriceInr(tKey)}
+                            </div>
                             {active && (
                               <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#C9A84C] text-white flex items-center justify-center shadow-xs">
                                 <Check className="w-3 h-3 stroke-[3]" />
@@ -3550,13 +3568,15 @@ export default function DashboardPage() {
                   >
                     {!editingCardId && <CreditCard className="w-4 h-4" />}
                     <span>
-                      {editingCardId ? 'Save Updated Card' : 'Pay ₹99 & Publish Wedding Card'}
+                      {editingCardId
+                        ? 'Save Updated Card'
+                        : `Pay ₹${getCardBasePriceInr(draftCard.theme_id)} & Publish Wedding Card`}
                     </span>
                   </button>
                 </div>
                 {!editingCardId && (
                   <p className="text-[11px] text-center text-[#8B7355]">
-                    Your progress auto-saves — if you go back, you&apos;ll continue from where you left. Complete ₹99 payment (or apply a coupon) to publish your 30-day card.
+                    Your progress auto-saves — if you go back, you&apos;ll continue from where you left. Complete ₹{getCardBasePriceInr(draftCard.theme_id)} payment (or apply a coupon) to publish your 30-day card.
                   </p>
                 )}
               </div>
