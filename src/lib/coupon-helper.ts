@@ -3,9 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export const BASE_CARD_PRICE_INR = 99;
 export const BASE_CARD_PRICE_PAISE = 9900;
 
-export const THEME_PRICES_INR: Record<string, number> = {
-  'blush-hills': 150,
-};
+export const THEME_PRICES_INR: Record<string, number> = {};
 
 export function getCardBasePriceInr(themeId?: string | null): number {
   if (themeId && THEME_PRICES_INR[themeId]) {
