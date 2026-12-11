@@ -414,6 +414,8 @@ export default function EnvelopeExperience({
   const isPalaceSunset = invitation.theme_id === 'palace-sunset';
   const isIvoryArch = invitation.theme_id === 'ivory-arch';
   const isBlushHills = invitation.theme_id === 'blush-hills';
+  const isFullPageSnapTheme =
+    isBlushHills || isIvoryArch || isMarblePalace || isPalaceSunset;
   const skipScratchCountdown = isMarblePalace || isPalaceSunset || isIvoryArch;
   const isDarkPalace = isPearlVeil || isKashmirLotus || isNawabiZardozi;
   const isDarkRoyalTheme =
@@ -565,7 +567,13 @@ export default function EnvelopeExperience({
 
   const previewOverscrollClass = allowPageScroll ? 'overscroll-y-auto' : 'overscroll-none';
   const previewClosedTouchClass = allowPageScroll && stage !== 'opened' ? 'touch-pan-y' : '';
-  const previewSectionMinH = isPreview
+  const previewSectionMinH = isFullPageSnapTheme
+    ? isPreview
+      ? allowPageScroll
+        ? 'min-h-[500px] sm:min-h-[640px]'
+        : 'h-[calc(100dvh-56px)] lg:h-[640px] shrink-0 overflow-y-auto'
+      : 'h-[100dvh] shrink-0 overflow-y-auto'
+    : isPreview
     ? allowPageScroll
       ? 'min-h-[500px] sm:min-h-[640px]'
       : 'min-h-[640px]'
@@ -700,7 +708,7 @@ export default function EnvelopeExperience({
           isPreview
             ? stage === 'opened'
               ? `h-full overflow-y-auto overflow-x-hidden ${previewOverscrollClass} ${
-                  isBlushHills && !allowPageScroll ? 'snap-y snap-mandatory' : ''
+                  isFullPageSnapTheme && !allowPageScroll ? 'snap-y snap-mandatory' : ''
                 } scroll-smooth`
               : `h-full overflow-hidden ${previewOverscrollClass} ${previewClosedTouchClass}`
             : stage === 'opened'
@@ -719,7 +727,7 @@ export default function EnvelopeExperience({
           overscrollBehaviorY: isPreview && allowPageScroll ? 'auto' : 'none',
           touchAction: isPreview && allowPageScroll && stage !== 'opened' ? 'pan-y' : undefined,
           scrollSnapType:
-            stage === 'opened' && (!isPreview || (isBlushHills && !allowPageScroll))
+            stage === 'opened' && (!isPreview || (isFullPageSnapTheme && !allowPageScroll))
               ? 'y mandatory'
               : undefined,
           scrollBehavior: 'smooth',
@@ -845,7 +853,7 @@ export default function EnvelopeExperience({
                 isPreview
                   ? allowPageScroll
                     ? 'h-[500px] sm:h-[640px]'
-                    : isBlushHills
+                    : isFullPageSnapTheme
                     ? 'h-[calc(100dvh-56px)] lg:h-[640px]'
                     : 'min-h-[640px] aspect-[9/16]'
                   : 'h-[100dvh]'
@@ -1801,9 +1809,13 @@ export default function EnvelopeExperience({
                   </div>
                 )}
 
-                {/* Soft Gradient Transition Seam */}
+                {/* Soft Gradient Transition Seam (overlay on full-page snap themes so zero 24px peek) */}
                 <div
-                  className="w-full h-6 mt-0 relative z-10 pointer-events-none"
+                  className={
+                    isFullPageSnapTheme
+                      ? 'absolute top-0 inset-x-0 h-6 z-20 pointer-events-none'
+                      : 'w-full h-6 mt-0 relative z-10 pointer-events-none'
+                  }
                   style={{
                     background: isDarkPalace
                       ? `linear-gradient(180deg, ${isKashmirLotus ? 'rgba(15,9,20,0)' : 'rgba(26,17,11,0)'} 0%, ${isKashmirLotus ? '#0F0914' : '#1A110B'} 50%, ${isKashmirLotus ? 'rgba(15,9,20,0)' : 'rgba(26,17,11,0)'} 100%)`
@@ -3211,7 +3223,7 @@ export default function EnvelopeExperience({
                 {showContacts && (
                   <section
                     id="card-section-contacts"
-                    className={`relative z-10 snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
+                    className={`relative z-10 ${previewSectionMinH} snap-start snap-always flex flex-col justify-center py-8 px-4 text-center`}
                   >
                     <ScrollOrnamentDivider
                       className={`flex items-center justify-center gap-3 mb-4 ${
