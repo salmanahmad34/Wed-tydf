@@ -132,7 +132,7 @@ export function ScrollHint({ label = 'Scroll' }: { label?: string }) {
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: false }}
-      transition={{ delay: 1.4, duration: 0.8 }}
+      transition={{ delay: 0.85, duration: 0.6 }}
       className="absolute bottom-3 inset-x-0 flex flex-col items-center pointer-events-none z-20"
     >
       <span className="font-sans text-[8.5px] font-semibold uppercase tracking-[0.28em] text-[#8B5A60]/80">
@@ -183,7 +183,7 @@ export function FallingPetals({ isPreview = false }: { isPreview?: boolean }) {
       aria-hidden="true"
       className={
         isPreview
-          ? 'pointer-events-none sticky top-0 left-0 w-full h-[calc(100dvh-56px)] -mb-[calc(100dvh-56px)] lg:h-[640px] lg:-mb-[640px] z-30 overflow-hidden'
+          ? 'pointer-events-none absolute inset-0 w-full h-full z-30 overflow-hidden'
           : 'pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full md:max-w-[390px] h-[100dvh] z-30 overflow-hidden'
       }
     >

@@ -686,6 +686,11 @@ export default function EnvelopeExperience({
         style={{ pointerEvents: 'none' }}
       />
 
+      {/* Slowly Falling Rose Petals pinned over the FULL viewport on every screen of Blush Mountain Dawn */}
+      {stage === 'opened' && isBlushHills && (
+        <FallingPetals isPreview={isPreview} />
+      )}
+
       {/* =========================================================================
           CENTERED MOBILE INVITATION FRAME (100% Width inside Phone Preview)
       ========================================================================= */}
@@ -830,10 +835,6 @@ export default function EnvelopeExperience({
             {/* Ambient Shimmering Golden Bokeh Particles */}
             {stage === 'opened' && !isBlushHills && (
               <FloatingParticles count={isPreview ? 10 : 18} color="#E6B85C" />
-            )}
-            {/* Slowly Falling Rose Petals starting right from Hero on Blush Mountain Dawn */}
-            {stage === 'opened' && isBlushHills && (
-              <FallingPetals isPreview={isPreview} />
             )}
 
             {/* -----------------------------------------------------------------
@@ -1044,6 +1045,40 @@ export default function EnvelopeExperience({
                         : 'pt-[48vh]'
                     }`}
                   >
+                  {isBlushHills ? (
+                    <>
+                      <h1 className="font-serif text-[38px] sm:text-[42px] tracking-[0.1em] uppercase font-normal leading-tight text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]">
+                        <BlushWords text={coupleNames.partner1 || 'SANIA'} delay={0.08} stagger={0.08} />
+                      </h1>
+
+                      <BlushReveal delay={0.28}>
+                        <span className="font-great-vibes text-[24px] my-0.5 block text-[#8C5B32] drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]">
+                          weds
+                        </span>
+                      </BlushReveal>
+
+                      <h1 className="font-serif text-[38px] sm:text-[42px] tracking-[0.1em] uppercase font-normal leading-tight text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]">
+                        <BlushWords text={coupleNames.partner2 || 'MD JUNAID'} delay={0.36} stagger={0.08} />
+                      </h1>
+
+                      {cfg.subtitle && (
+                        <p className="font-serif text-[10.5px] tracking-[0.16em] uppercase mt-2.5 max-w-[290px] leading-relaxed text-[#4A2E20] font-semibold drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]">
+                          <BlushWords text={cfg.subtitle} delay={0.56} stagger={0.04} />
+                        </p>
+                      )}
+
+                      <BlushDivider className="mt-3.5 mb-2" />
+
+                      {(isDateRevealed || skipScratchCountdown) && (
+                        <BlushReveal delay={0.18} className="mt-1">
+                          <div className="font-serif text-[13px] font-semibold tracking-[0.22em] uppercase text-[#2E1A14] drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]">
+                            {dotDate}
+                          </div>
+                        </BlushReveal>
+                      )}
+                    </>
+                  ) : (
+                    <>
                   <ScrollInkHeading
                     as="h1"
                     immediate
@@ -1051,7 +1086,7 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner1 || 'ZOYA'}
                     className={`font-serif ${
-                      isMarblePalace || isBlushHills
+                      isMarblePalace
                         ? 'text-[38px] sm:text-[42px]'
                         : isIvoryArch
                         ? 'text-[35px] sm:text-[38px]'
@@ -1059,7 +1094,7 @@ export default function EnvelopeExperience({
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch || isBlushHills
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
                         ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
@@ -1074,15 +1109,13 @@ export default function EnvelopeExperience({
                     className={`font-great-vibes ${
                       isMarblePalace
                         ? 'text-[31px] -my-0.5'
-                        : isBlushHills
-                        ? 'text-[22px] my-0.5'
                         : isIvoryArch
                         ? 'text-[27px] -my-0.5'
                         : 'text-[25px] -my-1'
                     } block ${
                       isDarkRoyalTheme
                         ? 'text-[#F0CF7E] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_10px_rgba(0,0,0,0.92)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch || isBlushHills
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
                         ? 'text-[#8C5B32] drop-shadow-[0_1px_10px_rgba(255,250,238,0.98)]'
                         : 'text-[#7a5c3e]'
                     }`}
@@ -1095,7 +1128,7 @@ export default function EnvelopeExperience({
                     duration={0.85}
                     text={coupleNames.partner2 || 'AYAAN'}
                     className={`font-serif ${
-                      isMarblePalace || isBlushHills
+                      isMarblePalace
                         ? 'text-[38px] sm:text-[42px]'
                         : isIvoryArch
                         ? 'text-[35px] sm:text-[38px]'
@@ -1103,7 +1136,7 @@ export default function EnvelopeExperience({
                     } tracking-[0.1em] uppercase font-normal leading-tight ${
                       isDarkRoyalTheme
                         ? 'text-[#FFF4CF] drop-shadow-[0_2px_4px_rgba(0,0,0,0.98)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.95)]'
-                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch || isBlushHills
+                        : invitation.theme_id === 'blush-floral' || invitation.theme_id === 'palace-sunset' || isMarblePalace || isIvoryArch
                         ? 'text-[#2E1A14] drop-shadow-[0_1px_12px_rgba(255,250,238,0.98)]'
                         : 'text-[#2f2a24]'
                     }`}
@@ -1173,6 +1206,8 @@ export default function EnvelopeExperience({
                       />
                     </motion.div>
                   )}
+                    </>
+                  )}
                   </div>
                 )}
 
@@ -1231,7 +1266,6 @@ export default function EnvelopeExperience({
                 const bgFloral = customBg || '/assets/blush-hills/bg-scratch-floral.webp';
                 const bgChampagne = customBg || '/assets/blush-hills/bg-champagne-sage.webp';
                 const bgLavender = customBg || '/assets/blush-hills/bg-lavender-dusk.webp';
-                const bgHills = customBg || '/assets/blush-hills/hero-blush-hills.webp';
                 const defaultScenes = [
                   '/assets/blush-hills/scene-welcome.webp',
                   '/assets/blush-hills/scene-nikah.webp',
@@ -1330,11 +1364,12 @@ export default function EnvelopeExperience({
                       />
                     </BlushReveal>
 
-                    <BlushReveal delay={0.8}>
+                    <BlushReveal delay={0.65}>
                       <p className="mt-5 font-great-vibes text-[28px] text-[#3B241A]">
                         {n1} &amp; {n2}
                       </p>
                     </BlushReveal>
+                    <ScrollHint />
                   </section>
 
                   {/* SCREEN 4: DEDICATED COUNTDOWN SCREEN */}
@@ -1355,9 +1390,9 @@ export default function EnvelopeExperience({
                       <BlushWords text="Counting every moment until we celebrate together" delay={0.4} stagger={0.06} />
                     </p>
 
-                    <BlushDivider className="my-4" />
-                    <BlushReveal delay={0.9}>
-                      <p className="font-serif font-semibold text-[16px] tracking-wide text-[#3B241A] mb-6">
+                    <BlushDivider className="my-3.5" />
+                    <BlushReveal delay={0.35}>
+                      <p className="font-serif font-semibold text-[16px] tracking-wide text-[#3B241A] mb-5">
                         {readableEventDate}
                       </p>
                     </BlushReveal>
@@ -1369,7 +1404,7 @@ export default function EnvelopeExperience({
                         { label: 'Minutes', value: timeLeft.minutes },
                         { label: 'Seconds', value: timeLeft.seconds },
                       ].map((unit, uIdx) => (
-                        <BlushReveal key={unit.label} direction="scale" delay={1.0 + uIdx * 0.12}>
+                        <BlushReveal key={unit.label} direction="scale" delay={0.42 + uIdx * 0.09}>
                           <div className="py-4 px-3 rounded-2xl bg-[#FFFDF9]/88 border border-[#E5C5C8] shadow-[0_8px_22px_rgba(92,58,64,0.1)] flex flex-col items-center justify-center">
                             <span className="font-serif text-[34px] font-semibold leading-none text-[#3B241A] tabular-nums">
                               {String(unit.value).padStart(2, '0')}
@@ -1400,7 +1435,7 @@ export default function EnvelopeExperience({
                         <BlushWords text="Invitation Message" delay={0.15} stagger={0.12} />
                       </h2>
 
-                      <BlushReveal direction="scale" delay={0.6}>
+                      <BlushReveal direction="scale" delay={0.42}>
                         <InviteMessageBox
                           message={wishesText}
                           waxSealInitial={waxSealSymbol}
@@ -1410,6 +1445,7 @@ export default function EnvelopeExperience({
                           groomFamily={cfg.groom_family}
                         />
                       </BlushReveal>
+                      <ScrollHint />
                     </section>
                   )}
 
@@ -1476,6 +1512,7 @@ export default function EnvelopeExperience({
                           })}
                         </div>
                       </div>
+                      <ScrollHint />
                     </section>
                   )}
 
@@ -1530,99 +1567,102 @@ export default function EnvelopeExperience({
                     </section>
                   )}
 
-                  {/* SCREEN 7: BLESSINGS & DUAS — rich peach-sky page with seal monogram, names & date (hills fill the bottom) */}
+                  {/* SCREEN 7: BLESSINGS & DUAS — framed floral sanctuary card (balanced top-to-bottom, zero empty void) */}
                   <section
                     id="card-section-blessings"
-                    className={`${pageCls} pt-10 pb-28 px-7`}
-                    style={{ backgroundImage: `url('${bgHills}')` }}
+                    className={`${pageCls} py-10 px-6`}
+                    style={{ backgroundImage: `url('${bgFloral}')` }}
                   >
-                    <BlushDivider className="mb-3" />
-                    <BlushReveal delay={0.1}>
-                      <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8B5A60] block mb-1">
-                        With Love &amp; Gratitude
-                      </span>
-                    </BlushReveal>
-                    <h2 className="font-great-vibes text-[46px] leading-tight text-[#3B241A] mb-3">
-                      <BlushWords text="Blessings & Duas" delay={0.2} stagger={0.14} />
-                    </h2>
+                    <div className="max-w-[320px] w-full mx-auto rounded-3xl bg-[#FFFDF9]/82 backdrop-blur-sm border border-[#E5C5C8]/85 shadow-[0_14px_36px_rgba(92,58,64,0.1)] px-5 py-7">
+                      <BlushDivider className="mb-3" />
+                      <BlushReveal delay={0.06}>
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8B5A60] block mb-1">
+                          With Love &amp; Gratitude
+                        </span>
+                      </BlushReveal>
+                      <h2 className="font-great-vibes text-[44px] leading-tight text-[#3B241A] mb-3">
+                        <BlushWords text="Blessings & Duas" delay={0.14} stagger={0.1} />
+                      </h2>
 
-                    <BlushReveal direction="scale" delay={0.5} className="mx-auto mb-4">
-                      <div className="relative w-[74px] h-[74px] mx-auto">
-                        <motion.span
-                          aria-hidden="true"
-                          animate={{ scale: [1, 1.28, 1], opacity: [0.55, 0, 0.55] }}
-                          transition={{ duration: 3, repeat: Infinity, ease: 'easeOut' }}
-                          className="absolute inset-0 rounded-full border-2 border-[#D8A2A6]"
-                        />
-                        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#EBC3C8] via-[#C98F96] to-[#A66B73] border-2 border-[#FFF8F6] shadow-[0_8px_20px_rgba(166,107,115,0.4)] flex items-center justify-center">
-                          <span className="font-serif text-[17px] font-bold tracking-wider text-white">
-                            {waxSealSymbol}
-                          </span>
+                      <BlushReveal direction="scale" delay={0.26} className="mx-auto mb-4">
+                        <div className="relative w-[68px] h-[68px] mx-auto">
+                          <motion.span
+                            aria-hidden="true"
+                            animate={{ scale: [1, 1.28, 1], opacity: [0.55, 0, 0.55] }}
+                            transition={{ duration: 3, repeat: Infinity, ease: 'easeOut' }}
+                            className="absolute inset-0 rounded-full border-2 border-[#D8A2A6]"
+                          />
+                          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#EBC3C8] via-[#C98F96] to-[#A66B73] border-2 border-[#FFF8F6] shadow-[0_8px_20px_rgba(166,107,115,0.38)] flex items-center justify-center">
+                            <span className="font-serif text-[16px] font-bold tracking-wider text-white">
+                              {waxSealSymbol}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </BlushReveal>
+                      </BlushReveal>
 
-                    <p className="font-serif italic text-[15.5px] leading-relaxed text-[#4E352D] max-w-[300px] mx-auto">
-                      <BlushWords
-                        text={`“${
-                          cfg.blessing_note?.trim() ||
-                          cfg.gift_note?.trim() ||
-                          'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.'
-                        }”`}
-                        delay={0.7}
-                        stagger={0.05}
-                      />
-                    </p>
-
-                    <BlushReveal delay={1.5} className="mt-4">
-                      <p className="font-great-vibes text-[34px] leading-none text-[#3B241A]">
-                        {n1} &amp; {n2}
+                      <p className="font-serif italic text-[15px] leading-relaxed text-[#4E352D]">
+                        <BlushWords
+                          text={`“${
+                            cfg.blessing_note?.trim() ||
+                            cfg.gift_note?.trim() ||
+                            'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.'
+                          }”`}
+                          delay={0.34}
+                          stagger={0.03}
+                        />
                       </p>
-                      <p className="font-serif text-[12px] tracking-[0.28em] text-[#8B5A60] mt-1.5">
-                        {dotDate}
-                      </p>
-                    </BlushReveal>
 
-                    {showContacts && (
-                      <BlushReveal delay={1.7} className="mt-5 max-w-[300px] w-full mx-auto space-y-2">
-                        {contactItems.map((contact, idx) => {
-                          const cleanTel = (contact.phone || '').replace(/[^+\d]/g, '');
-                          return (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl bg-[#FFFDF9]/88 border border-[#E5CECA] text-left"
-                            >
-                              <div className="min-w-0 flex-1">
-                                {contact.name && (
-                                  <p className="font-serif font-semibold text-[13.5px] text-[#3B241A] truncate">
-                                    {contact.name}
-                                  </p>
-                                )}
-                                {contact.relation && (
-                                  <p className="font-sans text-[9.5px] uppercase tracking-[0.12em] text-[#8B5A60] truncate">
-                                    {contact.relation}
-                                  </p>
-                                )}
-                                {contact.phone && (
-                                  <p className="font-sans text-[11.5px] text-[#5C453E] tabular-nums">
-                                    {contact.phone}
-                                  </p>
+                      <BlushReveal delay={0.55} className="mt-4 pt-3 border-t border-[#EED9D5]">
+                        <p className="font-great-vibes text-[32px] leading-none text-[#3B241A]">
+                          {n1} &amp; {n2}
+                        </p>
+                        <p className="font-serif text-[11.5px] tracking-[0.26em] text-[#8B5A60] mt-1">
+                          {dotDate}
+                        </p>
+                      </BlushReveal>
+
+                      {showContacts && (
+                        <BlushReveal delay={0.65} className="mt-4 w-full space-y-2">
+                          {contactItems.map((contact, idx) => {
+                            const cleanTel = (contact.phone || '').replace(/[^+\d]/g, '');
+                            return (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-[#FFFDF9] border border-[#E5CECA] text-left"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  {contact.name && (
+                                    <p className="font-serif font-semibold text-[13px] text-[#3B241A] truncate">
+                                      {contact.name}
+                                    </p>
+                                  )}
+                                  {contact.relation && (
+                                    <p className="font-sans text-[9.5px] uppercase tracking-[0.12em] text-[#8B5A60] truncate">
+                                      {contact.relation}
+                                    </p>
+                                  )}
+                                  {contact.phone && (
+                                    <p className="font-sans text-[11px] text-[#5C453E] tabular-nums">
+                                      {contact.phone}
+                                    </p>
+                                  )}
+                                </div>
+                                {cleanTel && (
+                                  <a
+                                    href={`tel:${cleanTel}`}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#B5727A] text-white text-[10px] font-semibold uppercase tracking-[0.12em] shrink-0"
+                                  >
+                                    <Phone className="w-3 h-3" />
+                                    <span>Call</span>
+                                  </a>
                                 )}
                               </div>
-                              {cleanTel && (
-                                <a
-                                  href={`tel:${cleanTel}`}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#B5727A] text-white text-[10px] font-semibold uppercase tracking-[0.12em] shrink-0"
-                                >
-                                  <Phone className="w-3 h-3" />
-                                  <span>Call</span>
-                                </a>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </BlushReveal>
-                    )}
+                            );
+                          })}
+                        </BlushReveal>
+                      )}
+                    </div>
+                    <ScrollHint />
                   </section>
 
                   {/* SCREEN 8: DEDICATED RSVP PAGE (Blush-Themed, Full 9:16 Screen) */}
@@ -1630,7 +1670,7 @@ export default function EnvelopeExperience({
                     <section
                       id="rsvp"
                       className={`${pageCls} py-6 px-4 overflow-y-auto`}
-                      style={{ backgroundImage: `url('${bgFloral}')` }}
+                      style={{ backgroundImage: `url('${bgPlain}')` }}
                     >
                       <BlushReveal delay={0.08}>
                         <RsvpSection
@@ -1654,18 +1694,18 @@ export default function EnvelopeExperience({
                   >
                     <BlushDivider className="mb-4" />
                     <h2 className="font-great-vibes text-[58px] leading-none text-[#3B241A]">
-                      <BlushWords text="Thank You" delay={0.12} stagger={0.2} />
+                      <BlushWords text="Thank You" delay={0.1} stagger={0.14} />
                     </h2>
 
                     <p className="mt-4 font-serif italic text-[16px] leading-relaxed text-[#5C3A2E] max-w-[290px] mx-auto">
                       <BlushWords
                         text="We look forward to celebrating this joyous occasion with you and your family."
-                        delay={0.6}
-                        stagger={0.06}
+                        delay={0.32}
+                        stagger={0.035}
                       />
                     </p>
 
-                    <BlushReveal delay={1.5}>
+                    <BlushReveal delay={0.6}>
                       <p className="mt-5 font-great-vibes text-[36px] text-[#3B241A]">
                         {n1} &amp; {n2}
                       </p>
