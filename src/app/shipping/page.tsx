@@ -27,7 +27,7 @@ export default function ShippingPolicyPage() {
             Shipping &amp; Delivery Policy
           </h1>
           <p className="text-xs text-[#7A6A5E]">
-            Last Updated: November 2026 &bull; Eternal Vowz (E&amp;V) Digital Platform
+            Last Updated: December 2026 &bull; Eternal Vowz (E&amp;V) Digital Platform
           </p>
 
           <div className="space-y-6 text-sm text-[#4A3D34] leading-relaxed">
@@ -77,7 +77,7 @@ export default function ShippingPolicyPage() {
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
                 <li>
-                  <strong>Instant Web Access:</strong> Your unique wedding invitation URL (e.g., <code>eternal-vowz-in.vercel.app/invite/[your-slug]</code>) is activated and accessible immediately.
+                  <strong>Instant Web Access:</strong> Your unique wedding invitation URL (e.g., <code>{SITE_CONFIG.url.replace(/^https?:\/\//, '')}/invite/[your-slug]</code>) is activated and accessible immediately.
                 </li>
                 <li>
                   <strong>Host Dashboard Delivery:</strong> You are automatically provided access to your card management dashboard, where you can view live RSVP responses, copy personalized guest links, and perform unlimited real-time edits.

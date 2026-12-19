@@ -856,10 +856,10 @@ export default function LandingPage() {
                 Priority WhatsApp Support
               </h3>
               <p className="sm:hidden text-xs text-[#8B7355] leading-relaxed">
-                Email <strong className="text-[#291418] font-medium">mrsalman7307@gmail.com</strong> or unlock direct WhatsApp support in Dashboard.
+                Email <strong className="text-[#291418] font-medium">hello@eternalvowz.dpdns.org</strong> or unlock direct WhatsApp support in Dashboard.
               </p>
               <p className="hidden sm:block text-sm text-[#8B7355] leading-relaxed">
-                Email us anytime at <strong className="text-[#291418] font-medium">mrsalman7307@gmail.com</strong>. As soon as you create or purchase your ₹99 card, direct <strong className="text-[#291418] font-medium">Priority WhatsApp Support</strong> unlocks inside your Host Dashboard.
+                Email us anytime at <strong className="text-[#291418] font-medium">hello@eternalvowz.dpdns.org</strong>. As soon as you create or purchase your ₹99 card, direct <strong className="text-[#291418] font-medium">Priority WhatsApp Support</strong> unlocks inside your Host Dashboard.
               </p>
             </div>
           </div>
@@ -1172,11 +1172,11 @@ export default function LandingPage() {
                 <ArrowRight className="w-4 h-4 text-[#C9A84C]" />
               </Link>
               <a
-                href="mailto:mrsalman7307@gmail.com"
+                href="mailto:hello@eternalvowz.dpdns.org"
                 className="px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-md text-white hover:bg-white/15 text-xs sm:text-sm font-medium inline-flex items-center gap-2 transition-colors"
               >
                 <Mail className="w-4 h-4" />
-                <span>mrsalman7307@gmail.com</span>
+                <span>hello@eternalvowz.dpdns.org</span>
               </a>
             </div>
           </div>

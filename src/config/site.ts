@@ -3,7 +3,7 @@
  * When domain or contact details change, update here to propagate everywhere.
  */
 
-const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://eternal-vowz.onrender.com';
+const rawUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://eternalvowz.dpdns.org';
 export const SITE_URL = rawUrl.replace(/\/+$/, '');
 
 export const SITE_CONFIG = {
@@ -13,15 +13,19 @@ export const SITE_CONFIG = {
   tagline: '3D Digital Wedding Invitations & Live RSVP Platform',
   description:
     'Create royal 3D Lifafa and 3D Shahi Palace Gate digital wedding cards at flat ₹99 per card with live RSVP tracking and personalized WhatsApp links.',
-  contactEmail: 'mrsalman7307@gmail.com',
+  contactEmail: 'hello@eternalvowz.dpdns.org',
   founder: {
     name: 'Salman Ahmad',
     role: 'Founder & Software Developer',
     education: 'B.Tech Student',
     location: 'Azamgarh, Uttar Pradesh, India',
-    email: 'mrsalman7307@gmail.com',
+    email: 'hello@eternalvowz.dpdns.org',
     id: `${SITE_URL}/about#salman`,
   },
+  legalEntity: 'Eternal Vowz (Independent Brand / Sole Proprietorship under Salman Ahmad)',
+  jurisdiction: 'Azamgarh, Uttar Pradesh, India',
+  supportHours: 'Monday – Sunday, 9:00 AM – 10:00 PM IST',
+  suiteCount: 13,
   pricing: {
     amount: 99,
     currency: 'INR',

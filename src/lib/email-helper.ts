@@ -216,7 +216,7 @@ export async function sendPostPaymentThankYouEmail(
       (partner1 && partner2 ? `${partner1} & ${partner2}` : 'Your 3D Wedding Invitation');
 
     const siteUrl = (
-      process.env.NEXT_PUBLIC_SITE_URL || 'https://eternal-vowz.onrender.com'
+      process.env.NEXT_PUBLIC_SITE_URL || 'https://eternalvowz.dpdns.org'
     ).replace(/\/$/, '');
     const liveCardUrl = params.card?.slug
       ? `${siteUrl}/invite/${encodeURIComponent(params.card.slug)}`
@@ -372,7 +372,7 @@ export async function sendPostPaymentThankYouEmail(
                 Wishing you a lifetime of love, barakah, and happiness.
               </p>
               <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;color:#8B7355;">
-                Crafted with Love &bull; Eternal Vowz &bull; Need help? Reply to this email or write to mrsalman7307@gmail.com
+                Crafted with Love &bull; Eternal Vowz &bull; Need help? Reply to this email or write to hello@eternalvowz.dpdns.org
               </p>
             </td>
           </tr>
@@ -403,7 +403,7 @@ export async function sendPostPaymentThankYouEmail(
           ]
         : []),
       '',
-      'Crafted with Love • Eternal Vowz',
+      'Crafted with Love • Eternal Vowz • Support: hello@eternalvowz.dpdns.org',
     ].join('\n');
 
     const transporter = nodemailer.createTransport({
@@ -417,7 +417,7 @@ export async function sendPostPaymentThankYouEmail(
     await transporter.sendMail({
       from: `"${smtpFromName}" <${smtpEmail}>`,
       to: recipientEmail,
-      replyTo: smtpEmail,
+      replyTo: 'hello@eternalvowz.dpdns.org',
       subject: 'Thank You from Eternal Vowz! Your Card is Live',
       text,
       html,

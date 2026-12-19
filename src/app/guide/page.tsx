@@ -334,7 +334,7 @@ export default function GuidePage() {
               href="/#designs"
               className="px-6 py-3 rounded-md bg-[#291418] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 hover:bg-black transition-colors shadow-sm"
             >
-              <span>Explore 8 Themes</span>
+              <span>Explore {SITE_CONFIG.suiteCount} Themes</span>
               <Eye className="w-4 h-4" />
             </Link>
           </div>

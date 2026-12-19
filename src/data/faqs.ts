@@ -76,9 +76,9 @@ export const SHARED_FAQS: FaqEntry[] = [
     bg: 'bg-[#FDF7EB]',
     border: 'border-[#F3E4C6]',
     q: 'How do I reach customer support or request a refund?',
-    a: 'For any questions or refund requests, write directly to founder Salman Ahmad at mrsalman7307@gmail.com with a guaranteed reply within 24 hours. Approved refunds are credited back to your original payment source within 5 to 7 working days. Once a card is activated, priority WhatsApp concierge support also unlocks in your dashboard.',
+    a: 'For any questions or refund requests, write directly to founder Salman Ahmad at hello@eternalvowz.dpdns.org with a guaranteed reply within 24 hours. Approved refunds are credited back to your original payment source within 5 to 7 working days. Once a card is activated, priority WhatsApp concierge support also unlocks in your dashboard.',
     qHinglish: 'Customer support ya refund ke liye kaise contact karein?',
     aHinglish:
-      'Kisi bhi sawaal ya refund request ke liye founder Salman Ahmad ko mrsalman7307@gmail.com par email karein, 24 ghante ke andar reply milta hai. Approved refund 5 se 7 working days me original payment source par wapas aa jata hai. Card activate hone ke baad dashboard me priority WhatsApp support bhi milta hai.',
+      'Kisi bhi sawaal ya refund request ke liye founder Salman Ahmad ko hello@eternalvowz.dpdns.org par email karein, 24 ghante ke andar reply milta hai. Approved refund 5 se 7 working days me original payment source par wapas aa jata hai. Card activate hone ke baad dashboard me priority WhatsApp support bhi milta hai.',
   },
 ];

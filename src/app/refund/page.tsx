@@ -34,7 +34,7 @@ export default function RefundPolicyPage() {
             Cancellation &amp; Refund Policy
           </h1>
           <p className="text-xs text-[#7A6A5E]">
-            Last Updated: November 2026 &bull; Eternal Vowz (E&amp;V) Digital Platform
+            Last Updated: December 2026 &bull; Eternal Vowz (E&amp;V) Digital Platform
           </p>
 
           <div className="space-y-6 text-sm text-[#4A3D34] leading-relaxed">
@@ -68,7 +68,7 @@ export default function RefundPolicyPage() {
                 1. Free Pre-Purchase Inspection
               </h2>
               <p>
-                At <strong>Eternal Vowz (E&amp;V)</strong>, customer satisfaction and trust are our top priorities. We provide full, interactive, unwatermarked demo previews for all 9 signature 3D digital wedding cards (including Shahi Farmaan scrolls, Lifafa animations, Shahi Palace Gate reveals, and Frosted Veil suites) so hosts can thoroughly experience each design before deciding to pay the flat <strong>₹99 per card</strong> activation fee.
+                At <strong>Eternal Vowz (E&amp;V)</strong>, customer satisfaction and trust are our top priorities. We provide full, interactive, unwatermarked demo previews for all {SITE_CONFIG.suiteCount} signature 3D digital wedding cards (including Shahi Farmaan scrolls, Lifafa animations, Shahi Palace Gate reveals, Golden Palace cinema intros, and Frosted Veil suites) so hosts can thoroughly experience each design before deciding to pay the flat <strong>₹99 per card</strong> activation fee.
               </p>
             </section>
 

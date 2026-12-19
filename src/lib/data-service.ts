@@ -961,11 +961,11 @@ export function getCanonicalOrigin(): string {
       hostname.startsWith('10.') ||
       hostname.startsWith('172.')
     ) {
-      return 'https://eternal-vowz.onrender.com';
+      return 'https://eternalvowz.dpdns.org';
     }
     return origin;
   }
-  return process.env.NEXT_PUBLIC_SITE_URL || 'https://eternal-vowz.onrender.com';
+  return process.env.NEXT_PUBLIC_SITE_URL || 'https://eternalvowz.dpdns.org';
 }
 
 function getLocalItem<T>(key: string, fallback: T): T {

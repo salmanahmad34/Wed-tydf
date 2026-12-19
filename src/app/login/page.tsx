@@ -152,7 +152,7 @@ function LoginFormContent() {
         const qs = cleanQuery.toString();
         const safeHost = /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(window.location.host)
           ? window.location.host
-          : 'eternal-vowz.onrender.com';
+          : 'eternalvowz.dpdns.org';
         setChromeIntentUrl(
           `intent://${safeHost}/login${qs ? `?${qs}` : ''}#Intent;scheme=https;package=com.android.chrome;end`
         );

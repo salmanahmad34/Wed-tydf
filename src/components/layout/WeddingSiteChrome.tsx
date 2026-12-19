@@ -119,7 +119,7 @@ export function WeddingNavbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="px-3.5 py-2.5 rounded-lg hover:bg-[#F2ECE1]"
             >
-              9 Curated Card Themes (₹99 / Card)
+              13 Signature Card Themes (₹99 / Card)
             </Link>
             <Link
               href="/#how-it-works"
@@ -233,11 +233,11 @@ export function WeddingFooter() {
               <span className="text-[#FFF4DD] font-medium">₹99 per card</span>, live for 30 days.
             </p>
             <a
-              href="mailto:mrsalman7307@gmail.com"
+              href="mailto:hello@eternalvowz.dpdns.org"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#C9A84C]/40 text-xs font-medium text-[#FFF4DD] hover:bg-[#C9A84C] hover:text-[#1F1410] transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>mrsalman7307@gmail.com</span>
+              <span>hello@eternalvowz.dpdns.org</span>
             </a>
           </div>
 
@@ -249,7 +249,7 @@ export function WeddingFooter() {
             <ul className="space-y-2.5 text-sm">
               <li><Link href="/about" className="hover:text-white transition-colors">About Eternal Vowz</Link></li>
               <li><Link href="/guide" className="hover:text-white transition-colors text-[#FFF4DD] font-medium">Budget Saving Guide</Link></li>
-              <li><Link href="/#designs" className="hover:text-white transition-colors">8 Card Themes</Link></li>
+              <li><Link href="/#designs" className="hover:text-white transition-colors">13 Card Themes</Link></li>
               <li><Link href="/#how-it-works" className="hover:text-white transition-colors">How It Works</Link></li>
               <li><Link href="/#comparison" className="hover:text-white transition-colors">Paper vs Digital</Link></li>
               <li><Link href="/login" className="hover:text-white transition-colors">Host Login</Link></li>

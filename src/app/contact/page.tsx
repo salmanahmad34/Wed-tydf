@@ -47,7 +47,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="text-xs font-semibold text-[#291418] block">Business / Legal Entity</span>
-                    <span className="text-xs text-[#8B7355]">{SITE_CONFIG.name} ({SITE_CONFIG.founder.name})</span>
+                    <span className="text-xs text-[#8B7355]">{SITE_CONFIG.legalEntity}</span>
                   </div>
                 </div>
 
@@ -73,9 +73,9 @@ export default function ContactPage() {
                     <MapPin className="w-4 h-4 text-[#C9A84C]" />
                   </div>
                   <div>
-                    <span className="text-xs font-semibold text-[#291418] block">Operating Office</span>
+                    <span className="text-xs font-semibold text-[#291418] block">Operating Location</span>
                     <span className="text-xs text-[#8B7355] leading-snug block">
-                      Eternal Vowz Digital, Uttar Pradesh / New Delhi, India
+                      {SITE_CONFIG.jurisdiction}
                     </span>
                   </div>
                 </div>
@@ -110,7 +110,7 @@ export default function ContactPage() {
 
             <div className="p-4 rounded-2xl bg-white border border-[#E2D7BD] text-xs text-[#8B7355] flex items-center gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[#C9A84C] shrink-0" />
-              <span>Grievance Response SLA: Under 2 hours during operational hours.</span>
+              <span>Reply within 24 hours for billing/refunds &bull; 48 hours for general grievances.</span>
             </div>
           </div>
 
@@ -122,11 +122,32 @@ export default function ContactPage() {
                   <Check className="w-6 h-6" />
                 </div>
                 <h2 className="font-serif text-2xl font-semibold text-[#2C221E]">
-                  Message Sent to Support
+                  Ready to Send Your Email
                 </h2>
-                <p className="text-xs text-[#6E5D53] max-w-sm">
-                  Thank you! Your inquiry has been routed to <strong>mrsalman7307@gmail.com</strong>. Our concierge desk will reply to your email shortly.
+                <p className="text-xs text-[#6E5D53] max-w-sm leading-relaxed">
+                  Click below to open your email app with your message pre-filled for{' '}
+                  <strong>{SITE_CONFIG.contactEmail}</strong>, or write to us directly.
                 </p>
+                <a
+                  href={`mailto:${SITE_CONFIG.contactEmail}?subject=${encodeURIComponent(
+                    formData.subject || 'Eternal Vowz Inquiry'
+                  )}&body=${encodeURIComponent(
+                    `Name: ${formData.name}\nEmail: ${formData.email}${
+                      formData.phone ? `\nPhone/WhatsApp: ${formData.phone}` : ''
+                    }\n\n${formData.message}`
+                  )}`}
+                  className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-sm"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Open Email App &amp; Send</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  className="text-xs text-[#8B7355] underline hover:text-[#291418] cursor-pointer"
+                >
+                  Edit Message
+                </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
