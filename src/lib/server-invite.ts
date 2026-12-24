@@ -17,7 +17,7 @@ export const getServerInvitationBySlug = cache(async (slug: string): Promise<Inv
       const { data, error } = await supabaseAdmin
         .from('ev_cards')
         .select(
-          'id, slug, theme_id, title, event_date, venue_details, design_config, is_published, is_paid, created_at, expires_at'
+          'id, slug, theme_id, title, event_date, venue_details, design_config, is_published, is_paid, created_at, expires_at, updated_at'
         )
         .eq('slug', cleanSlug)
         .eq('is_paid', true)

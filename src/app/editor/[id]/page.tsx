@@ -176,6 +176,45 @@ export default function InvitationEditorPage() {
       reader.readAsDataURL(file);
     });
 
+  const compressOgImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const targetW = 1200;
+          const targetH = 630;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            const targetRatio = targetW / targetH;
+            const imgRatio = img.width / img.height;
+            let sx = 0;
+            let sy = 0;
+            let sw = img.width;
+            let sh = img.height;
+            if (imgRatio > targetRatio) {
+              sw = img.height * targetRatio;
+              sx = (img.width - sw) / 2;
+            } else {
+              sh = img.width / targetRatio;
+              sy = (img.height - sh) / 2;
+            }
+            ctx.fillStyle = '#FAF7F2';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          }
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve('');
+        img.src = reader.result as string;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+
   const handleCustomAudioFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -446,6 +485,88 @@ export default function InvitationEditorPage() {
                   Fill in the names, ceremony timing, venue address, and dress code.
                 </p>
               </div>
+
+              {/* Top: Share Link Preview Thumbnail (WhatsApp / Instagram og:image) */}
+              {(() => {
+                const customBanner = invitation.design_config.banner_image_url?.trim() || '';
+                const p1 = invitation.design_config.couple_names.partner1?.trim() || 'Bride';
+                const p2 = invitation.design_config.couple_names.partner2?.trim() || 'Groom';
+                return (
+                  <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-700 block">
+                          Share Link Preview Photo
+                        </span>
+                        <span className="text-[10.5px] text-stone-500 block">
+                          WhatsApp &amp; Instagram par card URL share karne par yehi image dikhegi
+                        </span>
+                      </div>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wider shrink-0 ${
+                          customBanner
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-stone-200/80 text-stone-600'
+                        }`}
+                      >
+                        {customBanner ? 'Custom' : 'Default'}
+                      </span>
+                    </div>
+
+                    <div className="rounded-lg overflow-hidden border border-stone-200 bg-white">
+                      <div className="aspect-[1200/630] w-full bg-[#FAF7F2] overflow-hidden">
+                        <img
+                          src={customBanner || '/assets/og-wedding-couple.jpg'}
+                          alt="Share link preview mockup"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="px-2.5 py-1.5 border-t border-stone-100">
+                        <p className="text-[11px] font-semibold text-stone-900 truncate">
+                          Royal Wedding Invitation &bull; {p1} weds {p2}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-[11px] font-semibold cursor-pointer">
+                        <Upload className="w-3 h-3" />
+                        <span>{customBanner ? 'Change Photo' : 'Upload New Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            const dataUrl = await compressOgImageToDataUrl(f);
+                            if (dataUrl) {
+                              handleUpdateDesign({ banner_image_url: dataUrl });
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {customBanner && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateDesign({ banner_image_url: '' })}
+                          className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
+                        >
+                          Reset to Default
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="url"
+                      value={customBanner.startsWith('data:') ? '' : customBanner}
+                      onChange={(e) => handleUpdateDesign({ banner_image_url: e.target.value })}
+                      placeholder="Or paste image URL (https://...)"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-[11px] text-stone-800 placeholder:text-stone-400"
+                    />
+                  </div>
+                );
+              })()}
 
               {/* Couple Names */}
               <div className="grid grid-cols-2 gap-3">

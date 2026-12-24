@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getServerInvitationBySlug } from '@/lib/server-invite';
+import { resolveCardOgImage } from '@/lib/og-image';
 import { SITE_CONFIG } from '@/config/site';
 
 interface LayoutProps {
@@ -113,13 +114,7 @@ export async function generateMetadata({
 
   const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
-  const rawImage =
-    inv.design_config?.banner_image_url ||
-    '/assets/og-wedding-couple.jpg';
-
-  const previewImage = rawImage.startsWith('http')
-    ? rawImage
-    : `${baseUrl}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`;
+  const ogImg = resolveCardOgImage(inv, baseUrl);
 
   return {
     title,
@@ -145,9 +140,10 @@ export async function generateMetadata({
       siteName: 'Eternal Vowz',
       images: [
         {
-          url: previewImage,
-          width: 1200,
-          height: 630,
+          url: ogImg.url,
+          width: ogImg.width,
+          height: ogImg.height,
+          type: ogImg.type,
           alt: `${coupleText} Wedding Invitation`,
         },
       ],
@@ -157,7 +153,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [previewImage],
+      images: [ogImg.url],
     },
   };
 }

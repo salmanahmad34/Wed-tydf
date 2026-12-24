@@ -286,6 +286,7 @@ export default function DashboardPage() {
             : 'lifafa',
         show_timeline: true,
         timeline: [],
+        banner_image_url: '',
         show_dress_code: false,
         ladies_attire: '',
         gents_attire: '',
@@ -407,6 +408,46 @@ export default function DashboardPage() {
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = () => resolve('');
+        img.src = reader.result as string;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+
+  // Center-crop & compress share link preview (OG) image to exact 1200x630 JPEG for WhatsApp/Instagram
+  const compressOgImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const targetW = 1200;
+          const targetH = 630;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            const targetRatio = targetW / targetH;
+            const imgRatio = img.width / img.height;
+            let sx = 0;
+            let sy = 0;
+            let sw = img.width;
+            let sh = img.height;
+            if (imgRatio > targetRatio) {
+              sw = img.height * targetRatio;
+              sx = (img.width - sw) / 2;
+            } else {
+              sh = img.width / targetRatio;
+              sy = (img.height - sh) / 2;
+            }
+            ctx.fillStyle = '#FAF7F2';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          }
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
         };
         img.onerror = () => resolve('');
         img.src = reader.result as string;
@@ -1845,6 +1886,128 @@ export default function DashboardPage() {
               </div>
             ) : (
             <form onSubmit={handleSaveCard} className="lg:col-span-7 space-y-6">
+              {/* Top of Form: Share Link Preview Thumbnail (WhatsApp / Instagram / Meta og:image) */}
+              {(() => {
+                const customBanner = draftCard.design_config.banner_image_url?.trim() || '';
+                const previewTitle =
+                  draftCard.design_config.couple_names.partner1?.trim() &&
+                  draftCard.design_config.couple_names.partner2?.trim()
+                    ? `Royal Wedding Invitation • ${draftCard.design_config.couple_names.partner1.trim()} weds ${draftCard.design_config.couple_names.partner2.trim()}`
+                    : 'Royal Wedding Invitation • Bride weds Groom';
+                return (
+                  <div className="rounded-xl bg-white border border-neutral-200 p-5 sm:p-6 space-y-3">
+                    <div className="flex items-start justify-between gap-3 border-b border-neutral-100 pb-3">
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9F7E28]">
+                          Share Link Preview (Optional)
+                        </span>
+                        <h2 className="text-base font-semibold text-neutral-900 mt-0.5">
+                          WhatsApp &amp; Instagram Link Photo
+                        </h2>
+                        <p className="text-[11.5px] text-neutral-500 mt-0.5">
+                          Jab aap card ka URL share karenge, to preview me yehi photo dikhegi. Default rakhne par royal couple illustration dikhega.
+                        </p>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider shrink-0 ${
+                          customBanner
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-neutral-100 text-neutral-600 border border-neutral-200'
+                        }`}
+                      >
+                        {customBanner ? 'Custom' : 'Default'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                      {/* Live Link Preview Card Mockup */}
+                      <div className="sm:col-span-6 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-50 shadow-2xs">
+                        <div className="aspect-[1200/630] w-full bg-[#FAF7F2] overflow-hidden">
+                          <img
+                            src={customBanner || '/assets/og-wedding-couple.jpg'}
+                            alt="Share link preview mockup"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="px-3 py-2 bg-white border-t border-neutral-100">
+                          <p className="text-[11px] font-semibold text-neutral-900 truncate">
+                            {previewTitle}
+                          </p>
+                          <p className="text-[10px] text-neutral-500 truncate">
+                            eternalvowz.dpdns.org
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Controls */}
+                      <div className="sm:col-span-6 space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C9A84C] hover:bg-[#B8963B] text-white text-xs font-semibold cursor-pointer shadow-2xs transition-colors">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{customBanner ? 'Change Share Photo' : 'Upload New Photo'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const f = e.target.files?.[0];
+                                if (!f) return;
+                                const dataUrl = await compressOgImageToDataUrl(f);
+                                if (dataUrl) {
+                                  setDraftCard((prev) => ({
+                                    ...prev,
+                                    design_config: {
+                                      ...prev.design_config,
+                                      banner_image_url: dataUrl,
+                                    },
+                                  }));
+                                }
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          {customBanner && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDraftCard((prev) => ({
+                                  ...prev,
+                                  design_config: {
+                                    ...prev.design_config,
+                                    banner_image_url: '',
+                                  },
+                                }))
+                              }
+                              className="px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 cursor-pointer transition-colors"
+                            >
+                              Reset to Default
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          type="url"
+                          value={customBanner.startsWith('data:') ? '' : customBanner}
+                          onChange={(e) =>
+                            setDraftCard((prev) => ({
+                              ...prev,
+                              design_config: {
+                                ...prev.design_config,
+                                banner_image_url: e.target.value,
+                              },
+                            }))
+                          }
+                          placeholder="Or paste image URL (https://...)"
+                          className="w-full px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900"
+                        />
+                        <p className="text-[10.5px] text-neutral-500 leading-relaxed">
+                          Best ratio: 1200 &times; 630 landscape (uploaded photo auto-fits cleanly).
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Step 1: Required Main Details */}
               <div className="rounded-xl bg-white border border-neutral-200 p-5 sm:p-6 space-y-4">
                 <div className="border-b border-neutral-100 pb-3">

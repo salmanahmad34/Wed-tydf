@@ -40,6 +40,9 @@ function sanitizeCardPayloadForDb(payload: CardCreatePayload): {
   if (typeof rawDesign.custom_music_url === 'string') {
     rawDesign.custom_music_url = safeAudioUrl(rawDesign.custom_music_url) || '';
   }
+  if (typeof rawDesign.banner_image_url === 'string') {
+    rawDesign.banner_image_url = safeImageUrl(rawDesign.banner_image_url) || '';
+  }
   if (typeof rawDesign.custom_dresscode_image_url === 'string') {
     rawDesign.custom_dresscode_image_url =
       safeImageUrl(rawDesign.custom_dresscode_image_url) || '';

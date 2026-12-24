@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getServerInvitationBySlug } from '@/lib/server-invite';
+import { resolveCardOgImage } from '@/lib/og-image';
 import { SITE_CONFIG } from '@/config/site';
 
 interface LayoutProps {
@@ -122,15 +123,8 @@ export async function generateMetadata({
 
   const description = `With the blessings of our families, you are warmly invited to celebrate the blessed union of ${coupleText}. Tap to unseal your bespoke invitation.`;
 
-  // Use dedicated lightweight 1200x630 modest animated couple illustration for WhatsApp share previews
-  const rawImage =
-    inv.design_config?.banner_image_url ||
-    '/assets/og-wedding-couple.jpg';
-
-  const absoluteImageUrl = rawImage.startsWith('http')
-    ? rawImage
-    : `${baseUrl}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`;
-
+  // Resolve real HTTP(S) share preview image (supports custom uploaded images via /api/card-preview/[slug])
+  const ogImg = resolveCardOgImage(inv, baseUrl);
   const pageUrl = `${baseUrl}/invite/${slug}`;
 
   return {
@@ -157,10 +151,10 @@ export async function generateMetadata({
       siteName: 'Eternal Vowz (E&V)',
       images: [
         {
-          url: absoluteImageUrl,
-          width: 1200,
-          height: 630,
-          type: 'image/jpeg',
+          url: ogImg.url,
+          width: ogImg.width,
+          height: ogImg.height,
+          type: ogImg.type,
           alt: `Royal Wedding Invitation • ${coupleText}`,
         },
       ],
@@ -171,7 +165,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [absoluteImageUrl],
+      images: [ogImg.url],
     },
   };
 }
