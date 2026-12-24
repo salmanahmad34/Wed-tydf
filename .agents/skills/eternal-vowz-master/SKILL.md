@@ -9,9 +9,10 @@ description: >-
 
 # Eternal Vowz (E&V) — Master Architecture, Design, Card & Security Guardrails
 
-> **Platform:** Eternal Vowz (`https://eternal-vowz.onrender.com`)
+> **Platform:** Eternal Vowz (`https://eternalvowz.dpdns.org`)
 > **Founder & Lead Developer:** Salman Ahmad (B.Tech Student, Azamgarh, Uttar Pradesh, India)
-> **Support Email:** `mrsalman7307@gmail.com`
+> **Official Support & Reply-To Email:** `hello@eternalvowz.dpdns.org`
+> **SMTP Sending Env Vars (Values kept ONLY in `.env.local` / Render — NEVER in `.md`/git):** `SMTP_EMAIL`, `SMTP_APP_PASSWORD`, `SMTP_FROM_NAME`
 > **Rule:** Never alter the locked design system, card functionality, viewport scroll locks, payment/security checks, privacy rules, or Islamic modesty image standards without explicit written approval from the user.
 
 ---
@@ -22,9 +23,11 @@ description: >-
 - **Canonical Facts (`src/config/site.ts`):**
   - **Pricing:** Flat **₹99 INR** one-time fee per wedding card.
   - **Validity:** Card stays active for **30 Days** from creation/activation, then expires automatically (`expires_at`).
-  - **Signature Suites:** Exactly **9** curated themes.
+  - **Signature Suites:** **13** curated themes (9 original + `palace-sunset`, `marble-palace`, `ivory-arch`, `blush-hills`).
   - **Paper vs Digital Benchmark:** Real family wedding benchmark of 300 cards × ₹23/card (tier-2 city rate) = ₹6,900 vs ₹99 digital (~98% savings / ₹6,801 saved).
-  - **Contact:** `mrsalman7307@gmail.com` (Post-purchase Priority WhatsApp Support unlocks inside Host Dashboard).
+  - **Contact:** `hello@eternalvowz.dpdns.org` (Post-purchase Priority WhatsApp Support unlocks inside Host Dashboard).
+  - **Automated Post-Payment Email:** `src/lib/email-helper.ts` sends a Thank-You receipt + auto-generated unique single-use **10% OFF** reward coupon (`ev_coupons`, 30-day validity) via Gmail SMTP (`SMTP_EMAIL`, `SMTP_APP_PASSWORD`, `SMTP_FROM_NAME`) with `replyTo: 'hello@eternalvowz.dpdns.org'`.
+  - **Customizable Card Media:** Hosts can customize Share Link Preview (`banner_image_url`, served via `/api/card-preview/[slug]` as real HTTPS image bytes for WhatsApp/Instagram), Dress Code Couple Image (`custom_dresscode_image_url`), and Blessed Union Couple Portrait (`custom_portrait_image_url`) while preserving default modest illustrations.
 
 ---
 
