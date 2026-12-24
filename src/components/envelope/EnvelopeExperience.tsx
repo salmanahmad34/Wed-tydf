@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Invitation, GuestWithRsvp } from '@/types/database';
 import { luxuryAudio } from '@/lib/audio';
-import { safeExternalUrl } from '@/lib/security';
+import { safeExternalUrl, safeImageUrl } from '@/lib/security';
+import { THEME_DRESSCODE_ART, THEME_PORTRAIT_ART } from '@/lib/themes';
 import OriginalEmbossedLifafa from './OriginalEmbossedLifafa';
 import RoyalPalaceGatesReveal from './RoyalPalaceGatesReveal';
 import FrostedBlurReveal from './FrostedBlurReveal';
@@ -100,39 +101,6 @@ const CINEMA_VIDEO_THEMES: Partial<Record<string, { videoSrc: string; posterSrc:
     videoSrc: '/assets/celestial-box/intro-box.mp4',
     posterSrc: '/assets/celestial-box/intro-poster.jpg',
   },
-};
-
-// Strictly faceless, ultra-modest loose-fitting South Asian Muslim couple watercolor illustrations per theme
-const THEME_DRESSCODE_ART: Record<string, string> = {
-  'pearl-veil': '/assets/pearl-veil/dresscode-palace-couple.jpg?v=3',
-  'jodhpur-sapphire': '/assets/jodhpur-sapphire/dresscode-jodhpur-sapphire.jpg?v=3',
-  'kashmir-lotus': '/assets/kashmir-lotus/dresscode-kashmir-lotus.jpg?v=3',
-  'blush-floral': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'tuscan-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'palace-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'marble-palace': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'ivory-arch': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'blush-hills': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
-  'nawabi-zardozi': '/assets/nawabi-zardozi/dresscode-nawabi-zardozi.jpg?v=2',
-};
-
-const THEME_PORTRAIT_ART: Record<string, string> = {
-  'pearl-veil': '/assets/pearl-veil/portrait-palace-nikah.jpg?v=3',
-  'blush-floral': '/assets/shahi-gold/couple-blush-floral.jpg?v=3',
-  'tuscan-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
-  'palace-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
-  'marble-palace': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
-  'ivory-arch': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
-  'blush-hills': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
-  'royal-emerald': '/assets/mughal-silk/couple-royal-emerald.jpg?v=3',
-  'midnight-minimalist': '/assets/celestial-box/couple-midnight-starlight.jpg?v=3',
-  'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
-  'shahi-crimson': '/assets/shahi-crimson/couple-shahi-crimson.jpg?v=3',
-  'jodhpur-sapphire': '/assets/jodhpur-sapphire/portrait-jodhpur-sapphire.jpg?v=3',
-  'nawabi-zardozi': '/assets/nawabi-zardozi/portrait-nawabi-zardozi.jpg?v=2',
 };
 
 export default function EnvelopeExperience({
@@ -358,12 +326,16 @@ export default function EnvelopeExperience({
   const scheduleItems = cfg.timeline?.filter((t) => t.title?.trim() || t.time?.trim()) || [];
   const showTimeline = cfg.show_timeline !== false && scheduleItems.length > 0;
 
+  const customDressCodeImage = safeImageUrl(cfg.custom_dresscode_image_url);
+  const customPortraitImage = safeImageUrl(cfg.custom_portrait_image_url);
+
   const showDressCode =
     cfg.show_dress_code !== false &&
     Boolean(
       invitation.venue_details?.dress_code?.trim() ||
         cfg.ladies_attire?.trim() ||
-        cfg.gents_attire?.trim()
+        cfg.gents_attire?.trim() ||
+        customDressCodeImage
     );
 
   const showGifts =
@@ -381,7 +353,9 @@ export default function EnvelopeExperience({
     );
 
   const showStoryOrPortrait =
-    (cfg.show_story !== false && Boolean(cfg.story?.trim())) || cfg.show_couple_portrait === true;
+    (cfg.show_story !== false && Boolean(cfg.story?.trim())) ||
+    cfg.show_couple_portrait === true ||
+    (cfg.show_couple_portrait !== false && Boolean(customPortraitImage));
 
   const showAccommodation =
     cfg.show_accommodation === true &&
@@ -2467,17 +2441,28 @@ export default function EnvelopeExperience({
                         className={`w-60 mx-auto mb-3 rounded-2xl overflow-hidden ${
                           isDarkPalace
                             ? 'bg-[#FAF8F5] border border-[#E5C17B]/45 shadow-[0_12px_32px_rgba(0,0,0,0.6)]'
+                            : customDressCodeImage
+                            ? 'border border-[#C5A059]/35 shadow-sm'
                             : ''
                         }`}
                       >
                         <img
                           src={
+                            customDressCodeImage ||
                             THEME_DRESSCODE_ART[invitation.theme_id] ||
                             '/assets/invitecraft/dresscode-couple-art.jpg'
                           }
-                          alt="Modest Loose Abaya Muslim Bride and Groom Attire Illustration"
+                          alt={
+                            customDressCodeImage
+                              ? 'Custom Wedding Dress Code Couple Photo'
+                              : 'Modest Loose Abaya Muslim Bride and Groom Attire Illustration'
+                          }
                           className={`w-full h-auto mx-auto ${
-                            isDarkPalace ? 'object-contain' : 'object-contain mix-blend-multiply'
+                            customDressCodeImage
+                              ? 'max-h-[300px] object-cover'
+                              : isDarkPalace
+                              ? 'object-contain'
+                              : 'object-contain mix-blend-multiply'
                           }`}
                         />
                       </ScrollRevealBlock>
@@ -2902,17 +2887,28 @@ export default function EnvelopeExperience({
                           className={`w-60 mx-auto rounded-2xl overflow-hidden ${
                             isDarkPalace
                               ? 'bg-[#FAF8F5] border border-[#E5C17B]/45 shadow-[0_12px_32px_rgba(0,0,0,0.65)]'
+                              : customPortraitImage
+                              ? 'border border-[#C5A059]/35 shadow-sm'
                               : ''
                           }`}
                         >
                           <img
                             src={
+                              customPortraitImage ||
                               THEME_PORTRAIT_ART[invitation.theme_id] ||
                               '/assets/invitecraft/couple-nikah-portrait.jpg'
                             }
-                            alt="Modest Loose Abaya Muslim Bride and Groom Under Floral Arch"
+                            alt={
+                              customPortraitImage
+                                ? 'Custom Blessed Union Couple Portrait'
+                                : 'Modest Loose Abaya Muslim Bride and Groom Under Floral Arch'
+                            }
                             className={`w-full h-auto mx-auto ${
-                              isDarkPalace ? 'object-contain' : 'object-contain mix-blend-multiply'
+                              customPortraitImage
+                                ? 'max-h-[300px] object-cover'
+                                : isDarkPalace
+                                ? 'object-contain'
+                                : 'object-contain mix-blend-multiply'
                             }`}
                           />
                         </ScrollRevealBlock>

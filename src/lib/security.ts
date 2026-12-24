@@ -120,6 +120,40 @@ export function safeAudioUrl(rawUrl: string | null | undefined): string | null {
 }
 
 /**
+ * Validates image URLs (must be https/http, safe relative /path, or safe raster data:image/*;base64).
+ * Explicitly rejects data:image/svg+xml and active URI schemes to prevent XSS.
+ */
+export function safeImageUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.includes('\\')) return null;
+
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    if (/[\u0000-\u001F\u007F]/.test(trimmed) || trimmed.includes('//') || trimmed.includes('..')) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed)) {
+    return trimmed.length <= 5 * 1024 * 1024 ? trimmed : null;
+  }
+
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    try {
+      const u = new URL(trimmed);
+      if (u.protocol === 'https:' || u.protocol === 'http:') {
+        return trimmed;
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+/**
  * Sanitizes Next.js redirect targets (prevents open redirects and path traversal)
  */
 export function sanitizeNextPath(raw: string | null | undefined, fallback = '/dashboard'): string {

@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { Invitation } from '@/types/database';
-import { safeExternalUrl, safeAudioUrl, sanitizeText } from '@/lib/security';
+import { safeExternalUrl, safeAudioUrl, safeImageUrl, sanitizeText } from '@/lib/security';
 
 const CARD_VALIDITY_DAYS = 30;
 export const MAX_CARD_PAYLOAD_BYTES = 10 * 1024 * 1024; // 10 MB server-side cap
@@ -39,6 +39,14 @@ function sanitizeCardPayloadForDb(payload: CardCreatePayload): {
   }
   if (typeof rawDesign.custom_music_url === 'string') {
     rawDesign.custom_music_url = safeAudioUrl(rawDesign.custom_music_url) || '';
+  }
+  if (typeof rawDesign.custom_dresscode_image_url === 'string') {
+    rawDesign.custom_dresscode_image_url =
+      safeImageUrl(rawDesign.custom_dresscode_image_url) || '';
+  }
+  if (typeof rawDesign.custom_portrait_image_url === 'string') {
+    rawDesign.custom_portrait_image_url =
+      safeImageUrl(rawDesign.custom_portrait_image_url) || '';
   }
 
   return {

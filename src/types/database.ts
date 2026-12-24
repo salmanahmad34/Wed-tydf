@@ -125,6 +125,8 @@ export interface DesignConfig {
   custom_hero_bg_url?: string;
   custom_venue_image_url?: string;
   custom_scroll_bg_url?: string;
+  custom_dresscode_image_url?: string;
+  custom_portrait_image_url?: string;
   blessing_note?: string;
 
   show_rsvp?: boolean;

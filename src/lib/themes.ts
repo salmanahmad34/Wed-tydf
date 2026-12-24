@@ -414,3 +414,36 @@ export const MEAL_OPTIONS = [
   'Gluten-Free Artisan Selection',
   'Little Guests / Kids Menu',
 ];
+
+// Strictly faceless, ultra-modest loose-fitting South Asian Muslim couple watercolor illustrations per theme (default fallback)
+export const THEME_DRESSCODE_ART: Record<string, string> = {
+  'pearl-veil': '/assets/pearl-veil/dresscode-palace-couple.jpg?v=3',
+  'jodhpur-sapphire': '/assets/jodhpur-sapphire/dresscode-jodhpur-sapphire.jpg?v=3',
+  'kashmir-lotus': '/assets/kashmir-lotus/dresscode-kashmir-lotus.jpg?v=3',
+  'blush-floral': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'tuscan-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'palace-sunset': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'marble-palace': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'ivory-arch': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'blush-hills': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'royal-emerald': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'midnight-minimalist': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'shahi-crimson': '/assets/invitecraft/dresscode-couple-art.jpg?v=3',
+  'nawabi-zardozi': '/assets/nawabi-zardozi/dresscode-nawabi-zardozi.jpg?v=2',
+};
+
+export const THEME_PORTRAIT_ART: Record<string, string> = {
+  'pearl-veil': '/assets/pearl-veil/portrait-palace-nikah.jpg?v=3',
+  'blush-floral': '/assets/shahi-gold/couple-blush-floral.jpg?v=3',
+  'tuscan-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'palace-sunset': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'marble-palace': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'ivory-arch': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'blush-hills': '/assets/tuscan-haveli/couple-tuscan-sunset.jpg?v=3',
+  'royal-emerald': '/assets/mughal-silk/couple-royal-emerald.jpg?v=3',
+  'midnight-minimalist': '/assets/celestial-box/couple-midnight-starlight.jpg?v=3',
+  'kashmir-lotus': '/assets/kashmir-lotus/portrait-kashmir-lotus.jpg?v=3',
+  'shahi-crimson': '/assets/shahi-crimson/couple-shahi-crimson.jpg?v=3',
+  'jodhpur-sapphire': '/assets/jodhpur-sapphire/portrait-jodhpur-sapphire.jpg?v=3',
+  'nawabi-zardozi': '/assets/nawabi-zardozi/portrait-nawabi-zardozi.jpg?v=2',
+};

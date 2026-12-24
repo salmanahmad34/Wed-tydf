@@ -7,7 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { DataService } from '@/lib/data-service';
 import { Invitation, ThemeId, TimelineItem, ContactPerson } from '@/types/database';
-import { THEMES } from '@/lib/themes';
+import { THEMES, THEME_DRESSCODE_ART, THEME_PORTRAIT_ART } from '@/lib/themes';
 import { luxuryAudio } from '@/lib/audio';
 import EnvelopeExperience from '@/components/envelope/EnvelopeExperience';
 import { 
@@ -154,6 +154,27 @@ export default function InvitationEditorPage() {
     const isNowPlaying = luxuryAudio.togglePreview(trackIdOrUrl);
     setAudioPreviewPlaying(isNowPlaying ? trackIdOrUrl : null);
   };
+
+  const compressImageToDataUrl = (file: File, maxW = 820): Promise<string> =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = () => resolve('');
+        img.src = reader.result as string;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
 
   const handleCustomAudioFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -537,7 +558,7 @@ export default function InvitationEditorPage() {
               </div>
 
               {/* Dress Code */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600">
                   Dress Code &amp; Attire Guidance
                 </label>
@@ -548,6 +569,114 @@ export default function InvitationEditorPage() {
                   placeholder="Modest & Traditional Attire"
                   className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40"
                 />
+
+                {([
+                  {
+                    key: 'custom_dresscode_image_url' as const,
+                    label: 'Dress Code Couple Image',
+                    defaultImg:
+                      THEME_DRESSCODE_ART[invitation.theme_id] ||
+                      '/assets/invitecraft/dresscode-couple-art.jpg',
+                    enablePortrait: false,
+                  },
+                  {
+                    key: 'custom_portrait_image_url' as const,
+                    label: 'Blessed Union Couple Portrait',
+                    defaultImg:
+                      THEME_PORTRAIT_ART[invitation.theme_id] ||
+                      '/assets/invitecraft/couple-nikah-portrait.jpg',
+                    enablePortrait: true,
+                  },
+                ]).map((slot) => {
+                  const customVal = invitation.design_config[slot.key]?.trim() || '';
+                  return (
+                    <div
+                      key={slot.key}
+                      className="p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex items-center gap-3"
+                    >
+                      <img
+                        src={customVal || slot.defaultImg}
+                        alt={slot.label}
+                        className="w-12 h-14 rounded-lg object-cover border border-stone-200 bg-white shrink-0"
+                      />
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-[11px] font-semibold text-stone-800 truncate">
+                              {slot.label}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wider shrink-0 ${
+                                customVal
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-stone-200/80 text-stone-600'
+                              }`}
+                            >
+                              {customVal ? 'Custom' : 'Default'}
+                            </span>
+                          </div>
+                          {slot.enablePortrait && (
+                            <label className="inline-flex items-center gap-1 text-[10px] text-stone-600 cursor-pointer shrink-0">
+                              <input
+                                type="checkbox"
+                                checked={invitation.design_config.show_couple_portrait !== false}
+                                onChange={(e) =>
+                                  handleUpdateDesign({ show_couple_portrait: e.target.checked })
+                                }
+                                className="rounded border-stone-300"
+                              />
+                              <span>Show</span>
+                            </label>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <label className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-300 text-[10.5px] font-semibold text-stone-800 cursor-pointer">
+                            <Upload className="w-3 h-3" />
+                            <span>{customVal ? 'Change' : 'Upload Custom'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const f = e.target.files?.[0];
+                                if (!f) return;
+                                const dataUrl = await compressImageToDataUrl(f, 820);
+                                if (dataUrl) {
+                                  handleUpdateDesign({
+                                    [slot.key]: dataUrl,
+                                    ...(slot.enablePortrait ? { show_couple_portrait: true } : {}),
+                                  });
+                                }
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          {customVal && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateDesign({ [slot.key]: '' })}
+                              className="px-2 py-1 rounded-lg text-[10.5px] font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
+                            >
+                              Reset
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          type="url"
+                          value={customVal.startsWith('data:') ? '' : customVal}
+                          onChange={(e) =>
+                            handleUpdateDesign({
+                              [slot.key]: e.target.value,
+                              ...(slot.enablePortrait ? { show_couple_portrait: true } : {}),
+                            })
+                          }
+                          placeholder="Or paste image URL (https://...)"
+                          className="w-full px-2 py-1 rounded-md bg-white border border-stone-200 text-[10.5px] text-stone-800 placeholder:text-stone-400"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Wedding Wishes / Guest Invitation Message */}
