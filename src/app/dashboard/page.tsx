@@ -1790,7 +1790,7 @@ export default function DashboardPage() {
                         >
                           <div className="relative aspect-[9/12] w-full rounded-lg overflow-hidden bg-neutral-100 mb-2">
                             <img
-                              src={t.heroImg || '/assets/tuscan-haveli/hero-haveli-courtyard.jpg'}
+                              src={t.heroImg || 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/tuscan-haveli/hero-haveli-courtyard.jpg'}
                               alt={t.name}
                               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                             />
@@ -2624,7 +2624,7 @@ export default function DashboardPage() {
                       <img
                         src={
                           THEMES[draftCard.theme_id]?.heroImg ||
-                          '/assets/tuscan-haveli/hero-haveli-courtyard.jpg'
+                          'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/tuscan-haveli/hero-haveli-courtyard.jpg'
                         }
                         alt={THEMES[draftCard.theme_id]?.name || 'Selected Theme'}
                         className="w-11 h-14 rounded-lg object-cover border border-[#E2D7BD] shrink-0"
@@ -3054,7 +3054,7 @@ export default function DashboardPage() {
                         const customImg = draftCard.design_config.custom_dresscode_image_url?.trim() || '';
                         const defaultImg =
                           THEME_DRESSCODE_ART[draftCard.theme_id] ||
-                          '/assets/invitecraft/dresscode-couple-art.jpg';
+                          'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/dresscode-couple-art.jpg';
                         return (
                           <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center gap-3">
                             <img
@@ -3191,7 +3191,7 @@ export default function DashboardPage() {
                         const customImg = draftCard.design_config.custom_portrait_image_url?.trim() || '';
                         const defaultImg =
                           THEME_PORTRAIT_ART[draftCard.theme_id] ||
-                          '/assets/invitecraft/couple-nikah-portrait.jpg';
+                          'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/couple-nikah-portrait.jpg';
                         return (
                           <div className="p-2.5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center gap-3">
                             <img

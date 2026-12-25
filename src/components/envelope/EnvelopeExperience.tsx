@@ -66,40 +66,40 @@ const DRESS_SWATCHES = [
 
 const CINEMA_VIDEO_THEMES: Partial<Record<string, { videoSrc: string; posterSrc: string }>> = {
   'pearl-veil': {
-    videoSrc: '/assets/pearl-veil/intro-camera.mp4',
-    posterSrc: '/assets/pearl-veil/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/intro-camera.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/intro-poster.jpg',
   },
   'blush-floral': {
-    videoSrc: '/assets/shahi-gold/intro-gold.mp4',
-    posterSrc: '/assets/shahi-gold/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-gold/intro-gold.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-gold/intro-poster.jpg',
   },
   'tuscan-sunset': {
-    videoSrc: '/assets/tuscan-haveli/intro-haveli.mp4',
-    posterSrc: '/assets/tuscan-haveli/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/tuscan-haveli/intro-haveli.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/tuscan-haveli/intro-poster.jpg',
   },
   'palace-sunset': {
-    videoSrc: '/assets/palace-sunset/intro-palace.mp4',
-    posterSrc: '/assets/palace-sunset/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/palace-sunset/intro-palace.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/palace-sunset/intro-poster.jpg',
   },
   'marble-palace': {
-    videoSrc: '/assets/marble-palace/intro-marble.mp4',
-    posterSrc: '/assets/marble-palace/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/marble-palace/intro-marble.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/marble-palace/intro-poster.jpg',
   },
   'ivory-arch': {
-    videoSrc: '/assets/ivory-arch/intro-ivory-arch.mp4',
-    posterSrc: '/assets/ivory-arch/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/ivory-arch/intro-ivory-arch.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/ivory-arch/intro-poster.jpg',
   },
   'blush-hills': {
-    videoSrc: '/assets/blush-hills/intro-blush-hills.mp4',
-    posterSrc: '/assets/blush-hills/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/intro-blush-hills.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/intro-poster.jpg',
   },
   'royal-emerald': {
-    videoSrc: '/assets/mughal-silk/intro-silk.mp4',
-    posterSrc: '/assets/mughal-silk/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/mughal-silk/intro-silk.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/mughal-silk/intro-poster.jpg',
   },
   'midnight-minimalist': {
-    videoSrc: '/assets/celestial-box/intro-box.mp4',
-    posterSrc: '/assets/celestial-box/intro-poster.jpg',
+    videoSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/celestial-box/intro-box.mp4',
+    posterSrc: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/celestial-box/intro-poster.jpg',
   },
 };
 
@@ -405,30 +405,30 @@ export default function EnvelopeExperience({
   const heroImageSrc =
     cfg.custom_hero_bg_url?.trim() ||
     (invitation.theme_id === 'pearl-veil'
-      ? '/assets/pearl-veil/hero-palace-corridor.jpg'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/hero-palace-corridor.jpg'
       : invitation.theme_id === 'royal-emerald'
-      ? '/assets/mughal-silk/hero-mughal-courtyard.jpg'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/mughal-silk/hero-mughal-courtyard.jpg'
       : invitation.theme_id === 'midnight-minimalist'
-      ? '/assets/celestial-box/hero-celestial-stage.jpg'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/celestial-box/hero-celestial-stage.jpg'
       : invitation.theme_id === 'blush-floral'
-      ? '/assets/shahi-gold/hero-mountain-pavilion.jpg'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-gold/hero-mountain-pavilion.jpg'
       : invitation.theme_id === 'jodhpur-sapphire'
-      ? '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg'
       : invitation.theme_id === 'shahi-crimson'
-      ? '/assets/shahi-crimson/hero-shahi-crimson.jpg'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-crimson/hero-shahi-crimson.jpg'
       : invitation.theme_id === 'nawabi-zardozi'
-      ? '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/hero-nawabi-zardozi.jpg'
       : invitation.theme_id === 'kashmir-lotus'
-      ? '/assets/kashmir-lotus/hero-kashmir-lotus.gif'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/kashmir-lotus/hero-kashmir-lotus.gif'
       : invitation.theme_id === 'palace-sunset'
-      ? '/assets/palace-sunset/hero-palace-sunset.webp'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/palace-sunset/hero-palace-sunset.webp'
       : invitation.theme_id === 'marble-palace'
-      ? '/assets/marble-palace/hero-marble-palace.webp'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/marble-palace/hero-marble-palace.webp'
       : invitation.theme_id === 'ivory-arch'
-      ? '/assets/ivory-arch/hero-ivory-arch.webp'
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/ivory-arch/hero-ivory-arch.webp'
       : invitation.theme_id === 'blush-hills'
-      ? '/assets/blush-hills/hero-blush-hills.webp?v=2'
-      : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg');
+      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/hero-blush-hills.webp?v=2'
+      : 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/tuscan-haveli/hero-haveli-courtyard.jpg');
 
   const isShahiFarmaan =
     !isCinemaVideo &&
@@ -591,12 +591,12 @@ export default function EnvelopeExperience({
           ) : (
             <>
               <img
-                src="/assets/invitecraft/floral-garland-corner.jpg"
+                src="https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/floral-garland-corner.jpg"
                 alt=""
                 className="absolute top-0 left-0 w-[340px] xl:w-[420px] h-auto object-contain mix-blend-multiply opacity-90"
               />
               <img
-                src="/assets/invitecraft/floral-garland-corner.jpg"
+                src="https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/floral-garland-corner.jpg"
                 alt=""
                 className="absolute top-0 right-0 w-[340px] xl:w-[420px] h-auto object-contain scale-x-[-1] mix-blend-multiply opacity-90"
               />
@@ -728,7 +728,7 @@ export default function EnvelopeExperience({
                   videoSrc={cinemaConfig.videoSrc}
                   posterSrc={
                     isPreview && invitation.theme_id === 'tuscan-sunset'
-                      ? '/assets/thumbs/intro-haveli-poster.webp'
+                      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/intro-haveli-poster.webp'
                       : cinemaConfig.posterSrc
                   }
                   heroImageSrc={heroImageSrc}
@@ -1246,14 +1246,14 @@ export default function EnvelopeExperience({
                     : 'h-[calc(100dvh-56px)] lg:h-[640px]'
                   : 'h-[100dvh]';
                 const customBg = cfg.custom_scroll_bg_url?.trim() || '';
-                const bgPlain = customBg || '/assets/blush-hills/bg-pastel-plain.webp?v=2';
-                const bgFloral = customBg || '/assets/blush-hills/bg-scratch-floral.webp?v=2';
-                const bgChampagne = customBg || '/assets/blush-hills/bg-champagne-sage.webp?v=2';
-                const bgLavender = customBg || '/assets/blush-hills/bg-lavender-dusk.webp?v=2';
+                const bgPlain = customBg || 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/bg-pastel-plain.webp?v=2';
+                const bgFloral = customBg || 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/bg-scratch-floral.webp?v=2';
+                const bgChampagne = customBg || 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/bg-champagne-sage.webp?v=2';
+                const bgLavender = customBg || 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/bg-lavender-dusk.webp?v=2';
                 const defaultScenes = [
-                  '/assets/blush-hills/scene-welcome.webp',
-                  '/assets/blush-hills/scene-nikah.webp',
-                  '/assets/blush-hills/scene-dinner.webp',
+                  'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-welcome.webp',
+                  'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-nikah.webp',
+                  'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-dinner.webp',
                 ];
                 const n1 = coupleNames.partner1 || 'Sania';
                 const n2 = coupleNames.partner2 || 'Md Junaid';
@@ -1297,7 +1297,7 @@ export default function EnvelopeExperience({
                           <img
                             src={
                               cfg.custom_venue_image_url?.trim() ||
-                              '/assets/blush-hills/venue-default.webp'
+                              'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/venue-default.webp'
                             }
                             alt={invitation.venue_details.venue_name || 'Wedding Venue'}
                             className="w-full h-full object-cover"
@@ -1736,14 +1736,14 @@ export default function EnvelopeExperience({
                     : isMarblePalace
                     ? {
                         backgroundColor: '#FAF8F5',
-                        backgroundImage: "url('/assets/marble-palace/bg-marble-floral.webp')",
+                        backgroundImage: "url('https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/marble-palace/bg-marble-floral.webp')",
                         backgroundSize: '100% auto',
                         backgroundRepeat: 'repeat-y',
                         backgroundPosition: 'top center',
                       }
                     : {
                         backgroundColor: '#f4e2c1',
-                        backgroundImage: "url('/assets/invitecraft/parchment-floral-frame.jpg')",
+                        backgroundImage: "url('https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/parchment-floral-frame.jpg')",
                         backgroundSize: '100% auto',
                         backgroundRepeat: 'repeat-y',
                         backgroundPosition: 'top center',
@@ -1766,10 +1766,10 @@ export default function EnvelopeExperience({
                       className="absolute inset-0 bg-cover bg-center"
                       style={{
                         backgroundImage: isKashmirLotus
-                          ? "url('/assets/kashmir-lotus/bg-kashmir-scroll.jpg')"
+                          ? "url('https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/kashmir-lotus/bg-kashmir-scroll.jpg')"
                           : isNawabiZardozi
-                          ? "url('/assets/nawabi-zardozi/bg-nawabi-scroll.jpg')"
-                          : "url('/assets/pearl-veil/bg-corridor-scroll.jpg')",
+                          ? "url('https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/bg-nawabi-scroll.jpg')"
+                          : "url('https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/bg-corridor-scroll.jpg')",
                       }}
                     />
                     <div
@@ -2058,7 +2058,7 @@ export default function EnvelopeExperience({
                     style={
                       isMarblePalace
                         ? {
-                            backgroundImage: "url('/assets/marble-palace/bg-sky-floral.webp')",
+                            backgroundImage: "url('https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/marble-palace/bg-sky-floral.webp')",
                           }
                         : undefined
                     }
@@ -2099,14 +2099,14 @@ export default function EnvelopeExperience({
                       <img
                         src={
                           isMarblePalace
-                            ? '/assets/marble-palace/venue-marble-palace.png'
+                            ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/marble-palace/venue-marble-palace.png'
                             : isKashmirLotus
-                            ? '/assets/kashmir-lotus/venue-kashmir-lotus.jpg'
+                            ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/kashmir-lotus/venue-kashmir-lotus.jpg'
                             : invitation.theme_id === 'nawabi-zardozi'
-                            ? '/assets/nawabi-zardozi/venue-nawabi-zardozi.jpg'
+                            ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/venue-nawabi-zardozi.jpg'
                             : isDarkPalace
-                            ? '/assets/pearl-veil/venue-candlelit-palace.jpg'
-                            : '/assets/invitecraft/venue-royal-palace.jpg'
+                            ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/venue-candlelit-palace.jpg'
+                            : 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/venue-royal-palace.jpg'
                         }
                         alt={invitation.venue_details.venue_name}
                         className={`w-full h-auto mx-auto ${
@@ -2450,7 +2450,7 @@ export default function EnvelopeExperience({
                           src={
                             customDressCodeImage ||
                             THEME_DRESSCODE_ART[invitation.theme_id] ||
-                            '/assets/invitecraft/dresscode-couple-art.jpg'
+                            'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/dresscode-couple-art.jpg'
                           }
                           alt={
                             customDressCodeImage
@@ -2896,7 +2896,7 @@ export default function EnvelopeExperience({
                             src={
                               customPortraitImage ||
                               THEME_PORTRAIT_ART[invitation.theme_id] ||
-                              '/assets/invitecraft/couple-nikah-portrait.jpg'
+                              'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/couple-nikah-portrait.jpg'
                             }
                             alt={
                               customPortraitImage
@@ -2997,12 +2997,12 @@ export default function EnvelopeExperience({
                         <img
                           src={
                             isKashmirLotus
-                              ? '/assets/kashmir-lotus/venue-kashmir-lotus.jpg'
+                              ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/kashmir-lotus/venue-kashmir-lotus.jpg'
                               : isNawabiZardozi
-                              ? '/assets/nawabi-zardozi/venue-nawabi-zardozi.jpg'
+                              ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/venue-nawabi-zardozi.jpg'
                               : isDarkPalace
-                              ? '/assets/pearl-veil/venue-candlelit-palace.jpg'
-                              : '/assets/invitecraft/accommodation-palace-hotel.jpg'
+                              ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/venue-candlelit-palace.jpg'
+                              : 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/accommodation-palace-hotel.jpg'
                           }
                           alt={cfg.accommodation_name || 'Partner Hotel'}
                           className={`w-full h-auto ${

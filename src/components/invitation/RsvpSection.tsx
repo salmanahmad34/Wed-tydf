@@ -277,13 +277,13 @@ export default function RsvpSection({
         ) : (
           <>
             <img
-              src="/assets/invitecraft/floral-garland-corner.jpg"
+              src="https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/floral-garland-corner.jpg"
               alt=""
               aria-hidden="true"
               className="absolute -top-2 -right-2 w-28 h-28 object-contain pointer-events-none select-none z-0 scale-x-[-1] mix-blend-multiply brightness-[1.07] opacity-85"
             />
             <img
-              src="/assets/invitecraft/floral-garland-corner.jpg"
+              src="https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/floral-garland-corner.jpg"
               alt=""
               aria-hidden="true"
               className="absolute -bottom-2 -left-2 w-28 h-28 object-contain pointer-events-none select-none z-0 -scale-y-100 mix-blend-multiply brightness-[1.07] opacity-85"

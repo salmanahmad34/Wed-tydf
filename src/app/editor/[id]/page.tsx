@@ -697,7 +697,7 @@ export default function InvitationEditorPage() {
                     label: 'Dress Code Couple Image',
                     defaultImg:
                       THEME_DRESSCODE_ART[invitation.theme_id] ||
-                      '/assets/invitecraft/dresscode-couple-art.jpg',
+                      'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/dresscode-couple-art.jpg',
                     enablePortrait: false,
                   },
                   {
@@ -705,7 +705,7 @@ export default function InvitationEditorPage() {
                     label: 'Blessed Union Couple Portrait',
                     defaultImg:
                       THEME_PORTRAIT_ART[invitation.theme_id] ||
-                      '/assets/invitecraft/couple-nikah-portrait.jpg',
+                      'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/invitecraft/couple-nikah-portrait.jpg',
                     enablePortrait: true,
                   },
                 ]).map((slot) => {

@@ -28,7 +28,7 @@ interface ShahiFarmaanRevealProps {
  *   blueprint pixel-for-pixel into the real candlelit white-marble Baradari Hero with zero seam.
  */
 export default function ShahiFarmaanReveal({
-  heroImageSrc = '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
+  heroImageSrc = 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
   guestName,
   stage,
   isPreview = false,
@@ -110,7 +110,7 @@ export default function ShahiFarmaanReveal({
           1. BASE LAYER: 24K GOLD ZARDOZI ARCHITECTURAL BLUEPRINT WIREFRAME
       ===================================================================== */}
       <img
-        src="/assets/nawabi-zardozi/intro-blueprint-nawabi.jpg"
+        src="https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/intro-blueprint-nawabi.jpg"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none z-0"

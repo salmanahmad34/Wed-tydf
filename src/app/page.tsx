@@ -90,7 +90,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'layla-omar-veil',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/pearl-veil.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/pearl-veil.webp',
     shortDesc: 'Tap anywhere to glide through a floral marble lattice into a candlelit palace hall.',
   },
   {
@@ -102,7 +102,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'amira-rayyan-palace',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/blush-floral.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/blush-floral.webp',
     shortDesc: 'Tap anywhere as gold dust & rose petals reveal a sunlit mountain pavilion.',
   },
   {
@@ -114,7 +114,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'sophia-alexander',
     query: '?guest=vip-tariq-family',
     price: '₹99',
-    heroImg: '/assets/thumbs/tuscan-sunset.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/tuscan-sunset.webp',
     shortDesc: 'Tap anywhere as grand royal haveli doors swing open into a chandelier courtyard.',
   },
   {
@@ -126,7 +126,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'zoya-ayaan-nikah',
     query: '?guest=guest-zaid-khan',
     price: '₹99',
-    heroImg: '/assets/thumbs/royal-emerald.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/royal-emerald.webp',
     shortDesc: 'Tap anywhere as gold-embroidered silk veils part to reveal a candlelit Mughal palace.',
   },
   {
@@ -138,7 +138,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'fatima-hamza-starlight',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/midnight-minimalist.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/midnight-minimalist.webp',
     shortDesc: 'Tap anywhere as a wax-sealed emerald silk box opens into a mountaintop floral arch.',
   },
   {
@@ -150,7 +150,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'mir-weds-falak',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/kashmir-lotus.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/kashmir-lotus.webp',
     shortDesc: 'Misty lavender silk veil opening into Dal Lake lotus blossoms and golden Chinar leaf filigree.',
   },
   {
@@ -162,7 +162,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'kabir-weds-roshni',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/shahi-crimson.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/shahi-crimson.webp',
     shortDesc: 'Heritage deep crimson velvet Lifafa with 24K gold zari borders, rose petals & sitar melodies.',
   },
   {
@@ -174,7 +174,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'zayn-weds-anaya',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/jodhpur-sapphire.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/jodhpur-sapphire.webp',
     shortDesc: 'Royal sapphire velvet envelope opening into a 24K gold Jharokha archway with marigold garlands.',
   },
   {
@@ -186,7 +186,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'rayaan-weds-meher',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/nawabi-zardozi.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/nawabi-zardozi.webp',
     shortDesc: 'Tap anywhere as a 24K gold zardozi blueprint materializes into a candlelit Lucknowi marble Baradari.',
   },
   {
@@ -198,7 +198,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'arham-zoya-palace',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/palace-sunset.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/palace-sunset.webp',
     shortDesc: 'Tap anywhere as wrought-iron gold palace gates swing open into a rose-petal sunset sky.',
   },
   {
@@ -210,7 +210,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'inaya-ayaan-marble',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/marble-palace.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/marble-palace.webp',
     shortDesc: 'Tap anywhere as ivory-gold floral doors open into a sunlit white-marble palace under a rose-petal sky.',
   },
   {
@@ -222,7 +222,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'inaya-ayaan-ivory-arch',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/ivory-arch.webp',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/ivory-arch.webp',
     shortDesc: 'Carved marble palace gates reveal a blush-rose Mughal arch with an interactive wishes envelope, family details & photo gallery.',
   },
   {
@@ -234,7 +234,7 @@ const SIGNATURE_CARD_DESIGNS = [
     slug: 'sania-md-junaid-hills',
     query: '',
     price: '₹99',
-    heroImg: '/assets/thumbs/blush-hills.webp?v=2',
+    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/blush-hills.webp?v=2',
     shortDesc: 'Golden palace cinema intro, interactive oval scratch-to-unlock date, 3D gift box, couple gallery, blessings & RSVP.',
   },
 ];

@@ -775,9 +775,9 @@ export const THIRTEENTH_DEMO_INVITATION: Invitation = {
     blessing_note:
       'Your warm presence and heartfelt duas are the greatest blessing we could ever ask for as we begin this new chapter together.',
     gallery_images: [
-      '/assets/blush-hills/couple-1.webp',
-      '/assets/blush-hills/couple-2.webp',
-      '/assets/blush-hills/couple-3.webp',
+      'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/couple-1.webp',
+      'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/couple-2.webp',
+      'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/couple-3.webp',
     ],
     show_contacts: true,
     contact_numbers: [
@@ -799,7 +799,7 @@ export const THIRTEENTH_DEMO_INVITATION: Invitation = {
         title: 'WELCOME',
         location: 'Rose Courtyard Entrance',
         description: 'Warm welcome & traditional refreshments',
-        image_url: '/assets/blush-hills/scene-welcome.webp',
+        image_url: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-welcome.webp',
       },
       {
         id: 'bh-2',
@@ -807,7 +807,7 @@ export const THIRTEENTH_DEMO_INVITATION: Invitation = {
         title: 'NIKAH',
         location: 'Royal Rose Pavilion',
         description: 'Blessed Nikah ceremony & collective Dua',
-        image_url: '/assets/blush-hills/scene-nikah.webp',
+        image_url: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-nikah.webp',
       },
       {
         id: 'bh-3',
@@ -815,7 +815,7 @@ export const THIRTEENTH_DEMO_INVITATION: Invitation = {
         title: 'DINNER',
         location: 'Grand Crystal Banquet',
         description: '100% Certified Halal Royal Dawat',
-        image_url: '/assets/blush-hills/scene-dinner.webp',
+        image_url: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-dinner.webp',
       },
       {
         id: 'bh-4',
@@ -823,7 +823,7 @@ export const THIRTEENTH_DEMO_INVITATION: Invitation = {
         title: 'PHOTO SESSION',
         location: 'Floral Stage Terrace',
         description: 'Cherished family portraits & memories',
-        image_url: '/assets/blush-hills/scene-nikah.webp',
+        image_url: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-nikah.webp',
       },
       {
         id: 'bh-5',
@@ -831,7 +831,7 @@ export const THIRTEENTH_DEMO_INVITATION: Invitation = {
         title: 'RUKHSATI',
         location: 'Palace Courtyard Gate',
         description: 'Warm farewell with prayers & blessings',
-        image_url: '/assets/blush-hills/scene-welcome.webp',
+        image_url: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/blush-hills/scene-welcome.webp',
       },
     ],
   },
