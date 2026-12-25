@@ -60,6 +60,10 @@ next-env.d.ts
 *.csv
 *.xlsx
 *.sql
+
+# cloudflare / opennext
+.open-next/
+.wrangler/
 !supabase/schema.sql
 !supabase/auth_rls_hardening.sql
 !supabase/user_card_analytics.sql
