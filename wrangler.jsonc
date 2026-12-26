@@ -5,5 +5,14 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "wed-tydf" }]
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "wed-tydf" }],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://eternalvowz.dpdns.org",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://yaqzxbwkocgthkocisgd.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlhcXp4Yndrb2NndGhrb2Npc2dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MTAxODAsImV4cCI6MjA5MjE4NjE4MH0.fQ1H2F-b5bQl-76T6O2F-YOHTA-QDA-T-YA-CHQXAFM-FN-AMUNQ-XOFO-01-YNPQl-iOF-OFD-BD---M-QXM",
+    "NEXT_PUBLIC_RAZORPAY_KEY_ID": "rzp_live_U3UbEnGvyBQBqs",
+    "NEXT_PUBLIC_GA_ID": "G-PLACEHOLDER",
+    "SMTP_EMAIL": "mrsalman7307@gmail.com",
+    "SMTP_FROM_NAME": "Eternal Vowz"
+  }
 }
