@@ -33,22 +33,22 @@ export default function FrostedBlurReveal({
   const heroImage =
     heroImageSrc ||
     (themeId === 'pearl-veil'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/hero-palace-corridor.jpg'
+      ? '/assets/pearl-veil/hero-palace-corridor.jpg'
       : themeId === 'royal-emerald'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/mughal-silk/hero-mughal-courtyard.jpg'
+      ? '/assets/mughal-silk/hero-mughal-courtyard.jpg'
       : themeId === 'midnight-minimalist'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/celestial-box/hero-celestial-stage.jpg'
+      ? '/assets/celestial-box/hero-celestial-stage.jpg'
       : themeId === 'blush-floral'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-gold/hero-mountain-pavilion.jpg'
+      ? '/assets/shahi-gold/hero-mountain-pavilion.jpg'
       : themeId === 'shahi-crimson'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-crimson/hero-shahi-crimson.jpg'
+      ? '/assets/shahi-crimson/hero-shahi-crimson.jpg'
       : themeId === 'jodhpur-sapphire'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg'
+      ? '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg'
       : themeId === 'nawabi-zardozi'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/hero-nawabi-zardozi.jpg'
+      ? '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg'
       : themeId === 'kashmir-lotus'
-      ? 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/kashmir-lotus/hero-kashmir-lotus.gif'
-      : 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/tuscan-haveli/hero-haveli-courtyard.jpg');
+      ? '/assets/kashmir-lotus/hero-kashmir-lotus.gif'
+      : '/assets/tuscan-haveli/hero-haveli-courtyard.jpg');
 
   return (
     <div

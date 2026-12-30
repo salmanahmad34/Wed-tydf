@@ -11,55 +11,55 @@ interface LayoutProps {
 const THEME_PREVIEW_MAP: Record<string, { name: string; heroImg: string }> = {
   'pearl-veil': {
     name: 'Pearl Botanical Veil',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/pearl-veil/hero-palace-corridor.jpg',
+    heroImg: '/assets/pearl-veil/hero-palace-corridor.jpg',
   },
   'blush-floral': {
     name: 'Shahi Palace Gates',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-gold/hero-mountain-pavilion.jpg',
+    heroImg: '/assets/shahi-gold/hero-mountain-pavilion.jpg',
   },
   'tuscan-sunset': {
     name: 'Tuscan Sunset Rose',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/tuscan-haveli/hero-haveli-courtyard.jpg',
+    heroImg: '/assets/tuscan-haveli/hero-haveli-courtyard.jpg',
   },
   'royal-emerald': {
     name: 'Royal Mughal Arch',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/mughal-silk/hero-mughal-courtyard.jpg',
+    heroImg: '/assets/mughal-silk/hero-mughal-courtyard.jpg',
   },
   'midnight-minimalist': {
     name: 'Celestial Starlight',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/celestial-box/hero-celestial-stage.jpg',
+    heroImg: '/assets/celestial-box/hero-celestial-stage.jpg',
   },
   'kashmir-lotus': {
     name: 'Kashmir Chinar Lotus',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/kashmir-lotus/hero-kashmir-lotus.jpg',
+    heroImg: '/assets/kashmir-lotus/hero-kashmir-lotus.jpg',
   },
   'shahi-crimson': {
     name: 'Shahi Crimson & Zari',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/shahi-crimson/hero-shahi-crimson.jpg',
+    heroImg: '/assets/shahi-crimson/hero-shahi-crimson.jpg',
   },
   'jodhpur-sapphire': {
     name: 'Jodhpur Sapphire Darbar',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg',
+    heroImg: '/assets/jodhpur-sapphire/hero-jodhpur-sapphire.jpg',
   },
   'nawabi-zardozi': {
     name: 'Nawabi Ivory & Zardozi',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
+    heroImg: '/assets/nawabi-zardozi/hero-nawabi-zardozi.jpg',
   },
   'palace-sunset': {
     name: 'Royal Palace Sunset',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/palace-sunset.webp',
+    heroImg: '/assets/thumbs/palace-sunset.webp',
   },
   'marble-palace': {
     name: 'Royal Marble Palace',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/marble-palace.webp',
+    heroImg: '/assets/thumbs/marble-palace.webp',
   },
   'ivory-arch': {
     name: 'Ivory Rose Arch',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/ivory-arch.webp',
+    heroImg: '/assets/thumbs/ivory-arch.webp',
   },
   'blush-hills': {
     name: 'Blush Mountain Dawn',
-    heroImg: 'https://yaqzxbwkocgthkocisgd.supabase.co/storage/v1/object/public/ev-assets/thumbs/blush-hills.webp',
+    heroImg: '/assets/thumbs/blush-hills.webp',
   },
 };
 
